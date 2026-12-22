@@ -1,0 +1,20 @@
+name: Website checks
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: node --test scripts/database.test.mjs
+      - run: npm run lint
+      - run: npm run worker
+      - run: npm run setup
+      - run: |
+          npm run preview &
+          curl --retry 20 --retry-delay 3 --retry-connrefused --fail http://127.0.0.1:8787/
+          BASE_URL=http://127.0.0.1:8787 npm test -- --workers=1

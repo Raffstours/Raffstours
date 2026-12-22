@@ -14,3 +14,7 @@ Here are some ideas to get you started:
 - 😄 Pronouns: ...
 - ⚡ Fun fact: ...
 -->
+
+## Raffs Tours and Safaris
+
+See [setup, testing and release decisions](OPERATIONS.md). Preview content requires owner approval. Run `npm run setup` once, then `npm run dev`. See `/account` for travellers and `/admin` for staff. Use `npm run inbox` for local-only test codes. Cloudflare staging needs separate resources and identity configuration. Booking is request-based unless staff add inventory. External providers, translation review, deposits, payments and reward issuance remain pending. Estimates and support terms are proposals only.

@@ -1,0 +1,70 @@
+{
+  "name": "raffs-local",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-04-01",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": ".open-next/assets"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "raffs-local",
+      "database_id": "00000000-0000-0000-0000-000000000001"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "raffs-local-media"
+    },
+    {
+      "binding": "PRIVATE_DOCS",
+      "bucket_name": "raffs-local-private-docs"
+    }
+  ],
+  "env": {
+    "staging": {
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "raffs-staging",
+          "database_id": "REPLACE_staging"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "MEDIA",
+          "bucket_name": "raffs-staging-media"
+        },
+        {
+          "binding": "PRIVATE_DOCS",
+          "bucket_name": "raffs-staging-private-docs"
+        }
+      ]
+    },
+    "production": {
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "raffs-production",
+          "database_id": "REPLACE_production"
+        }
+      ],
+      "r2_buckets": [
+        {
+          "binding": "MEDIA",
+          "bucket_name": "raffs-production-media"
+        },
+        {
+          "binding": "PRIVATE_DOCS",
+          "bucket_name": "raffs-production-private-docs"
+        }
+      ]
+    }
+  }
+}

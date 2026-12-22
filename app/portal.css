@@ -1,0 +1,342 @@
+html:not([lang="en"]) nav {
+  font-size: 13px;
+  gap: 12px;
+}
+.translations {
+  margin: 16px 0;
+}
+.translations > summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 600;
+}
+.translations fieldset {
+  margin: 12px 0;
+  padding: 14px;
+  border: 1px solid #ddd;
+  border-radius: 14px;
+}
+.translations legend {
+  font-weight: bold;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.portal-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.portal-search label {
+  flex: 1;
+}
+.whatsapp,
+.prompt {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 12;
+  border-radius: 22px;
+  padding: 16px 22px;
+  background: #075f42;
+  color: white;
+}
+.prompt {
+  max-width: min(410px, 90%);
+  background: white;
+  color: var(--ink);
+  box-shadow: 0 12px 60px #1113;
+  z-index: 14;
+}
+.portal {
+  padding-block: 56px;
+  min-height: 70vh;
+  overflow-wrap: anywhere;
+}
+.portal .panel,
+.loginbox,
+.metric {
+  display: block;
+  background: white;
+  border: 1px solid #ece6dd;
+  border-radius: 22px;
+  padding: clamp(18px, 3vw, 40px);
+  margin: 18px 0;
+  box-shadow: 0 10px 28px #3a260709;
+}
+.portal .loginbox {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 1020px;
+  padding: 0;
+  margin: 20px auto;
+  overflow: hidden;
+}
+.portrait {
+  background: url(/hero.webp) 77% center/cover;
+  min-height: 450px;
+}
+.loginform {
+  padding: clamp(24px, 4vw, 70px);
+}
+.portal h2 {
+  font-size: clamp(36px, 4vw, 60px);
+}
+.portal h3 {
+  margin-top: 20px;
+}
+.portal p {
+  margin: 10px 0 18px;
+  white-space: pre-line;
+}
+.portal small {
+  display: block;
+  color: #54576b;
+}
+.portal a:not(.btn),
+.save {
+  color: var(--blue);
+  font-weight: 650;
+}
+.portal select {
+  background: white;
+  display: block;
+  padding: 12px;
+  width: 100%;
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  margin: 6px 0 14px;
+}
+.portal label {
+  font-weight: 600;
+  display: block;
+}
+.portal input,
+.portal textarea,
+.portal select {
+  font-weight: 400;
+}
+.portal button:not(.btn),
+.save,
+footer button {
+  background: #efefff;
+  border-radius: 30px;
+  padding: 11px 16px;
+  color: #15149d;
+  font-weight: 650;
+  margin: 6px 8px 6px 0;
+}
+.portal button:disabled {
+  opacity: 0.55;
+}
+.portal button.btn {
+  margin: 8px 10px 14px 0;
+}
+.portal .tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  border-block: 1px solid #e7dccc;
+  padding-block: 14px;
+  margin-bottom: 30px;
+}
+.portal .tabs a {
+  color: var(--ink);
+  text-transform: capitalize;
+  border-radius: 30px;
+  padding: 10px 18px;
+}
+.portal .tabs a[aria-current],
+.portal .metric:first-child {
+  background: #17159f;
+  color: white;
+}
+.portal .metric {
+  margin: 0;
+}
+.portal .metric h2 {
+  margin-bottom: 0;
+}
+.portal .notice,
+.pill {
+  background: #fff0d9;
+  color: #703706;
+  padding: 14px 18px;
+  border-radius: 14px;
+}
+.pill {
+  display: inline-block;
+  padding: 4px 12px;
+  margin-right: 12px;
+  text-transform: capitalize;
+}
+.portal .columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px;
+}
+.portal .line button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.portal .line input:not([type="checkbox"]) {
+  flex: 1;
+}
+.portal .line {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0;
+}
+.portal .line input,
+.portal .line select {
+  margin: 0;
+  min-width: 0;
+}
+.portal summary {
+  cursor: pointer;
+}
+.portal summary small {
+  margin: 9px 0 0;
+}
+.portal .ticket {
+  padding-block: 22px;
+}
+.profile {
+  color: var(--blue);
+  padding: 10px;
+}
+.large body {
+  font-size: 20px;
+}
+.large nav,
+.large button,
+.large p {
+  font-size: 1.12em;
+}
+.contrast body,
+.contrast header,
+.contrast footer,
+.contrast .panel {
+  background: white;
+  color: black;
+}
+.contrast a {
+  text-decoration: underline;
+}
+.contrast .hero:after {
+  background: #000a;
+}
+@media (max-width: 1230px) {
+  .profile {
+    margin-left: auto;
+  }
+  .bar .call {
+    margin-left: 4px;
+  }
+}
+@media (max-width: 760px) {
+  .portal .columns,
+  .portal .loginbox {
+    grid-template-columns: 1fr;
+  }
+  .portrait {
+    min-height: 170px;
+    background-position: 70% 26%;
+  }
+  .portal .tabs a {
+    font-size: 14px;
+    padding: 8px 10px;
+  }
+  .portal .line {
+    flex-wrap: wrap;
+  }
+  .profile {
+    padding: 6px;
+  }
+  .bar .menu {
+    padding: 6px;
+  }
+  .portal {
+    padding-block: 28px;
+  }
+}
+.bar .locale {
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid #dbd6ca;
+  background: white;
+  border-radius: 22px;
+  padding: 9px 10px;
+  max-width: 125px;
+  cursor: pointer;
+}
+@media (max-width: 1430px) {
+  .bar .locale {
+    margin-left: auto;
+  }
+  .bar .profile {
+    margin-left: 5px;
+  }
+  .bar nav {
+    gap: 14px;
+  }
+  .bar .call {
+    margin-left: 0;
+  }
+}
+@media (min-width: 1231px) and (max-width: 1430px) {
+  .bar > nav {
+    margin-left: 24px;
+  }
+  .bar .locale {
+    margin-left: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .bar .locale {
+    font-size: 13px;
+    padding: 7px;
+  }
+  .bar .call {
+    font-size: 0;
+    gap: 0;
+    padding: 0;
+    width: 36px;
+  }
+  .bar .profile {
+    margin-right: 4px;
+  }
+  .bar .locale {
+    max-width: 100px;
+  }
+  .bar .menu {
+    margin-left: 4px;
+  }
+  html:not([lang="en"]) .actions .btn {
+    padding-inline: 13px;
+    font-size: 13px;
+  }
+  html:not([lang="en"]) h1 {
+    font-size: clamp(43px, 12vw, 64px);
+  }
+}
+html:not([lang="en"]) .hero h1 {
+  font-size: clamp(45px, 6vw, 92px);
+}
+html:not([lang="en"]) .finder select {
+  padding-right: 20px;
+}
+@media (max-width: 460px) {
+  .portal h2 {
+    font-size: 32px;
+  }
+  .bar {
+    width: 94%;
+  }
+  .portal .loginform {
+    min-width: 0;
+  }
+}

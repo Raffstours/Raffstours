@@ -1,0 +1,3 @@
+-- Staging preview only. Run after the numbered migrations.
+INSERT OR IGNORE INTO settings(name,value) VALUES ('planner','on'),('accessibility','on'),('reports','on'),('inbox','on'),('locale','on'),('hotel','on'),('estimator','on');
+INSERT OR IGNORE INTO content(id,kind,slug,draft,live,state) VALUES ('hotel-preview','hotel','preview','{"title":"Staging example lodge","place":"Amboseli","body":"Training fixture only. No rooms or rates are offered.","details":"","price":0,"media":"","extra":""}','{"title":"Staging example lodge","place":"Amboseli","body":"Training fixture only. No rooms or rates are offered.","details":"","price":0,"media":"","extra":""}','publish');

@@ -1,0 +1,93 @@
+# Raffs Tours and Safaris · operator handbook
+
+## Run locally
+
+Node 26.15.1 and npm 11 were installed machine-wide. Open PowerShell in the project folder. Use fake identities and dummy records only. Do not expose development servers or development inboxes to a network.
+
+```powershell
+npm.cmd ci
+npm.cmd run setup
+npm.cmd run dev -- --hostname 127.0.0.1 --port 3010
+```
+
+Setup generates private local secrets in .env.local and .dev.vars when neither exists, runs all numbered D1 migrations and adds the local owner. It never provisions a production identity. Preserve both files across restarts. Start from a fresh terminal to pick up the global Node installation.
+
+## Try the accounts
+
+1. Open http://127.0.0.1:3010/admin and enter owner@example.invalid.
+2. After requesting a code run `npm.cmd run inbox` in another terminal in the same folder. Use the newest matching email code and current authenticator code. The email code expires after ten minutes. The authenticator changes every 30 seconds and cannot be reused. Run the command again for a fresh authenticator code. Never send these codes to anyone.
+3. In a separate private browser window visit /account and use a different test address, for example family@example.invalid. Request the code and use the inbox command again. This passwordless flow handles both sign up and returning users. Regain access with a fresh code sent to the verified inbox.
+4. Save an itinerary or favourite a package. Open a trip, review the quote request and submit it. In My journeys expand the request to contact staff. Guest records require both the reference and a verified matching email. Phone-only requests stay with staff.
+5. In Admin → Requests search the reference. Open the row to follow up or send a message. Enter one quote item per line as `description | amount` using KES. Each quote creates a new snapshot with seven days of validity. Create an invoice for a linked account with a current quote. It is a private text document, never a payment receipt.
+6. Admin → Dates creates a flat per-traveller departure price and seat limit. Only use approved prices. A scheduled request obtains a 15-minute hold with a quote calculated by the server. Expired holds no longer count towards capacity. Staff must confirm before expiry. Other requests need manual confirmation and carry no guarantee.
+7. In Media upload approved photos with alt text and attribution. In Content choose a type, a unique lowercase hyphenated slug and a photo. Save a draft to preview. Publish to list it on the relevant page. Editing a published item and saving a draft keeps the old public version until publication. Archive removes it. A gallery entry accepts an 11-character YouTube video ID in the extra field. Only use approved captioned videos. Hotels take the numeric star rating in that field.
+8. In Content open Translations and enter the Kiswahili and French titles, body and details. Blank translations use the source content. The Trip information panel sets eligible months and party types. Leave both empty for unrestricted discovery. Staff-written notes, trip names supplied by the owner, quote line items and messages are preserved exactly as entered. Use Media → Translations for alt text and captions. Wide photos produce a 640-pixel WebP variant for mobile where supported.
+9. Expand a departure to update capacity, price or availability. Existing quotes remain unchanged. Expand a request for a private note and a follow-up date. Choose Follow-ups due in the requests filter to view reminders. Sign in under Account → Profile for JSON export and session revocation. Invoices use the request language and remain available only to the owner.
+10. Editors manage content, media and departures. Booking agents manage enquiries and quotes. Administrators additionally manage settings and audit history. Sign out before switching roles.
+
+## Verification
+
+Use the installed Chrome browser. The Playwright tests write fake data to the local D1 and R2 emulators. The staff workflow waits for a new authenticator time step if necessary. Run the suite with one worker. Never direct tests to a live tenant.
+
+```powershell
+$env:BASE_URL='http://127.0.0.1:3010'
+node --test scripts/database.test.mjs
+npm.cmd test -- --workers=1
+npm.cmd run lint
+npx.cmd tsc --noEmit
+$env:TEMP=$env:TMP=(New-Item -Force -ItemType Directory .local-build).FullName
+npm.cmd run worker
+npx.cmd wrangler dev --port 8791 --ip 127.0.0.1
+```
+
+Use a temporary path without # on Windows. Prefer Linux CI for release builds.
+
+## Cloudflare staging
+
+Create isolated D1 databases and MEDIA and PRIVATE_DOCS R2 buckets with the names in wrangler.jsonc. Keep both private. Set the two real database IDs. Set STAGE to staging only on staging. Restrict staging to authorised reviewers. Verify SITE_URL including scheme, without a trailing slash. Configure Workers Secrets per environment with `npx wrangler secret put NAME --env staging`. Never deploy .env.local, .dev.vars, local.sql, DEV_INBOX or local credentials.
+
+- SESSION_KEY needs a unique random value of at least 32 characters per environment. RESEND_KEY and MAIL_FROM require a verified sender. TURNSTILE_SITE and TURNSTILE_SECRET must correspond to the same approved hostname. Remote sign-in and request verification fail closed without the required configuration.
+- Provision staff after verifying identity. Have the person sign in via /account first. A trusted D1 operator checks the email and account ID. Store a unique Base32 TOTP secret in their authenticator and a Worker secret named MFA_ followed by the uppercase user ID with hyphens converted to underscores. Use SHA-1, six digits and 30 seconds. Update users.role to editor, agent or admin by exact ID and delete that user's sessions. Revoke staff by deleting sessions and changing the role to traveller. Replace lost authenticators only after independent identity verification.
+- Optional variables are listed in .env.example. WHATSAPP needs a verified 254 number. Social and CHAT_URL links require approved HTTPS URLs. GA_ID is opt-in. SMS_URL must accept authenticated JSON POST with to and text and honour Idempotency-Key. Set SMS_TOKEN separately. Require a server scheduler to POST /api/jobs with Bearer JOB_SECRET every five minutes for delivery retries, or use the dashboard retry button. Check failed jobs manually. The dashboard’s retry action also works with the local inbox. Never use the local inbox in staging.
+- FX_URL should return numeric usd and eur per KES and ISO time. WEATHER_URL accepts a {place} placeholder and returns numeric c, summary and ISO time. Stale responses are hidden. The header language picker uses the lang cookie to select English, Kiswahili or French. The original trip identifiers, month names and party values stay stable in stored records. The text in app/dictionary.json and app/translate.ts covers built-in content and controls. Review the translated legal drafts before publishing.
+
+```powershell
+npx.cmd wrangler d1 migrations apply DB --env staging --remote
+npx.cmd wrangler d1 execute DB --env staging --remote --file=staging.sql
+npm.cmd run worker
+npx.cmd wrangler deploy --env staging
+```
+
+Staging seed is optional and contains labelled demonstration content. Never use it on production. Do not change DNS or release to production until the owner approves. Review storage, Worker, email, SMS and scheduler charges before enabling.
+
+## Schema and recovery
+
+```mermaid
+erDiagram
+ users ||--o{ sessions : authenticates
+ users ||--o{ favourites : saves
+ users ||--o| plans : drafts
+ users ||--o{ referrals : invites
+ users ||--o{ points : earns
+ users ||--o{ audit : changes
+ users ||--o{ media : uploads
+ users o|--o{ enquiries : owns
+ enquiries ||--o{ messages : contains
+ enquiries ||--o| holds : reserves
+ departures ||--o{ holds : limits
+ enquiries ||--o{ quotes : prices
+ quotes ||--o{ invoices : documents
+ enquiries ||--o{ ledger : tracks
+```
+
+Content stores separate draft and live JSON. Media IDs reference R2 objects. Invoice keys are served only after a live ownership check. Challenges, subscriptions, jobs and settings are separate tables. Dates use Nairobi calendar days and database timestamps use UTC.
+
+Before migrations export D1 to an encrypted location outside the repository with `npx wrangler d1 export DB --env staging --remote --output backup.sql`. Restore to a fresh isolated database, compare counts, references and object permissions before switching bindings. Keep separately protected R2 originals, invoice backups and metadata. Recover by matching object keys and validating MIME types and ownership. Monitor 5xx rates, failed notifications, D1 capacity and R2 errors. Roll back to the previous compatible Worker version via Cloudflare, then restore data separately if necessary.
+
+## Release checklist
+
+- Verify domain ownership, logo, orange, phone numbers, WhatsApp, office and social links. Obtain rights for real photography and remove generated previews. Review every itinerary, rate, inclusion, age limit and hotel. Confirm team story, testimonials and editorial translations.
+- Replace legal drafts after Kenyan and applicable GDPR review. Agree retention periods for enquiries, auth records, marketing consent, audit history and backups. Verify identity before any export or correction. Search by verified user ID and linked references, redact third-party messages, log the request, remove applicable D1 rows and private files, and track backup expiry. Restrict access to authorised staff.
+- Verify sender, Turnstile, analytics consent, notification retry schedule, accessibility, performance and disaster recovery against staging. Recheck private downloads and staff roles there. Live integrations remain unverified.
+- Payments, payment reporting, refunds, deposits, reward credits and reversals remain off. No live payment credentials are needed yet. Reward rules and deposit schedules need approval. The proposed development timeline, testing window and support period are commercial proposals only.
+

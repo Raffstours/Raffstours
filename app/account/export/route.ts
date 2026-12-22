@@ -1,0 +1,55 @@
+import { current, store } from "../../store";
+export async function GET() {
+  const u = await current();
+  const headers = {
+    "Cache-Control": "private, no-store",
+    "Content-Disposition": 'attachment; filename="raffs-account.json"',
+    "X-Robots-Tag": "noindex",
+  };
+  if (!u) return new Response(null, { status: 401, headers });
+  const { all } = await store();
+  const [
+    requests,
+    favourites,
+    plans,
+    messages,
+    quotes,
+    referrals,
+    points,
+    newsletter,
+  ] = await Promise.all([
+    all(
+      "SELECT reference,created,updated,status,consent,request FROM enquiries WHERE uid=?",
+      u.id,
+    ),
+    all("SELECT trip FROM favourites WHERE uid=?", u.id),
+    all("SELECT days FROM plans WHERE uid=?", u.id),
+    all("SELECT ref,body,created FROM messages WHERE author=?", u.id),
+    all(
+      "SELECT q.ref,q.items,q.total,q.currency,q.expires FROM quotes q JOIN enquiries e ON q.ref=e.reference WHERE e.uid=?",
+      u.id,
+    ),
+    all("SELECT created FROM referrals WHERE uid=?", u.id),
+    all("SELECT delta FROM points WHERE uid=?", u.id),
+    all(
+      "SELECT consent,state,updated FROM subscriptions WHERE email=?",
+      u.email,
+    ),
+  ]);
+  return Response.json(
+    {
+      email: u.email,
+      referralCode: u.code,
+      requests,
+      favourites,
+      plans,
+      messages,
+      quotes,
+      referrals,
+      points,
+      newsletter,
+      amountUnit: "minor units",
+    },
+    { headers },
+  );
+}

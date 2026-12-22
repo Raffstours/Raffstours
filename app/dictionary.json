@@ -1,0 +1,930 @@
+{
+  "Diani Beach": ["Ufukwe wa Diani", "Plage de Diani"],
+  "day": ["siku", "jour"],
+  "· Sample itinerary": ["· Mfano wa ratiba", "· Exemple d’itinéraire"],
+  "Day": ["Siku", "Jour"],
+  "Request a group quote in KES. We’ll confirm pickup, departure times, group limits, age rules, accommodation, inclusions and exclusions before booking.": [
+    "Omba makadirio ya gharama ya kikundi kwa KES. Tutathibitisha mahali pa kuchukuliwa, saa za kuondoka, ukubwa wa kikundi, masharti ya umri, malazi na huduma zinazojumuishwa na zisizojumuishwa kabla ya kuweka nafasi.",
+    "Demandez un devis de groupe en KES. Avant la réservation, nous confirmerons le lieu de prise en charge, les horaires, la taille du groupe, les conditions d’âge, l’hébergement et les prestations incluses ou exclues."
+  ],
+  "Cancellation terms": ["Masharti ya kughairi", "Conditions d’annulation"],
+  "♡ Save trip": ["♡ Hifadhi safari", "♡ Enregistrer le voyage"],
+  "Ask about drive lengths and age restrictions when travelling with children.": [
+    "Ukisafiri na watoto, uliza muda wa safari na masharti ya umri.",
+    "Si vous voyagez avec des enfants, renseignez-vous sur les durées de trajet et les limites d’âge."
+  ],
+  "Related trip": ["Safari inayohusiana", "Circuit associé"],
+  "Plan a group outing": [
+    "Panga safari ya kikundi",
+    "Organiser une sortie en groupe"
+  ],
+  "Dates, age limits and budgets are confirmed by quote.": [
+    "Tarehe, masharti ya umri na bajeti huthibitishwa kwenye makadirio ya gharama.",
+    "Les dates, les limites d’âge et le budget sont confirmés dans le devis."
+  ],
+  "Reset filters": ["Ondoa vichujio", "Réinitialiser les filtres"],
+  "No trips match. Try another duration or destination.": [
+    "Hakuna safari inayolingana. Jaribu muda au eneo tofauti.",
+    "Aucun voyage ne correspond. Essayez une autre durée ou destination."
+  ],
+  "Saved safaris": ["Safari zilizohifadhiwa", "Safaris enregistrés"],
+  "Explore packages to save your first trip →": [
+    "Tazama safari na uhifadhi ya kwanza →",
+    "Choisir un premier circuit à enregistrer →"
+  ],
+  "Remove": ["Ondoa", "Retirer"],
+  "Find your next safari →": [
+    "Tafuta safari yako ijayo →",
+    "Trouver votre prochain safari →"
+  ],
+  "Link a guest request": [
+    "Unganisha ombi la mgeni",
+    "Rattacher une demande sans compte"
+  ],
+  "Use a reference submitted with your verified email address.": [
+    "Tumia nambari ya ombi ulilotuma kwa barua pepe yako iliyothibitishwa.",
+    "Utilisez la référence d’une demande envoyée avec votre adresse e-mail vérifiée."
+  ],
+  "Reference": ["Nambari ya kumbukumbu", "Référence"],
+  "Link request": ["Unganisha ombi", "Rattacher la demande"],
+  "All statuses": ["Hali zote", "Tous les statuts"],
+  "Search": ["Tafuta", "Rechercher"],
+  "Local workspace · Test data only": [
+    "Mazingira ya ndani · Data ya majaribio pekee",
+    "Espace local · Données de test uniquement"
+  ],
+  "Total enquiries": ["Jumla ya maombi", "Total des demandes"],
+  "Needs review": ["Yanahitaji ukaguzi", "À examiner"],
+  "Published entries": ["Machapisho", "Contenus publiés"],
+  "Recent requests": ["Maombi ya hivi karibuni", "Demandes récentes"],
+  "Open the content editor →": ["Fungua kihariri →", "Ouvrir l’éditeur →"],
+  "No requests found.": [
+    "Hakuna maombi yaliyopatikana.",
+    "Aucune demande trouvée."
+  ],
+  "Retry due notifications": [
+    "Jaribu kutuma arifa tena",
+    "Relancer les notifications en attente"
+  ],
+  "Booking activity": ["Shughuli za uhifadhi", "Activité des réservations"],
+  "Quote history": ["Historia ya makadirio", "Historique des devis"],
+  "Photo library": ["Maktaba ya picha", "Photothèque"],
+  "JPEG, PNG or WebP up to 4 MB": [
+    "JPEG, PNG au WebP hadi MB 4",
+    "JPEG, PNG ou WebP de 4 Mo maximum"
+  ],
+  "Alt text": ["Maelezo mbadala", "Texte alternatif"],
+  "Caption and credit": ["Maelezo na chanzo", "Légende et crédit"],
+  "Upload photo": ["Pakia picha", "Importer une photo"],
+  "+ New entry": ["+ Ongeza chapisho", "+ Nouveau contenu"],
+  "Type": ["Aina", "Type"],
+  "URL slug": ["Kitambulisho cha URL", "Identifiant URL"],
+  "Title": ["Kichwa", "Titre"],
+  "Story or itinerary, one day per line": [
+    "Hadithi au ratiba, siku moja kwa kila mstari",
+    "Récit ou itinéraire, un jour par ligne"
+  ],
+  "Pickup, stays, age limits, inclusions and exclusions": [
+    "Usafiri, malazi, umri, huduma zinazojumuishwa na zisizojumuishwa",
+    "Prise en charge, séjours, limites d’âge, prestations incluses et exclues"
+  ],
+  "Category, hotel stars or other notes": [
+    "Kategoria, nyota za hoteli au maelezo mengine",
+    "Catégorie, étoiles de l’hôtel ou autres notes"
+  ],
+  "Indicative KES per person": [
+    "Kadirio la KES kwa mtu",
+    "Estimation en KES par personne"
+  ],
+  "Photo": ["Picha", "Photo"],
+  "No photo": ["Bila picha", "Sans photo"],
+  "Save draft": ["Hifadhi rasimu", "Enregistrer le brouillon"],
+  "Publish": ["Chapisha", "Publier"],
+  "Archive": ["Weka kwenye kumbukumbu", "Archiver"],
+  "Private draft preview": [
+    "Hakiki rasimu kwa faragha",
+    "Aperçu privé du brouillon"
+  ],
+  "View published entry ↗": ["Tazama chapisho ↗", "Voir la publication ↗"],
+  "Add a confirmed departure": [
+    "Ongeza safari iliyothibitishwa",
+    "Ajouter un départ confirmé"
+  ],
+  "Trip": ["Safari", "Voyage"],
+  "Departure date": ["Tarehe ya kuondoka", "Date de départ"],
+  "Seats": ["Nafasi", "Places"],
+  "Flat KES per traveller": [
+    "Bei moja kwa kila msafiri kwa KES",
+    "Tarif fixe en KES par voyageur"
+  ],
+  "Add departure": ["Ongeza tarehe", "Ajouter un départ"],
+  "seats available ·": ["nafasi zilizobaki ·", "places disponibles ·"],
+  "Optional services": ["Huduma za hiari", "Services facultatifs"],
+  "Publishing requires approval. External services also need matching provider settings.": [
+    "Uchapishaji unahitaji idhini. Huduma za nje pia zinahitaji mipangilio ya watoa huduma.",
+    "La publication exige une approbation. Les services externes nécessitent aussi une configuration du fournisseur."
+  ],
+  "Save preferences": ["Hifadhi mapendeleo", "Enregistrer les préférences"],
+  "Change history": ["Historia ya mabadiliko", "Historique des modifications"],
+  "Sign in or create an account": [
+    "Ingia au ufungue akaunti",
+    "Connectez-vous ou créez un compte"
+  ],
+  "to track your trips, or continue as a guest.": [
+    "kufuatilia safari zako, au endelea kama mgeni.",
+    "pour suivre vos voyages ou continuez sans compte."
+  ],
+  "Traveller stories": ["Hadithi za wasafiri", "Récits de voyageurs"],
+  "Previous": ["Iliyotangulia", "Précédent"],
+  "Next": ["Inayofuata", "Suivant"],
+  "Indicative group total · KES": [
+    "Kadirio la jumla la kikundi · KES",
+    "Total indicatif du groupe · KES"
+  ],
+  "before extras": ["kabla ya nyongeza", "hors suppléments"],
+  "Dismiss": ["Funga", "Fermer"],
+  "Safari notes": ["Habari za safari", "Carnet de safari"],
+  "Email address": ["Anwani ya barua pepe", "Adresse e-mail"],
+  "I agree to receive travel updates by email.": [
+    "Nakubali kupokea habari za safari kwa barua pepe.",
+    "J’accepte de recevoir des informations de voyage par e-mail."
+  ],
+  "Subscribe": ["Jisajili", "S’abonner"],
+  "Allow anonymous usage analytics?": [
+    "Ruhusu takwimu za matumizi bila kukutambulisha?",
+    "Autoriser les statistiques d’utilisation anonymes ?"
+  ],
+  "Cookie preferences": ["Mapendeleo ya vidakuzi", "Préférences de cookies"],
+  "· Updated": ["· Imesasishwa", "· Mise à jour"],
+  "Find a stay": ["Tafuta malazi", "Trouver un hébergement"],
+  "Location": ["Mahali", "Lieu"],
+  "Minimum stars": ["Idadi ya chini ya nyota", "Nombre minimal d’étoiles"],
+  "Check in": ["Kuingia", "Arrivée"],
+  "Check out": ["Kuondoka", "Départ"],
+  "Search hotels": ["Tafuta hoteli", "Rechercher des hôtels"],
+  "Request availability →": [
+    "Uliza kuhusu nafasi →",
+    "Vérifier les disponibilités →"
+  ],
+  "To Travel is to Live": ["Kusafiri ni kuishi", "Voyager, c’est vivre"],
+  "My account": ["Akaunti yangu", "Mon compte"],
+  "Staff sign in": ["Kuingia kwa wafanyakazi", "Accès du personnel"],
+  "Live chat": ["Gumzo la moja kwa moja", "Discussion en direct"],
+  "© Raffs Tours and Safaris · Preview imagery generated with AI": [
+    "© Raffs Tours and Safaris · Picha za majaribio zimetengenezwa kwa AI",
+    "© Raffs Tours and Safaris · Images de démonstration générées par IA"
+  ],
+  "Sign-in is awaiting server configuration.": [
+    "Seva bado haijasanidiwa kwa ajili ya kuingia.",
+    "La connexion attend la configuration du serveur."
+  ],
+  "This account does not have staff access.": [
+    "Akaunti hii haina ruhusa ya wafanyakazi.",
+    "Ce compte ne dispose pas d’un accès personnel."
+  ],
+  "Sign out": ["Ondoka", "Se déconnecter"],
+  "Enter the six-digit code for your email. It expires in ten minutes.": [
+    "Weka msimbo wa tarakimu sita uliotumwa kwa barua pepe. Utakwisha baada ya dakika kumi.",
+    "Saisissez le code à six chiffres reçu par e-mail. Il expire dans dix minutes."
+  ],
+  "Email code": ["Msimbo wa barua pepe", "Code reçu par e-mail"],
+  "Authenticator code": [
+    "Msimbo wa programu ya uthibitishaji",
+    "Code de l’application d’authentification"
+  ],
+  "Verify and sign in": ["Thibitisha na uingie", "Vérifier et se connecter"],
+  "Start over": ["Anza upya", "Recommencer"],
+  "Send sign-in code": [
+    "Tuma msimbo wa kuingia",
+    "Envoyer le code de connexion"
+  ],
+  "Local preview · Use": [
+    "Hakikisho la ndani · Tumia",
+    "Aperçu local · Exécutez"
+  ],
+  "in the project terminal for test codes. No email is sent.": [
+    "kwenye terminali ya mradi kupata misimbo ya majaribio. Hakuna barua pepe inayotumwa.",
+    "dans le terminal du projet pour obtenir les codes de test. Aucun e-mail n’est envoyé."
+  ],
+  "Request a custom quote": [
+    "Omba bei kulingana na mahitaji yako",
+    "Demander un devis personnalisé"
+  ],
+  "Trip details": ["Maelezo ya safari", "Détails du voyage"],
+  "seats ·": ["nafasi ·", "places ·"],
+  "Quoted total": ["Jumla ya makadirio", "Total du devis"],
+  "Valid until": ["Inatumika hadi", "Valable jusqu’au"],
+  "EAT": ["Saa za Afrika Mashariki", "heure d’Afrique de l’Est"],
+  "Payment collection is offline.": [
+    "Malipo hayapokelewi kwa sasa.",
+    "Les paiements sont désactivés."
+  ],
+  "Download invoice": ["Pakua ankara", "Télécharger la facture"],
+  "Quote items in KES, one per line": [
+    "Vipengele vya gharama kwa KES, kimoja kwa kila mstari",
+    "Postes du devis en KES, un par ligne"
+  ],
+  "Issue quote": ["Toa makadirio", "Émettre un devis"],
+  "Create invoice": ["Tengeneza ankara", "Créer une facture"],
+  "Status": ["Hali", "Statut"],
+  "Messages & changes": ["Ujumbe na mabadiliko", "Messages et modifications"],
+  "Please use the phone numbers below to discuss changes.": [
+    "Tumia nambari zilizo hapa chini kujadili mabadiliko.",
+    "Utilisez les numéros ci-dessous pour discuter des modifications."
+  ],
+  "Send message": ["Tuma ujumbe", "Envoyer un message"],
+  "Your referral code": ["Msimbo wako wa rufaa", "Votre code de parrainage"],
+  "points · Reward rules pending approval": [
+    "pointi · Kanuni za zawadi zinasubiri idhini",
+    "points · Conditions de récompense en attente d’approbation"
+  ],
+  "Who referred you?": [
+    "Nani alikuelekeza kwetu?",
+    "Qui vous a recommandé notre agence ?"
+  ],
+  "Apply code": ["Tumia msimbo", "Appliquer le code"],
+  "Request received": ["Ombi limepokelewa", "Demande reçue"],
+  "Keep your reference": [
+    "Hifadhi nambari yako ya kumbukumbu",
+    "Conservez votre référence"
+  ],
+  ". We’ll confirm details before payment.": [
+    ". Tutathibitisha maelezo kabla ya malipo.",
+    ". Nous confirmerons les détails avant tout paiement."
+  ],
+  "Custom trip or enquiry": [
+    "Safari maalumu au swali",
+    "Voyage sur mesure ou demande"
+  ],
+  "Preferred date": ["Tarehe unayopendelea", "Date souhaitée"],
+  "Contact preference": ["Njia ya mawasiliano", "Mode de contact"],
+  "Either": ["Yoyote", "Indifférent"],
+  "Email": ["Barua pepe", "E-mail"],
+  "Phone": ["Simu", "Téléphone"],
+  "Scheduled departure": ["Safari iliyopangwa", "Départ programmé"],
+  "Request custom dates": ["Omba tarehe nyingine", "Demander d’autres dates"],
+  "each ·": ["kwa mtu ·", "par personne ·"],
+  "seats": ["nafasi", "places"],
+  "Flexible": ["Ninaweza kubadilisha", "Flexible"],
+  "Adults": ["Watu wazima", "Adultes"],
+  "Children": ["Watoto", "Enfants"],
+  "Age bands (under 3, 3–11, 12–17)": [
+    "Makundi ya umri (chini ya 3, 3–11, 12–17)",
+    "Tranches d’âge (moins de 3 ans, 3–11, 12–17)"
+  ],
+  "Your name": ["Jina lako", "Votre nom"],
+  "Phone or email": ["Simu au barua pepe", "Téléphone ou e-mail"],
+  "Add-ons to request": ["Huduma za ziada unazotaka", "Suppléments souhaités"],
+  "Preferred dates, budget and special requests": [
+    "Tarehe unazopendelea, bajeti na maombi maalumu",
+    "Dates souhaitées, budget et demandes particulières"
+  ],
+  "Review your request": ["Kagua ombi lako", "Vérifiez votre demande"],
+  "travellers × KES": ["wasafiri × KES", "voyageurs × KES"],
+  ". Extras require a separate quote. Seats held for 15 minutes upon submission.": [
+    ". Huduma za ziada hukadiriwa kando. Nafasi huhifadhiwa kwa dakika 15 baada ya kutuma ombi.",
+    ". Les suppléments font l’objet d’un devis distinct. Les places sont retenues pendant 15 minutes après l’envoi."
+  ],
+  "Group total in KES pending quote. Nothing due today.": [
+    "Jumla ya kikundi kwa KES itatolewa baadaye. Huhitaji kulipa leo.",
+    "Le total du groupe en KES sera précisé sur devis. Aucun paiement aujourd’hui."
+  ],
+  "I agree to be contacted and accept the": [
+    "Nakubali kuwasiliana nanyi na ninakubali",
+    "J’accepte d’être contacté et j’accepte les conditions de"
+  ],
+  "privacy": ["faragha", "confidentialité"],
+  "and": ["na", "et"],
+  "cancellation terms": ["masharti ya kughairi", "d’annulation"],
+  "Edit details": ["Hariri maelezo", "Modifier les détails"],
+  "per person": ["kwa mtu", "par personne"],
+  "Currency guide": ["Mwongozo wa sarafu", "Guide des devises"],
+  "Amount in KES": ["Kiasi kwa KES", "Montant en KES"],
+  "· Indicative rates at": [
+    "· Viwango vya makadirio vya",
+    "· Taux indicatifs au"
+  ],
+  ". Quotes remain in KES.": [
+    ". Makadirio yanabaki kwa KES.",
+    ". Les devis restent en KES."
+  ],
+  "Allow YouTube to load this video": [
+    "Ruhusu YouTube kupakia video hii",
+    "Autoriser YouTube à charger cette vidéo"
+  ],
+  "To Travel": ["Kusafiri", "Voyager,"],
+  "is to Live": ["ni kuishi", "c’est vivre"],
+  "Budget (KES)": ["Bajeti (KES)", "Budget (KES)"],
+  "Open image to share ↗": [
+    "Fungua picha ili kuishiriki ↗",
+    "Ouvrir l’image pour la partager ↗"
+  ],
+  "Itinerary builder": ["Panga ratiba yako", "Créateur d’itinéraire"],
+  "Drag a stop or use the arrows to change the order.": [
+    "Buruta kituo au tumia mishale kubadilisha mpangilio.",
+    "Faites glisser une étape ou utilisez les flèches pour changer l’ordre."
+  ],
+  "+ Add day": ["+ Ongeza siku", "+ Ajouter un jour"],
+  "Save itinerary": ["Hifadhi ratiba", "Enregistrer l’itinéraire"],
+  "Request custom quote →": [
+    "Omba makadirio maalumu →",
+    "Demander un devis sur mesure →"
+  ],
+  "Reading preferences": ["Mapendeleo ya kusoma", "Préférences de lecture"],
+  "Plan your trip": ["Panga safari yako", "Planifiez votre voyage"],
+  "Sample routes ·": ["Mifano ya safari ·", "Exemples de circuits ·"],
+  "Family Safaris": ["Safari za familia", "Safaris en famille"],
+  "Unique Packages": ["Safari za kipekee", "Circuits originaux"],
+  "Privacy": ["Faragha", "Confidentialité"],
+  "Terms": ["Masharti", "Conditions"],
+  "Cancellations": ["Kughairi", "Annulations"],
+  "Shorter drives and time to explore together.": [
+    "Safari fupi na muda wa kutalii pamoja.",
+    "Des trajets courts et du temps pour explorer ensemble."
+  ],
+  "Plan a birthday, honeymoon or surprise escape.": [
+    "Panga sherehe ya kuzaliwa, fungate au safari ya kushtukiza.",
+    "Préparez un anniversaire, une lune de miel ou une escapade surprise."
+  ],
+  "Past & cancelled": ["Zilizopita na zilizoghairiwa", "Passés et annulés"],
+  "Upcoming trips & enquiries": [
+    "Safari zijazo na maombi",
+    "Voyages à venir et demandes"
+  ],
+  "No past trips yet.": ["Bado hujasafiri nasi.", "Aucun voyage passé."],
+  "Search records": ["Tafuta rekodi", "Rechercher des dossiers"],
+  "Filter by status": ["Chuja kwa hali", "Filtrer par statut"],
+  "Edit entry": ["Hariri chapisho", "Modifier le contenu"],
+  "New entry": ["Chapisho jipya", "Nouveau contenu"],
+  "Preview": ["Hakikisho", "Aperçu"],
+  "· Awaiting approval": ["· Inasubiri idhini", "· En attente d’approbation"],
+  "← Previous": ["← Iliyotangulia", "← Précédent"],
+  "Next →": ["Inayofuata →", "Suivant →"],
+  "Share": ["Shiriki", "Partager"],
+  "Link copied": ["Kiungo kimenakiliwa", "Lien copié"],
+  "Use your browser to share": [
+    "Tumia kivinjari kushiriki",
+    "Partagez depuis votre navigateur"
+  ],
+  "yes": ["ndiyo", "oui"],
+  "no": ["hapana", "non"],
+  "Choose a later checkout date.": [
+    "Chagua tarehe ya baadaye ya kuondoka.",
+    "Choisissez une date de départ ultérieure."
+  ],
+  "No matching stays published. Contact us for a custom request.": [
+    "Hakuna malazi yanayolingana. Wasiliana nasi kwa ombi maalumu.",
+    "Aucun hébergement ne correspond. Contactez-nous pour une demande sur mesure."
+  ],
+  "Staff access": ["Wafanyakazi", "Accès du personnel"],
+  "My Raffs": ["Raffs yangu", "Mon espace Raffs"],
+  "Team sign in": ["Ingia kama mfanyakazi", "Connexion du personnel"],
+  "Your safari starts here": [
+    "Safari yako inaanzia hapa",
+    "Votre safari commence ici"
+  ],
+  "Use your staff email and authenticator.": [
+    "Tumia barua pepe ya kazi na programu ya uthibitishaji.",
+    "Utilisez votre e-mail professionnel et votre application d’authentification."
+  ],
+  "Sign in or create a free account to save trips, review quotes and message our team.": [
+    "Ingia au fungua akaunti bila malipo ili kuhifadhi safari, kukagua makadirio ya bei na kutuma ujumbe kwa timu yetu.",
+    "Connectez-vous ou créez un compte gratuit pour enregistrer des voyages, consulter vos devis et contacter notre équipe."
+  ],
+  "Unsubscribe": ["Jiondoe", "Se désabonner"],
+  "Confirm subscription": ["Thibitisha usajili", "Confirmer l’abonnement"],
+  "Unable to process your request. Try again later.": [
+    "Imeshindikana kushughulikia ombi lako. Jaribu tena baadaye.",
+    "Demande impossible à traiter. Réessayez plus tard."
+  ],
+  "Email preferences updated.": [
+    "Mapendeleo ya barua pepe yamesasishwa.",
+    "Préférences de messagerie mises à jour."
+  ],
+  "Check your email to confirm a new subscription.": [
+    "Angalia barua pepe yako kuthibitisha usajili.",
+    "Consultez votre messagerie pour confirmer votre abonnement."
+  ],
+  "Team workspace": ["Eneo la kazi la timu", "Espace de travail"],
+  "Safari operations": ["Usimamizi wa safari", "Gestion des safaris"],
+  "My journeys": ["Safari zangu", "Mes voyages"],
+  "Admin": ["Usimamizi", "Administration"],
+  "Description": ["Maelezo", "Description"],
+  "Traveller": ["Msafiri", "Voyageur"],
+  "Reply": ["Jibu", "Répondre"],
+  "Message or request a change": [
+    "Tuma ujumbe au omba mabadiliko",
+    "Écrire ou demander une modification"
+  ],
+  "Repeat traveller ·": ["Msafiri wa mara kwa mara ·", "Voyageur fidèle ·"],
+  "Your seats are held for 15 minutes. Please call with your reference before expiry.": [
+    "Nafasi zako zimehifadhiwa kwa dakika 15. Piga simu ukitaja nambari ya kumbukumbu kabla ya muda kuisha.",
+    "Vos places sont retenues 15 minutes. Appelez-nous avec votre référence avant l’expiration."
+  ],
+  "No seats have been reserved.": [
+    "Hakuna nafasi zilizohifadhiwa.",
+    "Aucune place réservée."
+  ],
+  "Send request": ["Tuma ombi", "Envoyer la demande"],
+  "Review request": ["Kagua ombi", "Vérifier la demande"],
+  "That departure is no longer available. Edit your trip and select another date.": [
+    "Safari hiyo haipatikani tena. Hariri safari na uchague tarehe nyingine.",
+    "Ce départ n’est plus disponible. Modifiez votre voyage et choisissez une autre date."
+  ],
+  "Could not save your request. Check the details and try again or call us.": [
+    "Ombi halikuhifadhiwa. Kagua maelezo na ujaribu tena au utupigie simu.",
+    "Demande non enregistrée. Vérifiez les détails et réessayez ou appelez-nous."
+  ],
+  "Menu": ["Menyu", "Menu"],
+  "Elephant at sunset on the Mara plains": [
+    "Tembo wakati wa machweo katika nyanda za Mara",
+    "Éléphant au soleil couchant dans les plaines du Mara"
+  ],
+  "Slide": ["Picha", "Diapositive"],
+  "Pause": ["Sitisha", "Pause"],
+  "Play": ["Cheza", "Lecture"],
+  "For quote": ["Kwa makadirio", "Pour le devis"],
+  "Search by topic or destination": [
+    "Tafuta kwa mada au eneo",
+    "Rechercher par sujet ou destination"
+  ],
+  "No matches. Try another search.": [
+    "Hakuna matokeo. Jaribu kutafuta tena.",
+    "Aucun résultat. Essayez une autre recherche."
+  ],
+  "Close": ["Funga", "Fermer"],
+  "Move up": ["Sogeza juu", "Monter"],
+  "Move down": ["Sogeza chini", "Descendre"],
+  "Remove stop": ["Ondoa kituo", "Supprimer l’étape"],
+  "Larger text": ["Maandishi makubwa", "Agrandir le texte"],
+  "High contrast": ["Utofautishaji mkubwa wa rangi", "Contraste élevé"],
+  "Solo": ["Mtu mmoja", "En solo"],
+  "Couple": ["Wawili", "En couple"],
+  "Family": ["Familia", "En famille"],
+  "Group": ["Kikundi", "En groupe"],
+  "1 day": ["Siku 1", "1 jour"],
+  "3 days": ["Siku 3", "3 jours"],
+  "4 days": ["Siku 4", "4 jours"],
+  "Coastal Kenya": ["Pwani ya Kenya", "Côte kényane"],
+  "Central Kenya": ["Kenya ya Kati", "Kenya central"],
+  "Lake Naivasha": ["Ziwa Naivasha", "Lac Naivasha"],
+  "South Rift": ["Bonde la Ufa Kusini", "Sud du Rift"],
+  "Southern Kenya": ["Kusini mwa Kenya", "Sud du Kenya"],
+  "Indian Ocean": ["Bahari ya Hindi", "Océan Indien"],
+  "South East": ["Kusini Mashariki", "Sud-est"],
+  "Highlands": ["Nyanda za juu", "Hauts plateaux"],
+  "Capital": ["Mji mkuu", "Capitale"],
+  "Great Rift Valley": ["Bonde la Ufa", "Vallée du Grand Rift"],
+  "Lion in the Mara grasslands": [
+    "Simba katika nyanda za Mara",
+    "Lion dans les plaines du Mara"
+  ],
+  "Elephants beneath Kilimanjaro": [
+    "Tembo chini ya Kilimanjaro",
+    "Éléphants au pied du Kilimandjaro"
+  ],
+  "Dhow on the Kenyan coast": [
+    "Jahazi kwenye pwani ya Kenya",
+    "Boutre sur la côte kényane"
+  ],
+  "Giraffes near Nairobi": [
+    "Twiga karibu na Nairobi",
+    "Girafes près de Nairobi"
+  ],
+  "Maasai Mara Safari": ["Safari ya Maasai Mara", "Safari au Maasai Mara"],
+  "Cross the Rift Valley and settle into camp.": [
+    "Vuka Bonde la Ufa na upumzike kambini.",
+    "Traversez la vallée du Rift et installez-vous au camp."
+  ],
+  "Look for big cats on a morning drive and explore the open plains after lunch.": [
+    "Tafuta simba, chui na duma asubuhi na utembelee nyanda baada ya chakula cha mchana.",
+    "Partez à la recherche des grands félins le matin et explorez les plaines après le déjeuner."
+  ],
+  "Take a final drive before heading home.": [
+    "Fanya ziara ya mwisho kabla ya kurejea nyumbani.",
+    "Profitez d’une dernière sortie avant le retour."
+  ],
+  "Amboseli Safari": ["Safari ya Amboseli", "Safari à Amboseli"],
+  "Travel towards Kilimanjaro for an evening on the plains.": [
+    "Elekea Kilimanjaro ili utumie jioni kwenye nyanda.",
+    "Prenez la direction du Kilimandjaro pour une soirée dans les plaines."
+  ],
+  "Follow the marshes in search of elephants and waterbirds.": [
+    "Fuata kingo za vinamasi kutafuta tembo na ndege wa majini.",
+    "Longez les marais à la recherche d’éléphants et d’oiseaux aquatiques."
+  ],
+  "Enjoy a slow breakfast before the return journey.": [
+    "Furahia kifungua kinywa bila haraka kabla ya kurudi.",
+    "Prenez le temps de savourer le petit-déjeuner avant le retour."
+  ],
+  "Diani Beach Escape": ["Likizo ufukweni Diani", "Escapade à Diani"],
+  "Settle in by the Indian Ocean.": [
+    "Tulia kandokando ya Bahari ya Hindi.",
+    "Installez-vous au bord de l’océan Indien."
+  ],
+  "Walk the beach at low tide with a local guide.": [
+    "Tembea ufukweni maji yakipwa pamoja na mwongoza watalii wa eneo hilo.",
+    "Parcourez la plage à marée basse avec un guide local."
+  ],
+  "Plan a dhow outing or a quiet afternoon by the shore.": [
+    "Panga safari ya jahazi au pumzika ufukweni alasiri.",
+    "Prévoyez une sortie en boutre ou un après-midi tranquille sur la plage."
+  ],
+  "Return via Ukunda.": ["Rudi kupitia Ukunda.", "Retour par Ukunda."],
+  "Tsavo Discovery": ["Gundua Tsavo", "Découverte de Tsavo"],
+  "Explore the red earth tracks of Tsavo East.": [
+    "Tembelea njia za udongo mwekundu za Tsavo Mashariki.",
+    "Explorez les pistes de terre rouge de Tsavo Est."
+  ],
+  "Watch the waterholes from a quiet viewpoint.": [
+    "Tazama mabwawa ya wanyama kutoka sehemu tulivu.",
+    "Observez les points d’eau depuis un endroit tranquille."
+  ],
+  "Visit Mzima Springs in Tsavo West.": [
+    "Tembelea chemchemi za Mzima huko Tsavo Magharibi.",
+    "Visitez les sources de Mzima à Tsavo Ouest."
+  ],
+  "Head home after breakfast.": [
+    "Rudi nyumbani baada ya kifungua kinywa.",
+    "Rentrez après le petit-déjeuner."
+  ],
+  "Highland Retreat": [
+    "Mapumziko nyanda za juu",
+    "Séjour sur les hauts plateaux"
+  ],
+  "Travel through coffee country towards Mount Kenya.": [
+    "Pitia mashamba ya kahawa kuelekea Mlima Kenya.",
+    "Traversez les plantations de café en direction du mont Kenya."
+  ],
+  "Explore forest trails with a guide.": [
+    "Tembea kwenye vijia vya msituni na mwongoza watalii.",
+    "Explorez les sentiers forestiers avec un guide."
+  ],
+  "Stop for a farm visit on the way back.": [
+    "Tembelea shamba ukiwa njiani kurudi.",
+    "Visitez une ferme sur le chemin du retour."
+  ],
+  "Nairobi National Park": [
+    "Hifadhi ya Taifa ya Nairobi",
+    "Parc national de Nairobi"
+  ],
+  "Spend the morning looking for rhinos and giraffes against the city skyline.": [
+    "Tumia asubuhi kutafuta vifaru na twiga huku ukiona majengo ya jiji kwa mbali.",
+    "Passez la matinée à chercher rhinocéros et girafes avec la ville en toile de fond."
+  ],
+  "Pair a lakeside lunch with a guided boat ride to spot fish eagles.": [
+    "Furahia chakula cha mchana kando ya ziwa na uende kwa mashua na mwongoza watalii kutazama tai wa samaki.",
+    "Déjeunez au bord du lac puis partez en bateau avec un guide pour observer les aigles pêcheurs."
+  ],
+  "Explore the volcanic cliffs by bicycle or vehicle with a guide.": [
+    "Tembelea miamba ya volkeno kwa baiskeli au gari pamoja na mwongoza watalii.",
+    "Explorez les falaises volcaniques à vélo ou en voiture avec un guide."
+  ],
+  "Scenic road trip": ["Safari ya mandhari", "Route panoramique"],
+  "Break the drive to the highlands with scenic stops and a picnic.": [
+    "Simama njiani kuelekea nyanda za juu kutazama mandhari na kufurahia chakula cha nje.",
+    "Faites des pauses panoramiques et pique-niquez en route vers les hauts plateaux."
+  ],
+  "Cultural road trip": ["Safari ya kitamaduni", "Circuit culturel"],
+  "Arrange a community-led visit and a local cooking session.": [
+    "Panga ziara inayoongozwa na wenyeji na somo la kupika vyakula vya eneo hilo.",
+    "Organisez une visite avec les habitants et un atelier de cuisine locale."
+  ],
+  "Corporate team building": [
+    "Kuimarisha ushirikiano kazini",
+    "Cohésion d’équipe"
+  ],
+  "Combine a lakeside team challenge with time for a shared meal.": [
+    "Shiriki changamoto ya kikundi kando ya ziwa na mle pamoja.",
+    "Relevez un défi en équipe au bord du lac puis partagez un repas."
+  ],
+  "School outing": ["Safari ya shule", "Sortie scolaire"],
+  "Plan a guided wildlife lesson around the class timetable.": [
+    "Panga somo la wanyamapori na mwongoza watalii kulingana na ratiba ya darasa.",
+    "Organisez une sortie guidée sur la faune adaptée à l’emploi du temps de la classe."
+  ],
+  "Tips": ["Vidokezo", "Conseils"],
+  "Culture": ["Utamaduni", "Culture"],
+  "Adventure": ["Vituko", "Aventure"],
+  "Planning a safari with children": [
+    "Kupanga safari na watoto",
+    "Préparer un safari avec des enfants"
+  ],
+  "A morning in Amboseli": ["Asubuhi huko Amboseli", "Une matinée à Amboseli"],
+  "Visiting with care": ["Kutembelea kwa heshima", "Visiter avec respect"],
+  "A day on two wheels": ["Siku ya kuendesha baiskeli", "Une journée à vélo"],
+  "overview": ["muhtasari", "vue d’ensemble"],
+  "requests": ["maombi", "demandes"],
+  "reports": ["ripoti", "rapports"],
+  "content": ["maudhui", "contenu"],
+  "media": ["picha", "médias"],
+  "dates": ["tarehe", "départs"],
+  "settings": ["mipangilio", "paramètres"],
+  "audit": ["ukaguzi", "journal"],
+  "trips": ["safari", "voyages"],
+  "saved": ["zilizohifadhiwa", "favoris"],
+  "itinerary": ["ratiba", "itinéraire"],
+  "referrals": ["rufaa", "parrainage"],
+  "staff": ["wafanyakazi", "personnel"],
+  "new": ["jipya", "nouvelle"],
+  "reviewing": ["linakaguliwa", "en cours d’examen"],
+  "confirmed": ["limethibitishwa", "confirmée"],
+  "completed": ["limekamilika", "terminée"],
+  "cancelled": ["limeghairiwa", "annulée"],
+  "quoted": ["bei imetolewa", "devis envoyé"],
+  "held": ["limehifadhiwa kwa muda", "retenue provisoirement"],
+  "released": ["limeachiliwa", "libérée"],
+  "expired": ["muda umekwisha", "expirée"],
+  "draft": ["rasimu", "brouillon"],
+  "publish": ["limechapishwa", "publié"],
+  "archive": ["limehifadhiwa", "archivé"],
+  "package": ["kifurushi", "circuit"],
+  "post": ["makala", "article"],
+  "testimonial": ["ushuhuda", "témoignage"],
+  "faq": ["maswali ya kawaida", "questions fréquentes"],
+  "hotel": ["hoteli", "hôtel"],
+  "experience": ["shughuli", "expérience"],
+  "page": ["ukurasa", "page"],
+  "newsletter": ["jarida", "lettre d’information"],
+  "weather": ["hali ya hewa", "météo"],
+  "currency": ["sarafu", "devises"],
+  "analytics": ["takwimu", "statistiques"],
+  "social": ["mitandao ya kijamii", "réseaux sociaux"],
+  "chat": ["gumzo", "discussion"],
+  "locale": ["lugha", "langues"],
+  "estimator": ["kikokotoo", "estimation"],
+  "planner": ["kipangaji cha ratiba", "planificateur"],
+  "accessibility": ["ufikivu", "accessibilité"],
+  "inbox": ["kikasha", "messagerie"],
+  "rewards": ["zawadi", "récompenses"],
+  "deposits": ["amana", "acomptes"],
+  "month": ["mwezi", "mois"],
+  "party": ["wasafiri", "voyageurs"],
+  "name": ["jina", "nom"],
+  "contact": ["mawasiliano", "coordonnées"],
+  "notes": ["maelezo", "remarques"],
+  "preference": ["njia ya mawasiliano", "préférence"],
+  "addons": ["nyongeza", "suppléments"],
+  "consent": ["idhini", "consentement"],
+  "ages": ["umri", "âges"],
+  "departure": ["kuondoka", "départ"],
+  "date": ["tarehe", "date"],
+  "true": ["ndiyo", "oui"],
+  "message": ["ujumbe", "message"],
+  "configure": ["sanidi", "configuration"],
+  "upload": ["pakia", "importation"],
+  "Changes saved": ["Mabadiliko yamehifadhiwa", "Modifications enregistrées"],
+  "Access restricted": ["Huna ruhusa", "Accès limité"],
+  "Message saved": ["Ujumbe umehifadhiwa", "Message enregistré"],
+  "Request updated": ["Ombi limesasishwa", "Demande mise à jour"],
+  "Photo saved": ["Picha imehifadhiwa", "Photo enregistrée"],
+  "Saved as draft": ["Rasimu imehifadhiwa", "Brouillon enregistré"],
+  "Saved as publish": ["Imechapishwa", "Publié"],
+  "Saved as archive": ["Imewekwa kwenye kumbukumbu", "Archivé"],
+  "Preferences saved": ["Mapendeleo yamehifadhiwa", "Préférences enregistrées"],
+  "Delivery run complete": ["Utumaji umekamilika", "Envoi terminé"],
+  "Check your email and verification": [
+    "Kagua anwani yako na uthibitishaji",
+    "Vérifiez votre adresse et la vérification de sécurité"
+  ],
+  "Invalid or expired code": [
+    "Msimbo si sahihi au muda umekwisha",
+    "Code invalide ou expiré"
+  ],
+  "Use staff sign in": [
+    "Ingia kupitia ukurasa wa wafanyakazi",
+    "Utilisez la connexion du personnel"
+  ],
+  "Code unavailable. Please try again later": [
+    "Msimbo haupatikani. Jaribu tena baadaye",
+    "Code indisponible. Réessayez plus tard"
+  ],
+  "Please check the details and try again.": [
+    "Kagua maelezo na ujaribu tena.",
+    "Vérifiez les informations et réessayez."
+  ],
+  "Referral recorded": ["Rufaa imesajiliwa", "Parrainage enregistré"],
+  "Invalid or already used code": [
+    "Msimbo si sahihi au umetumika",
+    "Code incorrect ou déjà utilisé"
+  ],
+  "No unlinked request matched that reference and verified email.": [
+    "Hakuna ombi linalolingana na nambari hiyo na barua pepe yako iliyothibitishwa.",
+    "Aucune demande disponible pour cette référence et cette adresse vérifiée."
+  ],
+  "Invalid image": ["Picha si halali", "Image invalide"],
+  "Unsupported image or dimensions": [
+    "Picha au vipimo havikubaliki",
+    "Image ou dimensions non prises en charge"
+  ],
+  "Upload failed": ["Imeshindikana kupakia", "Échec de l’importation"],
+  "Choose a JPEG, PNG or WebP under 4 MB and add alt text.": [
+    "Chagua JPEG, PNG au WebP chini ya MB 4 na ongeza maelezo mbadala.",
+    "Choisissez une image JPEG, PNG ou WebP de moins de 4 Mo et ajoutez un texte alternatif."
+  ],
+  "Check the content type and URL slug": [
+    "Kagua aina ya maudhui na kitambulisho cha URL",
+    "Vérifiez le type et l’identifiant URL"
+  ],
+  "Check the title, body and price": [
+    "Kagua kichwa, maudhui na bei",
+    "Vérifiez le titre, le texte et le prix"
+  ],
+  "Link a verified traveller and prepare a current quote first.": [
+    "Unganisha msafiri aliyethibitishwa na uandae makadirio halali kwanza.",
+    "Rattachez un voyageur vérifié et préparez un devis valide."
+  ],
+  "Hold expired or unavailable. Review capacity before rebooking.": [
+    "Muda umekwisha au nafasi haipatikani. Kagua nafasi kabla ya kuhifadhi tena.",
+    "Retenue expirée ou indisponible. Vérifiez la capacité avant de réserver à nouveau."
+  ],
+  "Schedule refreshed. Existing departures are preserved.": [
+    "Ratiba imesasishwa. Safari zilizopo zimehifadhiwa.",
+    "Calendrier actualisé. Les départs existants sont conservés."
+  ],
+  "Your sign-in code is": [
+    "Msimbo wako wa kuingia ni",
+    "Votre code de connexion est"
+  ],
+  ". Valid for 10 minutes. Never share this code.": [
+    ". Unatumika kwa dakika 10. Usimpe mtu mwingine msimbo huu.",
+    ". Valable 10 minutes. Ne communiquez jamais ce code."
+  ],
+  "Invoice": ["Ankara", "Facture"],
+  "Total": ["Jumla", "Total"],
+  "No payment collected.": [
+    "Hakuna malipo yaliyopokelewa.",
+    "Aucun paiement encaissé."
+  ],
+  "Language": ["Lugha", "Langue"],
+  "Staff dashboard": [
+    "Dashibodi ya wafanyakazi",
+    "Tableau de bord du personnel"
+  ],
+  "Hotel booking": ["Kuweka nafasi hotelini", "Réservation d’hôtel"],
+  "Email preferences": [
+    "Mapendeleo ya barua pepe",
+    "Préférences de messagerie"
+  ],
+  "Referrals": ["Rufaa", "Parrainage"],
+  "Plan a Kenyan safari, a family beach escape or a day trip with Raffs Tours and Safaris.": [
+    "Panga safari ya Kenya, likizo ya familia ufukweni au ziara ya siku moja na Raffs Tours and Safaris.",
+    "Organisez un safari au Kenya, un séjour en famille à la plage ou une excursion avec Raffs Tours and Safaris."
+  ],
+  "No trips found": ["Hakuna safari zilizopatikana", "Aucun voyage trouvé"],
+  "Start with the drive, not the lodge. Ask how long each stretch takes and where you can stop. Build a quiet afternoon into the itinerary and confirm meal times, cot availability and age limits before booking.": [
+    "Anza kwa kupanga safari ya barabarani kabla ya kuchagua malazi. Uliza muda wa kila sehemu na mahali pa kupumzika. Tenga alasiri ya kupumzika na uthibitishe saa za milo, vitanda vya watoto na masharti ya umri kabla ya kuweka nafasi.",
+    "Commencez par les trajets avant de choisir l’hébergement. Renseignez-vous sur leur durée et les pauses possibles. Prévoyez un après-midi de repos et vérifiez les horaires des repas, la disponibilité des lits bébé et les limites d’âge avant de réserver."
+  ],
+  "Start by the marshes. Look past the elephants for small birds balancing on reeds. Leave time to watch one stretch of water change as the sun climbs.": [
+    "Anzia kwenye vinamasi. Tazama pia ndege wadogo wanaotua juu ya matete nyuma ya tembo. Tenga muda uone jinsi maji yanavyobadilika jua linapopanda.",
+    "Commencez par les marais. Au-delà des éléphants, observez les petits oiseaux en équilibre sur les roseaux. Prenez le temps de regarder l’eau changer à mesure que le soleil monte."
+  ],
+  "Ask your host before taking photographs. Agree on any fees in advance and let local guides explain which spaces are open to visitors.": [
+    "Omba ruhusa ya mwenyeji kabla ya kupiga picha. Kubaliana kuhusu gharama mapema na waache waongoza watalii wa eneo hilo waeleze maeneo yanayoruhusiwa kwa wageni.",
+    "Demandez l’autorisation de votre hôte avant de prendre des photos. Convenez des frais à l’avance et laissez les guides locaux vous indiquer les espaces ouverts aux visiteurs."
+  ],
+  "For a ride at Hell’s Gate, ask about bicycle sizes, helmets and route length. Leave room in your day for frequent stops beneath the cliffs.": [
+    "Kabla ya kuendesha baiskeli Hell’s Gate, uliza kuhusu ukubwa wa baiskeli, kofia za kinga na urefu wa njia. Panga muda wa kusimama mara kwa mara chini ya miamba.",
+    "Pour une balade à Hell’s Gate, renseignez-vous sur les tailles de vélos, les casques et la longueur du parcours. Prévoyez des pauses régulières au pied des falaises."
+  ],
+  "January": ["Januari", "janvier"],
+  "February": ["Februari", "février"],
+  "March": ["Machi", "mars"],
+  "April": ["Aprili", "avril"],
+  "May": ["Mei", "mai"],
+  "June": ["Juni", "juin"],
+  "July": ["Julai", "juillet"],
+  "August": ["Agosti", "août"],
+  "September": ["Septemba", "septembre"],
+  "October": ["Oktoba", "octobre"],
+  "November": ["Novemba", "novembre"],
+  "December": ["Desemba", "décembre"],
+  "Description | amount": ["Maelezo | kiasi", "Description | montant"],
+  "Enter one description | KES amount per line": [
+    "Andika maelezo | kiasi kwa KES kwa kila mstari",
+    "Saisissez description | montant en KES par ligne"
+  ],
+  "To Travel is to Live. At Raffs Tours and Safaris, we help families, couples, groups and solo travellers plan time in Kenya. Tell us where you’d like to go and how you like to travel.": [
+    "Kusafiri ni kuishi. Raffs Tours and Safaris huwasaidia familia, wanandoa, vikundi na wasafiri binafsi kupanga safari nchini Kenya. Tuambie ungependa kwenda wapi na kusafiri vipi.",
+    "Voyager, c’est vivre. Raffs Tours and Safaris accompagne familles, couples, groupes et voyageurs en solo dans la préparation de leur séjour au Kenya. Dites-nous où et comment vous souhaitez voyager."
+  ],
+  "Draft for legal review. We store your contact details and trip preferences to respond to your request, along with a hashed network identifier for abuse prevention. No advertising cookies are enabled. Call us to request access, correction or deletion. Retention periods and processing partners await review.": [
+    "Rasimu ya ukaguzi wa kisheria. Tunahifadhi mawasiliano na mapendeleo yako ya safari ili kujibu ombi lako, pamoja na kitambulisho cha mtandao kilichobadilishwa kwa njia ya hashi ili kuzuia matumizi mabaya. Hatutumii vidakuzi vya matangazo. Tupigie simu kuomba kuona, kusahihisha au kufuta data. Muda wa kuhifadhi na washirika wa uchakataji bado vinakaguliwa.",
+    "Projet soumis à examen juridique. Nous conservons vos coordonnées et préférences pour répondre à votre demande, ainsi qu’un identifiant réseau haché pour prévenir les abus. Aucun cookie publicitaire n’est activé. Appelez-nous pour accéder à vos données, les rectifier ou les supprimer. Les durées de conservation et les sous-traitants restent à confirmer."
+  ],
+  "Draft for legal review. Routes are suggestions. Sending an enquiry does not reserve seats. Review the written quote for dates, accommodation, inclusions, payment deadlines and final KES prices before accepting.": [
+    "Rasimu ya ukaguzi wa kisheria. Ratiba ni mapendekezo. Kutuma swali hakuhifadhi nafasi. Kagua tarehe, malazi, huduma zinazojumuishwa, muda wa kulipa na bei za mwisho kwa KES kwenye makadirio yaliyoandikwa kabla ya kukubali.",
+    "Projet soumis à examen juridique. Les itinéraires sont indicatifs. Une demande de renseignements ne réserve aucune place. Avant d’accepter le devis écrit, vérifiez les dates, l’hébergement, les prestations incluses, les échéances et les prix définitifs en KES."
+  ],
+  "Draft for legal review. Call with your reference to request a change or cancellation. Fees, deadlines and refund timing depend on supplier terms and must be agreed in writing before booking.": [
+    "Rasimu ya ukaguzi wa kisheria. Tupigie simu ukitaja nambari ya kumbukumbu kuomba mabadiliko au kughairi. Ada, tarehe za mwisho na muda wa kurejesha pesa hutegemea masharti ya watoa huduma na lazima zikubaliwe kwa maandishi kabla ya kuweka nafasi.",
+    "Projet soumis à examen juridique. Appelez-nous avec votre référence pour modifier ou annuler votre voyage. Les frais, délais et dates de remboursement dépendent des fournisseurs et doivent être convenus par écrit avant la réservation."
+  ],
+  "Try a three-day Amboseli itinerary with a short afternoon drive, a morning by the marshes and a leisurely return. Ask about cots, meals, playgrounds and junior ranger activities. Suitability depends on ages and lodge policies.": [
+    "Jaribu safari ya siku tatu Amboseli yenye matembezi mafupi ya gari alasiri, asubuhi kwenye vinamasi na kurudi bila haraka. Uliza kuhusu vitanda vya watoto, milo, viwanja vya michezo na shughuli za walinzi chipukizi. Ufaafu hutegemea umri na sera za malazi.",
+    "Découvrez Amboseli en trois jours avec une courte sortie en voiture l’après-midi, une matinée près des marais et un retour tranquille. Renseignez-vous sur les lits bébé, les repas, les aires de jeux et les activités de jeunes gardes. Les possibilités varient selon l’âge et les règles du lodge."
+  ],
+  "Planning a honeymoon, proposal or birthday? Ask about a surprise itinerary, a community visit, local cooking or a conservation experience. Each activity needs confirmation.": [
+    "Unapanga fungate, posa au siku ya kuzaliwa? Uliza kuhusu safari ya kushtukiza, kutembelea jamii, mapishi ya kienyeji au shughuli za uhifadhi. Kila shughuli inahitaji uthibitisho.",
+    "Vous préparez une lune de miel, une demande en mariage ou un anniversaire ? Découvrez nos idées de voyage surprise, de visite chez l’habitant, de cuisine locale ou de découverte de la conservation. Chaque activité doit être confirmée."
+  ],
+  "Stay details": ["Maelezo ya malazi", "Détails du séjour"],
+  "Additional details": ["Maelezo ya ziada", "Informations complémentaires"],
+  "Translations": ["Tafsiri", "Traductions"],
+  "Select a trip": ["Chagua safari", "Choisir un voyage"],
+  "Confirm your subscription at": [
+    "Thibitisha usajili wako hapa",
+    "Confirmez votre abonnement ici"
+  ],
+  "or unsubscribe at": ["au ujiondoe hapa", "ou désabonnez-vous ici"],
+  "Your request": ["Ombi lako", "Votre demande"],
+  "has an update. Sign in to your Raffs account.": [
+    "limesasishwa. Ingia katika akaunti yako ya Raffs.",
+    "a été mise à jour. Connectez-vous à votre compte Raffs."
+  ],
+  "No payment has been recorded.": [
+    "Hakuna malipo yaliyorekodiwa.",
+    "Aucun paiement enregistré."
+  ],
+  "Balance": ["Salio", "Solde"],
+  "Schedule": ["Ratiba", "Calendrier"],
+  "Save changes": ["Hifadhi mabadiliko", "Enregistrer les modifications"],
+  "Open for bookings": ["Inapokea maombi", "Ouvert aux réservations"],
+  "Capacity": ["Idadi ya nafasi", "Capacité"],
+  "Cannot reduce capacity below reserved seats.": [
+    "Huwezi kupunguza nafasi chini ya idadi iliyohifadhiwa.",
+    "La capacité ne peut pas être inférieure aux places réservées."
+  ],
+  "Departure updated": ["Safari imesasishwa", "Départ mis à jour"],
+  "Departure already exists": ["Safari tayari ipo", "Ce départ existe déjà"],
+  "Trip dates": ["Tarehe za safari", "Dates du voyage"],
+  "Price per traveller": ["Bei kwa msafiri", "Prix par voyageur"],
+  "Search trips and articles": [
+    "Tafuta safari na makala",
+    "Rechercher des voyages et articles"
+  ],
+  "By appointment": ["Kwa makubaliano", "Sur demande"],
+  "Related trips": ["Safari zinazohusiana", "Circuits associés"],
+  "Staging example lodge": [
+    "Mfano wa malazi ya majaribio",
+    "Hébergement de démonstration"
+  ],
+  "Training fixture only. No rooms or rates are offered.": [
+    "Mfano wa mafunzo pekee. Hakuna vyumba wala bei zinazotolewa.",
+    "Exemple de formation uniquement. Aucune chambre ni aucun tarif proposé."
+  ],
+  "Video": ["Video", "Vidéo"],
+  "Navigation": ["Urambazaji", "Navigation"],
+  "No results": ["Hakuna matokeo", "Aucun résultat"],
+  "Review": ["Kagua", "Vérifier"],
+  "Staff": ["Wafanyakazi", "Personnel"],
+  "Draft preview": ["Hakiki rasimu", "Aperçu du brouillon"],
+  "Profile": ["Wasifu", "Profil"],
+  "Your information": ["Taarifa zako", "Vos informations"],
+  "Download my data": ["Pakua taarifa zangu", "Télécharger mes données"],
+  "Sign out everywhere": [
+    "Ondoka kwenye vifaa vyote",
+    "Déconnecter tous les appareils"
+  ],
+  "Preferences": ["Mapendeleo", "Préférences"],
+  "Search the gallery": ["Tafuta picha", "Rechercher dans la galerie"],
+  "Your account": ["Akaunti yako", "Votre compte"],
+  "Previous page": ["Ukurasa uliotangulia", "Page précédente"],
+  "Next page": ["Ukurasa unaofuata", "Page suivante"],
+  "Follow-up date": ["Tarehe ya kufuatilia", "Date de suivi"],
+  "Private staff note": ["Maelezo ya wafanyakazi pekee", "Note interne"],
+  "Follow-up saved": ["Ufuatiliaji umehifadhiwa", "Suivi enregistré"],
+  "Follow-ups due": ["Maombi ya kufuatilia", "Suivis à effectuer"],
+  "has an update. Please contact our team.": [
+    "limesasishwa. Wasiliana na timu yetu.",
+    "a été mise à jour. Contactez notre équipe."
+  ],
+  "Due now": ["Inahitajika sasa", "À traiter"],
+  "Trip price changed. Please reload and review the new quote.": [
+    "Bei imebadilika. Pakia ukurasa tena ukague bei mpya.",
+    "Le prix a changé. Actualisez la page et vérifiez le nouveau devis."
+  ],
+  "Date unavailable": ["Tarehe haipatikani", "Date indisponible"],
+  "trip": ["safari", "voyage"],
+  "Book": ["Weka nafasi", "Réserver"],
+  "Account": ["Akaunti", "Compte"],
+  "Trip ideas": ["Mapendekezo ya safari", "Idées de voyages"],
+  "All trips": ["Safari zote", "Tous les voyages"],
+  "Included": ["Inajumuisha", "Inclus"],
+  "Not included": ["Haijumuishi", "Non inclus"],
+  "Group size": ["Ukubwa wa kikundi", "Taille du groupe"],
+  "Pickup": ["Mahali pa kuchukuliwa", "Prise en charge"],
+  "Accommodation": ["Malazi", "Hébergement"],
+  "Age restrictions": ["Masharti ya umri", "Conditions d’âge"],
+  "Plan a group trip": [
+    "Panga safari ya kikundi",
+    "Organiser une sortie en groupe"
+  ],
+  "Filter": ["Chuja", "Filtrer"],
+  "View all": ["Tazama zote", "Tout voir"],
+  "Back to results": ["Rudi kwenye matokeo", "Retour aux résultats"],
+  "Travel notes": ["Maelezo ya safari", "Notes de voyage"],
+  "Trip information": ["Maelezo ya safari", "Informations sur le voyage"],
+  "Travel date": ["Tarehe ya safari", "Date du voyage"]
+}
