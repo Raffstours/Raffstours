@@ -123,19 +123,30 @@ export function Consent({ id }: { id: string }) {
   useEffect(() => {
     const s = localStorage.raffsAnalytics || "";
     const timer = setTimeout(() => set(s), 0);
-    if (s === "yes" && /^G-[A-Z0-9]+$/.test(id)) {
+    if (
+      !/^\/(account|admin|newsletter|referrals|files)(\/|$)/.test(
+        location.pathname,
+      ) &&
+      s === "yes" &&
+      /^G-[A-Z0-9]+$/.test(id)
+    ) {
       const w = window as Window & { dataLayer?: unknown[] };
       w.dataLayer = w.dataLayer || [];
-      const tag = function (...args: unknown[]) {
-        w.dataLayer!.push(args);
+      const tag: (...args: unknown[]) => void = function () {
+        // The Google tag expects an arguments object for each command.
+        w.dataLayer!.push(arguments);
       };
       const script = document.createElement("script");
       script.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
       document.head.appendChild(script);
       tag("js", new Date());
-      tag("config", id, { page_location: location.origin + location.pathname });
+      tag("config", id, {
+        page_location: location.origin + location.pathname,
+        page_referrer: "",
+      });
       if (location.pathname === "/book") tag("event", "begin_checkout");
-      if (location.pathname.startsWith("/packages/")) tag("event", "view_item");
+      if (/^\/(packages|one-day-trips)\//.test(location.pathname))
+        tag("event", "view_item");
       const done = () => tag("event", "generate_lead");
       window.addEventListener("raffs-request", done, { once: true });
       return () => {

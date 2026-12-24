@@ -4,18 +4,24 @@ import { store, published, today, current } from "./store";
 export default async function Booking({ q }: { q: Record<string, string> }) {
   const tr = await getText(),
     localize = await localized();
-  const { conf, all, preview } = await store(),
+  const { conf, local, preview } = await store(),
     user = await current();
-  const dates = await all<{
-    trip: string;
-    id: string;
-    day: string;
-    price: number;
-    available: number;
-  }>(
-    "SELECT *,capacity-coalesce((SELECT sum(seats) FROM holds WHERE departure=departures.id AND (state='confirmed' OR (state='held' AND expires>unixepoch()))),0) available FROM departures WHERE active=1 AND day>=? ORDER BY day",
-    today(),
-  );
+  if (!local && (!conf("TURNSTILE_SITE") || !conf("TURNSTILE_SECRET"))) {
+    return (
+      <div className="notice">
+        {typeof q.trip === "string" && <h3>{tr(q.trip.slice(0, 140))}</h3>}
+        <p>
+          {tr(
+            "Call our team for dates, availability and a personalised quote.",
+          )}
+        </p>
+        <a className="btn" href="tel:+254112634313">
+          {tr("Call")} 0112634313
+        </a>
+      </div>
+    );
+  }
+  const dates = await departures();
   return (
     <>
       {!user && (
@@ -38,5 +44,18 @@ export default async function Booking({ q }: { q: Record<string, string> }) {
         }))}
       />
     </>
+  );
+}
+export async function departures() {
+  const { all } = await store();
+  return all<{
+    trip: string;
+    id: string;
+    day: string;
+    price: number;
+    available: number;
+  }>(
+    "SELECT *,capacity-coalesce((SELECT sum(seats) FROM holds WHERE departure=departures.id AND (state='confirmed' OR (state='held' AND expires>unixepoch()))),0) available FROM departures WHERE active=1 AND day>=? ORDER BY day",
+    today(),
   );
 }

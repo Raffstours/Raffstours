@@ -52,12 +52,21 @@ export function Header({
   whatsapp: string;
 }) {
   const tr = useText();
+  const trigger = useRef<HTMLButtonElement>(null),
+    menu = useRef<HTMLElement>(null);
+
   const [open, set] = useState(false),
     url = usePathname();
+  useEffect(() => {
+    if (open) menu.current?.querySelector("a")?.focus();
+  }, [open]);
   return (
     <header
       onKeyDown={(e) => {
-        if (e.key === "Escape") set(false);
+        if (e.key === "Escape" && open) {
+          set(false);
+          trigger.current?.focus();
+        }
       }}
     >
       <div className="wrap bar">
@@ -69,14 +78,18 @@ export function Header({
             height="74"
           />
         </a>
-        <nav className={open ? "open" : ""}>
+        <nav ref={menu} id="main-menu" className={open ? "open" : ""}>
           {(hotels
             ? [...nav.slice(0, 4), "Hotel Booking", ...nav.slice(4)]
             : nav
           ).map((n) => (
             <a
               key={n}
-              aria-current={url === path(n) ? "page" : undefined}
+              aria-current={
+                url === (n === "Hotel Booking" ? "/hotels" : path(n))
+                  ? "page"
+                  : undefined
+              }
               href={n === "Hotel Booking" ? "/hotels" : path(n)}
             >
               <T text={n} />
@@ -93,6 +106,8 @@ export function Header({
         </a>
         <button
           className="menu"
+          ref={trigger}
+          aria-controls="main-menu"
           aria-label={tr("Menu")}
           aria-expanded={open}
           onClick={() => set(!open)}
@@ -132,6 +147,9 @@ export function Hero() {
         key={i}
         fetchPriority="high"
         className="scene"
+        onError={(e) => {
+          e.currentTarget.hidden = true;
+        }}
         src={"/" + ["hero", 1, 2, 3][i] + ".webp"}
         alt={tr(i ? pics[i] : "Elephant at sunset on the Mara plains")}
       />

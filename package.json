@@ -2,14 +2,18 @@
   "name": "raffs",
   "private": true,
   "scripts": {
+    "postinstall": "node scripts/workers-build.mjs",
     "dev": "next dev --webpack",
-    "build": "next build --webpack",
+    "build": "npm run worker",
+    "build:next": "next build --webpack",
     "worker": "opennextjs-cloudflare build",
     "preview": "opennextjs-cloudflare preview",
     "lint": "eslint app",
     "test": "playwright test",
     "setup": "node scripts/setup.mjs && wrangler d1 migrations apply DB --local && wrangler d1 execute DB --local --file=local.sql",
-    "inbox": "node scripts/inbox.mjs"
+    "inbox": "node scripts/inbox.mjs",
+    "deploy": "node scripts/check-release.mjs && npm run worker && opennextjs-cloudflare deploy --env production",
+    "deploy:staging": "node scripts/check-release.mjs && npm run worker && opennextjs-cloudflare deploy --env staging"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "5.3.1",
@@ -35,5 +39,8 @@
     "typescript": "5.9.3",
     "wrangler": "4.177.0",
     "zod": "4.6.7"
+  },
+  "overrides": {
+    "terser": "5.51.4"
   }
 }

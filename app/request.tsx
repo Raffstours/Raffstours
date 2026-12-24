@@ -39,6 +39,7 @@ export default function Request({
     [ref, done] = useState(""),
     [busy, wait] = useState(false),
     [children, count] = useState(0);
+  const [submission, identify] = useState("");
   const selected = dates.find((d) => d.id === data?.departure);
   if (ref)
     return (
@@ -64,12 +65,38 @@ export default function Request({
         e.preventDefault();
         fail("");
         if (!data) {
-          set(
-            Object.fromEntries(new FormData(e.currentTarget)) as Record<
-              string,
-              string
-            >,
-          );
+          const form = new FormData(e.currentTarget);
+          const values = Object.fromEntries(form) as Record<string, string>;
+          if (children > 0) {
+            const bands = form.getAll("ages").map(Number);
+            if (bands.reduce((a, b) => a + b, 0) !== children) {
+              fail("Check child counts");
+              return;
+            }
+            values.ages = bands.join(",");
+          }
+          if (
+            (values.preference === "Phone" && values.contact.includes("@")) ||
+            (values.preference === "Email" && !values.contact.includes("@"))
+          ) {
+            fail("Check contact method");
+            return;
+          }
+          const dep = dates.find((d) => d.id === values.departure);
+          if (dep) {
+            if (
+              dep.available <
+              Number(values.adults) + Number(values.children)
+            ) {
+              fail("Not enough seats");
+              return;
+            }
+            values.date = dep.day;
+          }
+          if (values.date)
+            values.month = months[Number(values.date.slice(5, 7)) - 1];
+          identify(crypto.randomUUID());
+          set(values);
           return;
         }
         wait(true);
@@ -79,12 +106,18 @@ export default function Request({
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               ...data,
+              submission,
+              reviewedPrice: selected?.price,
               consent: true,
               token:
                 new FormData(e.currentTarget).get("cf-turnstile-response") ||
                 "",
             }),
           });
+          if (r.status === 412) {
+            fail("Trip price changed. Please reload and review the new quote.");
+            return;
+          }
           if (r.status === 409) {
             fail(
               "That departure is no longer available. Edit your trip and select another date.",
@@ -144,7 +177,18 @@ export default function Request({
           {dates.some((d) => d.trip === trip) && (
             <label>
               {tr("Scheduled departure")}
-              <select name="departure" key={trip}>
+              <select
+                name="departure"
+                key={trip}
+                defaultValue={
+                  dates.find(
+                    (d) =>
+                      d.trip === trip &&
+                      d.id === q.departure &&
+                      d.available > 0,
+                  )?.id || ""
+                }
+              >
                 <option value="">{tr("Request custom dates")}</option>
                 {dates
                   .filter((d) => d.trip === trip)
@@ -197,10 +241,22 @@ export default function Request({
             />
           </label>
           {children > 0 && (
-            <label>
-              {tr("Age bands (under 3, 3–11, 12–17)")}
-              <input name="ages" maxLength={120} required />
-            </label>
+            <fieldset>
+              <legend>{tr("Age bands (under 3, 3–11, 12–17)")}</legend>
+              {["0–2", "3–11", "12–17"].map((range) => (
+                <label key={range}>
+                  {range}
+                  <input
+                    type="number"
+                    min="0"
+                    max={children}
+                    defaultValue="0"
+                    name="ages"
+                    required
+                  />
+                </label>
+              ))}
+            </fieldset>
           )}
           <label>
             {tr("Your name")}
@@ -243,7 +299,10 @@ export default function Request({
               v &&
               k !== "departure" && (
                 <p key={k}>
-                  <b className="capitalize">{tr(k)}</b> —{" "}
+                  <b className="capitalize">
+                    {tr(k === "ages" ? "Age bands (under 3, 3–11, 12–17)" : k)}
+                  </b>{" "}
+                  —{" "}
                   {["trip", "month", "party", "preference", "consent"].includes(
                     k,
                   )

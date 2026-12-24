@@ -12,7 +12,9 @@ jobs:
       - run: npm ci
       - run: node --test scripts/database.test.mjs
       - run: npm run lint
-      - run: npm run worker
+      - run: node scripts/check-release.mjs
+      - run: npm run build
+      - run: test -s .open-next/.build/open-next.config.mjs && test -s .open-next/worker.js
       - run: npm run setup
       - run: |
           npm run preview &

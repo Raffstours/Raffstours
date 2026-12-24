@@ -91,3 +91,22 @@ Before migrations export D1 to an encrypted location outside the repository with
 - Verify sender, Turnstile, analytics consent, notification retry schedule, accessibility, performance and disaster recovery against staging. Recheck private downloads and staff roles there. Live integrations remain unverified.
 - Payments, payment reporting, refunds, deposits, reward credits and reversals remain off. No live payment credentials are needed yet. Reward rules and deposit schedules need approval. The proposed development timeline, testing window and support period are commercial proposals only.
 
+
+## Catalogue publishing checklist
+
+1. In Content, create a package and write one non-empty line per day in Body. Use the same day count for each translation. A single day appears under /one-day-trips/{slug}. Multiple days use /packages/{slug}. Changing the day count across this boundary changes the URL. Keep the source title consistent with scheduled departures.
+2. Enter verified pickup times, group limits, stays, child policies, inclusions and exclusions in Details. Use the destination field consistently across packages, destinations and related articles. For a destination outside the built-in regions, enter its region in Extra.
+3. Select a cover and up to 12 additional images under Gallery. Review translated captions, check the private preview, publish and use View published entry. Test the enlarged photos with Enter and Escape. Archive withdraws the listing. Cached public media may remain visible for five minutes.
+4. Use type Page and one of the slugs about, privacy, terms, cancellations, family-safaris or unique-packages to replace the introductory page. Get legal approval for policies. Check each language after publishing.
+5. Apply migration 0005 with the other migrations before deploying the updated booking form. Test a controlled departure with two separate browsers. A 409 indicates insufficient availability. A 412 requires a fresh price review. Retry an interrupted submission on the same review screen to reuse its reference.
+6. For a Worker link check, wait for the build to finish, start the local Worker, then set $env:BASE_URL='http://127.0.0.1:8791' and run node scripts/links.mjs in another terminal. Rebuilding replaces the generated assets, so do not crawl while a build is running.
+
+## Cloudflare Workers release
+
+The existing Worker is named raffstours. The production environment binds the dedicated raffs-production database. Migrations 0001 through 0005 have been applied remotely. Do not run the local or staging seed against it.
+
+Use a clean checkout without dotenv files. Run npm ci and npm run deploy. This runs the OpenNext build before targeting production explicitly. For the connected Cloudflare Workers Builds project, keep main as the production branch, the build command empty and the deploy command set to npx wrangler deploy. During npm installation on Workers Builds only, scripts/workers-build.mjs runs the OpenNext build and writes the source commit to /release.json. On main it resolves the production bindings in the disposable checkout. Keep npm lifecycle scripts enabled. Apply any new D1 migrations separately before pushing code that depends on them. The normal build command compiles the adapter, which calls build:next internally. Keep the top-level Wrangler configuration for local development.
+
+The public workers.dev preview uses STAGE=prelaunch to show the sample catalogue and exclude the site from indexing. Do not accept online reservations until SITE_URL matches the public origin and both Turnstile keys are installed. Without them the site directs visitors to call. Sign-in also requires a Worker SESSION_KEY, RESEND_KEY and verified MAIL_FROM. Never use local credentials remotely.
+
+Before enabling staff uploads and invoices, enable R2 and create the separate private buckets raffs-production-media and raffs-production-private-docs. Bind them as MEDIA and PRIVATE_DOCS in env.production.r2_buckets. Deploy again and check file access. Once the company has approved the catalogue and policies and the domain is ready, set STAGE to production, configure SITE_URL and check all canonical URLs and robots rules before launch.

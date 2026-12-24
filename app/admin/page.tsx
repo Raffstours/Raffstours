@@ -1,3 +1,4 @@
+import { publicPath } from "../catalog";
 import { getText } from "../locale";
 import {
   current,
@@ -315,6 +316,23 @@ export default async function Admin({
                 </select>
               </label>
               <details className="translations">
+                <summary>{tr("Gallery")}</summary>
+                <p>{tr("Select up to 12 additional photos")}</p>
+                <div className="choices">
+                  {media.map((m) => (
+                    <label key={m.id}>
+                      <input
+                        type="checkbox"
+                        name="album"
+                        value={m.id}
+                        defaultChecked={data.album?.includes(m.id)}
+                      />
+                      {m.alt}
+                    </label>
+                  ))}
+                </div>
+              </details>
+              <details className="translations">
                 <summary>{tr("Trip information")}</summary>
                 {[parties, months].map((values, i) => (
                   <fieldset key={i}>
@@ -388,10 +406,19 @@ export default async function Admin({
                 {data.media && (
                   <img src={"/media/" + data.media} alt={tr("Preview")} />
                 )}
+                {data.album?.map((id) => (
+                  <img key={id} src={"/media/" + id} alt={tr("Preview")} />
+                ))}
                 <p className="whitespace-pre-line">{data.body}</p>
                 <p>{data.details}</p>
                 {item.live && (
-                  <a href={"/stories/" + item.id}>
+                  <a
+                    href={publicPath(
+                      item.kind,
+                      item.slug,
+                      (JSON.parse(item.live) as DocumentData).body,
+                    )}
+                  >
                     {tr("View published entry ↗")}
                   </a>
                 )}

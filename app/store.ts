@@ -31,6 +31,7 @@ export type DocumentData = {
   body: string;
   place: string;
   media: string;
+  album?: string[];
   details: string;
   price: number;
   extra: string;
@@ -71,7 +72,7 @@ export async function store() {
     env,
     conf,
     local,
-    preview: local || conf("STAGE") === "staging",
+    preview: local || ["staging", "prelaunch"].includes(conf("STAGE")),
     origin: local
       ? "http://" + host
       : conf("SITE_URL") || "https://raffstours.com",

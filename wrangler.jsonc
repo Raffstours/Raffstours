@@ -48,23 +48,17 @@
       ]
     },
     "production": {
+      "name": "raffstours",
+      "workers_dev": true,
+      "vars": { "STAGE": "prelaunch" },
       "d1_databases": [
         {
           "binding": "DB",
           "database_name": "raffs-production",
-          "database_id": "REPLACE_production"
+          "database_id": "2c8d8939-7e00-4c81-a25e-892f22d64c33"
         }
       ],
-      "r2_buckets": [
-        {
-          "binding": "MEDIA",
-          "bucket_name": "raffs-production-media"
-        },
-        {
-          "binding": "PRIVATE_DOCS",
-          "bucket_name": "raffs-production-private-docs"
-        }
-      ]
+      "r2_buckets": []
     }
   }
 }

@@ -18,3 +18,4 @@ Here are some ideas to get you started:
 ## Raffs Tours and Safaris
 
 See [setup, testing and release decisions](OPERATIONS.md). Preview content requires owner approval. Run `npm run setup` once, then `npm run dev`. See `/account` for travellers and `/admin` for staff. Use `npm run inbox` for local-only test codes. Cloudflare staging needs separate resources and identity configuration. Booking is request-based unless staff add inventory. External providers, translation review, deposits, payments and reward issuance remain pending. Estimates and support terms are proposals only.
+See the [master prompt audit](AUDIT.md) for changes and remaining checks. Use raffstours.com for the canonical domain. Payment integration is deferred until the domain purchase. The proposed 3–4 weeks of development, 3–5 days of testing and three months of free support require separate agreement. Colour markings do not establish approval.

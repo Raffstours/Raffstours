@@ -124,16 +124,20 @@ export async function Ticket({
       <div className="columns">
         <div>
           <h3>{tr("Trip details")}</h3>
-          {Object.entries(d).map(([k, v]) =>
-            v ? (
-              <p key={k}>
-                <b className="capitalize">{tr(k)}</b> ·{" "}
-                {["trip", "month", "party", "preference", "consent"].includes(k)
-                  ? tr(String(v))
-                  : String(v)}
-              </p>
-            ) : null,
-          )}
+          {Object.entries(d)
+            .filter(([k]) => k !== "reviewedPrice")
+            .map(([k, v]) =>
+              v ? (
+                <p key={k}>
+                  <b className="capitalize">{tr(k)}</b> ·{" "}
+                  {["trip", "month", "party", "preference", "consent"].includes(
+                    k,
+                  )
+                    ? tr(String(v))
+                    : String(v)}
+                </p>
+              ) : null,
+            )}
           {hold && (
             <p>
               {hold.day} · {hold.seats} {tr("seats ·")}{" "}

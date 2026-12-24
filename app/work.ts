@@ -131,6 +131,7 @@ export async function manage(f: FormData) {
     ),
   ];
   const tr = translate(r.language);
+  let invoiceObject = "";
   if (action === "followup") {
     const date = get(f, "date"),
       memo = get(f, "memo");
@@ -176,6 +177,8 @@ export async function manage(f: FormData) {
     );
     state = "quoted";
   } else if (action === "invoice") {
+    if (!env.PRIVATE_DOCS)
+      return note(url, "Private invoice storage is not configured.");
     const quote = await sql(
       "SELECT * FROM quotes WHERE ref=? AND expires>unixepoch() ORDER BY rowid DESC LIMIT 1",
       ref,
@@ -187,6 +190,7 @@ export async function manage(f: FormData) {
       );
     const id = key(),
       object = "invoices/" + id + ".txt";
+    invoiceObject = object;
     await env.PRIVATE_DOCS.put(
       object,
       [
@@ -269,7 +273,19 @@ export async function manage(f: FormData) {
         r.uid,
       ),
     );
-  await env.DB.batch(batch);
+  try {
+    await env.DB.batch(batch);
+  } catch (error) {
+    if (
+      invoiceObject &&
+      !(await sql(
+        "SELECT id FROM invoices WHERE object_key=?",
+        invoiceObject,
+      ).first())
+    )
+      await env.PRIVATE_DOCS.delete(invoiceObject);
+    throw error;
+  }
   note(url, "Request updated");
 }
 export async function edit(f: FormData) {
@@ -315,6 +331,14 @@ export async function edit(f: FormData) {
     place: get(f, "place"),
     details: get(f, "details"),
     media: get(f, "media"),
+    album: [
+      ...new Set(
+        f
+          .getAll("album")
+          .map(String)
+          .filter((id) => id && id !== get(f, "media")),
+      ),
+    ].slice(0, 12),
     price: Math.round(Number(get(f, "price")) * 100),
     extra: get(f, "extra"),
   };
@@ -327,11 +351,10 @@ export async function edit(f: FormData) {
     data.price < 0
   )
     return note(url, "Check the title, body and price");
-  if (
-    data.media &&
-    !(await sql("SELECT id FROM media WHERE id=?", data.media).first())
-  )
-    return bad();
+  for (const photo of [data.media, ...data.album].filter(Boolean)) {
+    if (!(await sql("SELECT id FROM media WHERE id=?", photo).first()))
+      return bad();
+  }
   const json = JSON.stringify(data);
   await env.DB.batch([
     sql(
@@ -358,6 +381,7 @@ export async function upload(f: FormData) {
     file = f.get("photo"),
     alt = get(f, "alt"),
     url = "/admin?tab=media";
+  if (!env.MEDIA) return note(url, "Media storage is not configured.");
   if (!(file instanceof File) || file.size > 4000000 || !alt)
     return note(url, "Choose a JPEG, PNG or WebP under 4 MB and add alt text.");
   const bytes = new Uint8Array(await file.arrayBuffer());

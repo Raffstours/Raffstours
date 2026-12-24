@@ -1,4 +1,6 @@
 {
+  "Call": ["Piga simu", "Appeler le"],
+  "Call our team for dates, availability and a personalised quote.": ["Piga simu kwa timu yetu kujua tarehe, nafasi zilizopo na gharama za safari yako.", "Appelez notre équipe pour connaître les dates et les disponibilités et obtenir un devis personnalisé."],
   "Diani Beach": ["Ufukwe wa Diani", "Plage de Diani"],
   "day": ["siku", "jour"],
   "· Sample itinerary": ["· Mfano wa ratiba", "· Exemple d’itinéraire"],
@@ -926,5 +928,21 @@
   "Back to results": ["Rudi kwenye matokeo", "Retour aux résultats"],
   "Travel notes": ["Maelezo ya safari", "Notes de voyage"],
   "Trip information": ["Maelezo ya safari", "Informations sur le voyage"],
-  "Travel date": ["Tarehe ya safari", "Date du voyage"]
+  "Travel date": ["Tarehe ya safari", "Date du voyage"],
+  "Check child counts": [
+    "Jumla ya makundi ya umri lazima ilingane na idadi ya watoto.",
+    "Le total des tranches d’âge doit correspondre au nombre d’enfants."
+  ],
+  "Check contact method": [
+    "Weka simu au barua pepe inayolingana na njia uliyochagua.",
+    "Indiquez les coordonnées correspondant au mode de contact choisi."
+  ],
+  "Not enough seats": [
+    "Hakuna nafasi za kutosha kwa kikundi hiki.",
+    "Il ne reste pas assez de places pour ce groupe."
+  ],
+  "Select up to 12 additional photos": [
+    "Chagua hadi picha 12 za ziada",
+    "Sélectionnez jusqu’à 12 photos supplémentaires"
+  ]
 }

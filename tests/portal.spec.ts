@@ -111,7 +111,7 @@ test("last seat, private invoices and publication", async ({
     "INSERT INTO departures(id,trip,day,capacity,price) VALUES(?,?,?,?,?)",
   ).run(dep, trip, day, 1, 10000);
   try {
-    const submit = (p: Page) =>
+    const submit = (p: Page, reviewedPrice = 10000) =>
       p.request.post("/api/request", {
         headers: { Origin: baseURL! },
         data: {
@@ -119,6 +119,7 @@ test("last seat, private invoices and publication", async ({
           contact: "local@example.invalid",
           trip,
           departure: dep,
+          reviewedPrice,
           adults: 1,
           children: 0,
           party: "Family",
@@ -127,6 +128,7 @@ test("last seat, private invoices and publication", async ({
           consent: true,
         },
       });
+    expect((await submit(buyer, 1)).status()).toBe(412);
     const results = await Promise.all([submit(buyer), submit(other)]);
     expect(results.map((r) => r.status()).sort()).toEqual([200, 409]);
     const won = results[0].ok() ? 0 : 1;
@@ -172,6 +174,9 @@ test("last seat, private invoices and publication", async ({
     await expect(page.getByText("View published entry")).toBeVisible();
     expect((await b.request.get(photo!)).status()).toBe(200);
     expect((await b.request.get(photo! + "?w=640")).status()).toBe(200);
+    const live = await b.request.get("/one-day-trips/" + dep);
+    expect(live.status()).toBe(200);
+    expect(await live.text()).toContain("Local publication test");
     await page.getByRole("button", { name: "Archive" }).click();
     await expect(page.getByText("Saved as archive")).toBeVisible();
   } finally {

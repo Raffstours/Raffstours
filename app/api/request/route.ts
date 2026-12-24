@@ -17,7 +17,12 @@ const body = z.object({
   party: z.enum(["Flexible", ...parties]),
   adults: z.coerce.number().int().min(1).max(500),
   children: z.coerce.number().int().min(0).max(500),
-  ages: z.string().max(120).optional(),
+  ages: z
+    .string()
+    .regex(/^\d{1,3},\d{1,3},\d{1,3}$/)
+    .optional(),
+  submission: z.uuid().optional(),
+  reviewedPrice: z.number().int().positive().optional(),
   name: z.string().trim().min(2).max(100),
   contact: z.union([
     z.email(),
@@ -45,10 +50,14 @@ export async function POST(r: Request) {
   if (Number(r.headers.get("content-length")) > 10000) return reject(413);
   const parsed = body.safeParse(await r.json().catch(() => null));
   if (!parsed.success) return reject();
-  const { token, ...d } = parsed.data;
+  const { token, submission, ...d } = parsed.data;
   if (!(await checkHuman(token || ""))) return reject(403);
   if (
-    (d.children && !d.ages?.trim()) ||
+    (d.children > 0 && !d.ages) ||
+    (d.ages &&
+      d.ages.split(",").reduce((s, n) => s + Number(n), 0) !== d.children) ||
+    (d.preference === "Email" && !d.contact.includes("@")) ||
+    (d.preference === "Phone" && d.contact.includes("@")) ||
     (d.date && d.date < today()) ||
     ![
       "Custom trip or enquiry",
@@ -60,6 +69,21 @@ export async function POST(r: Request) {
   const u = await current(),
     reference = "RF-" + key().slice(0, 13).toUpperCase(),
     ip = await hash((r.headers.get("cf-connecting-ip") || "local") + today());
+  const submissionId = submission
+    ? await hash(submission + JSON.stringify(d) + (u?.id || "guest"))
+    : key();
+  const prior = () =>
+    sql(
+      "SELECT reference FROM enquiries WHERE submission=?",
+      submissionId,
+    ).first<{ reference: string }>();
+  const retry = (reference: string) =>
+    Response.json(
+      { reference, repeated: true },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  const old = await prior();
+  if (old) return retry(old.reference);
   const count = d.adults + d.children,
     expires = now() + 900;
   const dep = d.departure
@@ -71,16 +95,21 @@ export async function POST(r: Request) {
       ).first<{ day: string; price: number; id: string }>()
     : null;
   if (d.departure && !dep) return reject(409);
-  if (dep) d.date = dep.day;
+  if (dep) {
+    if (dep.price !== d.reviewedPrice) return reject(412);
+    d.date = dep.day;
+    d.month = months[Number(dep.day.slice(5, 7)) - 1];
+  } else if (d.date) d.month = months[Number(d.date.slice(5, 7)) - 1];
   const jobs = [
     sql(
-      "INSERT INTO enquiries(reference,ip_hash,request,uid,consent,status,language) SELECT ?,?,?,?,CURRENT_TIMESTAMP,?,? WHERE (SELECT count(*) FROM enquiries WHERE ip_hash=? AND created>datetime('now','-10 minutes'))<10",
+      "INSERT INTO enquiries(reference,ip_hash,request,uid,consent,status,language,submission) SELECT ?,?,?,?,CURRENT_TIMESTAMP,?,?,? WHERE (SELECT count(*) FROM enquiries WHERE ip_hash=? AND created>datetime('now','-10 minutes'))<10",
       reference,
       ip,
       JSON.stringify(d),
       u?.id || null,
       dep ? "held" : "new",
       await locale(),
+      submissionId,
       ip,
     ),
   ];
@@ -110,8 +139,14 @@ export async function POST(r: Request) {
   }
   try {
     const result = await env.DB.batch(jobs);
-    if (!result[0].meta.changes) return reject(429);
+    if (!result[0].meta.changes) {
+      const duplicate = await prior();
+      return duplicate ? retry(duplicate.reference) : reject(429);
+    }
   } catch (e) {
+    const existing = await prior();
+    if (existing) return retry(existing.reference);
+    if (String(e).includes("Changed departure")) return reject(412);
     if (String(e).includes("No seats")) return reject(409);
     throw e;
   }

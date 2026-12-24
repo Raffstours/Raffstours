@@ -1,3 +1,5 @@
+import { findLive } from "../catalog";
+import Story, { generateMetadata as storyMeta } from "../stories/[id]/page";
 import { getText } from "../locale";
 import { Guide } from "../guide";
 import { Share } from "../extras";
@@ -49,6 +51,12 @@ function resolve(parts: string[]) {
 }
 export async function generateMetadata({ params }: Props) {
   const tr = await getText();
+  const id = await findLive("/" + (await params).route.join("/"));
+  if (id)
+    return storyMeta({
+      params: Promise.resolve({ id }),
+      searchParams: Promise.resolve({}),
+    });
   const { title, url } = resolve((await params).route);
   return {
     title: tr(title),
@@ -60,8 +68,13 @@ export async function generateMetadata({ params }: Props) {
 }
 export default async function Page({ params, searchParams }: Props) {
   const tr = await getText();
-  const parts = (await params).route,
-    { trip: t, place, post, title } = resolve(parts),
+  const parts = (await params).route;
+  const id = await findLive("/" + parts.join("/"));
+  if (id)
+    return (
+      <Story params={Promise.resolve({ id })} searchParams={searchParams} />
+    );
+  const { trip: t, place, post, title } = resolve(parts),
     k = parts[0],
     q = await searchParams;
   const { preview } = await store();
@@ -175,19 +188,32 @@ export default async function Page({ params, searchParams }: Props) {
           <Cards items={[trips[post[3]]]} />
         </>
       ) : k === "destinations" ? (
-        <div className="grid3">
+        <>
           {preview &&
-            places.map((p, i) => (
-              <a className="card" key={p} href={"/destinations/" + slug(p)}>
-                <img
-                  src={"/" + trips[i].pic + ".webp"}
-                  alt={tr(pics[trips[i].pic])}
-                />
-                {tr(regions[i])}
-                <h3>{tr(p)} →</h3>
-              </a>
+            Array.from(new Set(regions)).map((region) => (
+              <section key={region}>
+                <h3>{tr(region)}</h3>
+                <div className="grid3">
+                  {places.map(
+                    (p, i) =>
+                      regions[i] === region && (
+                        <a
+                          className="card"
+                          key={p}
+                          href={"/destinations/" + slug(p)}
+                        >
+                          <img
+                            src={"/" + trips[i].pic + ".webp"}
+                            alt={tr(pics[trips[i].pic])}
+                          />
+                          <h3>{tr(p)} →</h3>
+                        </a>
+                      ),
+                  )}
+                </div>
+              </section>
             ))}
-        </div>
+        </>
       ) : k === "packages" || k === "one-day-trips" ? (
         <>
           {k === "packages" ? (

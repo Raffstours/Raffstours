@@ -23,7 +23,12 @@ export async function Login({
           </div>
           <h2>{staff ? tr("Team sign in") : tr("Your safari starts here")}</h2>
           {notice && <p role="alert">{tr(notice)}</p>}
-          {!s ? (
+          {!s ||
+          (!dev &&
+            (!conf("RESEND_KEY") ||
+              !conf("MAIL_FROM") ||
+              !conf("TURNSTILE_SECRET") ||
+              !conf("TURNSTILE_SITE"))) ? (
             <p>{tr("Sign-in is awaiting server configuration.")}</p>
           ) : u ? (
             <>

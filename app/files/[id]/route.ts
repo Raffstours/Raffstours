@@ -18,7 +18,7 @@ export async function GET(
     u.id,
   ).first<{ object_key: string }>();
   if (!item) return fail();
-  const file = await env.PRIVATE_DOCS.get(item.object_key);
+  const file = await env.PRIVATE_DOCS?.get(item.object_key);
   if (!file) return fail();
   return new Response(file.body, {
     headers: {

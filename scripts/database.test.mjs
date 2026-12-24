@@ -98,3 +98,32 @@ test("consent history preserves newsletter opt-in and withdrawal", () => {
   );
   db.close();
 });
+
+test("a changed departure invalidates checkout before a hold is written", () => {
+  const db = setup();
+  db.prepare(
+    "UPDATE enquiries SET submission=?, request=? WHERE reference='A'",
+  ).run(
+    "unique",
+    JSON.stringify({ trip: "test", date: "2099-01-01", reviewedPrice: 100 }),
+  );
+  assert.throws(
+    () =>
+      db.exec("UPDATE enquiries SET submission='unique' WHERE reference='B'"),
+    /UNIQUE/,
+  );
+  db.exec("UPDATE departures SET price=200 WHERE id='D'");
+  const hold = () =>
+    db.exec("INSERT INTO holds VALUES('A','D',1,unixepoch()+60,'held')");
+  assert.throws(hold, /Changed departure/);
+  db.exec("UPDATE departures SET price=100 WHERE id='D'");
+  hold();
+  db.exec(
+    "INSERT INTO quotes(id,ref,items,total,expires) VALUES('Q','A','[]',100,unixepoch()+60)",
+  );
+  assert.throws(
+    () => db.exec("DELETE FROM quotes WHERE id='Q'"),
+    /Immutable quote/,
+  );
+  db.close();
+});

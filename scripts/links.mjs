@@ -1,5 +1,7 @@
 // Crawl only the loopback preview, never an external service.
-const origin = "http://127.0.0.1:3010";
+const origin = process.env.BASE_URL || "http://127.0.0.1:3010";
+if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin))
+  throw Error("Loopback preview only");
 const queue = new Set(["/"]);
 const missing = [];
 const checked = new Set();
