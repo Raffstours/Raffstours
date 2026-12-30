@@ -111,6 +111,7 @@ test("last seat, private invoices and publication", async ({
     "INSERT INTO departures(id,trip,day,capacity,price) VALUES(?,?,?,?,?)",
   ).run(dep, trip, day, 1, 10000);
   try {
+    const ids = [crypto.randomUUID(), crypto.randomUUID()];
     const submit = (p: Page, reviewedPrice = 10000) =>
       p.request.post("/api/request", {
         headers: { Origin: baseURL! },
@@ -119,6 +120,7 @@ test("last seat, private invoices and publication", async ({
           contact: "local@example.invalid",
           trip,
           departure: dep,
+          submission: ids[p === buyer ? 0 : 1],
           reviewedPrice,
           adults: 1,
           children: 0,
@@ -134,6 +136,13 @@ test("last seat, private invoices and publication", async ({
     const won = results[0].ok() ? 0 : 1;
     const ref = (await results[won].json()).reference;
     const [a, b] = won ? [other, buyer] : [buyer, other];
+    expect(await (await submit(a)).json()).toMatchObject({
+      reference: ref,
+      held: true,
+      status: "held",
+      holdStatus: "held",
+      repeated: true,
+    });
     const last = Number(
       db.prepare("SELECT last_step FROM users WHERE id='local'").get()
         ?.last_step,
@@ -154,6 +163,19 @@ test("last seat, private invoices and publication", async ({
       .getAttribute("href");
     expect((await a.request.get(invoice!)).status()).toBe(200);
     expect((await b.request.get(invoice!)).status()).toBe(404);
+    db.prepare("UPDATE holds SET expires=unixepoch()-5 WHERE ref=?").run(ref);
+    db.prepare("UPDATE departures SET active=0 WHERE id=?").run(dep);
+    expect(await (await submit(a)).json()).toMatchObject({
+      reference: ref,
+      status: "expired",
+      held: false,
+      holdStatus: "expired",
+      expires: null,
+    });
+    expect(
+      db.prepare("SELECT count(*) AS n FROM holds WHERE departure=?").get(dep)
+        ?.n,
+    ).toBe(1);
     await page.goto("/admin?tab=media");
     await page.locator("[name=photo]").setInputFiles("public/hero.webp");
     await page.locator("[name=alt]").fill("Local photo " + dep);
@@ -187,5 +209,263 @@ test("last seat, private invoices and publication", async ({
     db.close();
     await buyer.close();
     await other.close();
+  }
+});
+
+test("guest enquiry, staff assignment, verified claim and private follow-up", async ({
+  request,
+  page,
+  browser,
+  baseURL,
+}, info) => {
+  test.skip(info.project.name !== "desktop");
+  test.setTimeout(210000);
+  const email = "enquiry-" + crypto.randomUUID() + "@example.invalid";
+  const staff = await browser.newPage({ baseURL });
+  const outsider = await browser.newPage({ baseURL });
+  try {
+    await page.goto(
+      "/packages?destination=Amboseli&month=June&party=Family&budget=250000",
+    );
+    await page.locator(".card").first().click();
+    await page.locator('main a[href^="/book"]').first().click();
+    await expect(page.locator("[name=trip]")).toHaveValue("Amboseli Safari");
+    await expect(page.locator("[name=month]")).toHaveValue("June");
+    await expect(page.locator("[name=party]")).toHaveValue("Family");
+    await expect(page.locator("[name=budget]")).toHaveValue("250000");
+    await page.locator("[name=date]").fill("2090-06-03");
+    await page.locator("[name=endDate]").fill("2090-06-07");
+    await page.locator("[name=accommodation]").selectOption("Tented camp");
+    await page.locator("[name=notes]").fill("Window seat requested");
+    await page.locator("[name=pickup]").fill("Sample pickup location");
+    await page.locator("[name=style]").selectOption("Private");
+    await page.locator("[name=name]").fill("Test guest");
+    await page.locator("[name=contact]").fill(email);
+    const submit = async (general = false) => {
+      await page.locator(".request button.btn").click();
+      await page.locator(".request input[type=checkbox]").check();
+      await page.locator(".request button.btn").click();
+      await expect(page.locator("main [role=status]")).toContainText(
+        general ? "review your message" : "not a confirmed booking",
+      );
+      return (await page.locator("main [role=status] b").innerText()).trim();
+    };
+    const submitted = page.waitForRequest(
+      (r) => r.url().endsWith("/api/request") && r.method() === "POST",
+    );
+    const ref = await submit();
+    const original = (await submitted).postDataJSON();
+    const retry = async () =>
+      (
+        await request.post("/api/request", {
+          headers: { Origin: baseURL! },
+          data: original,
+        })
+      ).json();
+    expect(ref).toMatch(/^RF-/);
+    await page.goto("/contact");
+    await expect(page.locator("[name=adults]")).toHaveCount(0);
+    await page.locator("[name=name]").fill("Test caller");
+    await page.locator("[name=contact]").fill("+44 (7700) 900-000");
+    await page.locator("[name=preference]").selectOption("Phone");
+    await page.locator("[name=callback]").fill("Afternoon EAT");
+    await page.locator("[name=notes]").fill("Test callback request");
+    const contact = await submit(true);
+    expect(contact).not.toBe(ref);
+    await login(outsider, "other-claim@example.invalid");
+    const claim = async (p: Page) => {
+      await p.locator('input[placeholder^="RF-"]').fill(ref);
+      await p.locator("button[value=claim]").click();
+    };
+    await claim(outsider);
+    await expect(outsider.getByText(/No unlinked request/)).toBeVisible();
+    await expect(outsider.locator(".ticket")).toHaveCount(0);
+    await login(page, email);
+    await claim(page);
+    await expect(page.locator(".ticket summary")).toContainText(ref);
+    const root = ".wrangler/state/v3/d1/";
+    const db = new DatabaseSync(
+      root +
+        readdirSync(root, { recursive: true }).find(
+          (f) => f.endsWith(".sqlite") && !f.includes("metadata"),
+        )!,
+      { readOnly: true },
+    );
+    const last = Number(
+      db.prepare("SELECT last_step FROM users WHERE id='local'").get()
+        ?.last_step,
+    );
+    db.close();
+    if (last === Math.floor(Date.now() / 30000) || Date.now() % 30000 > 25000)
+      await staff.waitForTimeout(31000 - (Date.now() % 30000));
+    await login(staff, "owner@example.invalid", true);
+    const open = async (value: string) => {
+      await staff.goto("/admin?tab=requests&q=" + value);
+      await expect(staff.locator(".ticket")).toHaveCount(1);
+      await staff.locator(".ticket summary").click();
+    };
+    await open(contact);
+    await expect(staff.locator(".ticket")).toContainText(
+      "Test callback request",
+    );
+    await expect(staff.locator(".ticket")).toContainText("Afternoon EAT");
+    await expect(staff.locator("button[value=confirmed]")).toHaveCount(0);
+    await staff.locator("button[value=resolved]").click();
+    await expect(staff.locator(".ticket .pill")).toHaveText("Enquiry resolved");
+    await open(ref);
+    await expect(staff.locator(".ticket")).toContainText(
+      "Sample pickup location",
+    );
+    for (const detail of [
+      "Tented camp",
+      "2090-06-07",
+      "Window seat requested",
+      "250000",
+      "KES",
+    ])
+      await expect(staff.locator(".ticket")).toContainText(detail);
+    await staff.locator("button[value=take]").click();
+    await expect(staff.getByText("Assigned to you")).toBeVisible();
+    await open(ref);
+    await expect(staff.locator(".ticket")).toContainText(
+      "owner@example.invalid",
+    );
+    await staff.locator("[name=memo]").fill("Internal only note");
+    await staff.locator("button[value=followup]").click();
+    await expect(staff.getByText("Follow-up saved")).toBeVisible();
+    await open(ref);
+    await staff.locator("button[value=reviewing]").click();
+    await expect(staff.locator(".ticket .pill")).toHaveText("Under review");
+    await open(ref);
+    await staff
+      .locator("textarea[name=body]")
+      .fill("Please confirm your preferred pickup.");
+    await staff.getByText("Send message", { exact: true }).click();
+    await expect(staff.getByText("Message saved")).toBeVisible();
+    await page.reload();
+    await page.locator(".ticket summary").click();
+    await expect(page.locator(".ticket .pill")).toHaveText("Under review");
+    await expect(page.locator(".ticket")).toContainText(
+      "Please confirm your preferred pickup.",
+    );
+    expect(await page.content()).not.toContain("Internal only note");
+    expect(
+      await (await page.request.get("/account/export")).text(),
+    ).not.toContain("Internal only note");
+    await open(ref);
+    await staff.locator("[name=items]").fill("Test safari | 150000");
+    await staff.locator("button[value=quote]").click();
+    await expect(staff.locator(".ticket .pill")).toHaveText("Quote prepared");
+    await open(ref);
+    await expect(staff.locator("[value=confirmed]")).toHaveCount(0);
+    await page.reload();
+    await page.locator(".ticket summary").click();
+    await page.locator("[name=approval]").check();
+    await page.locator("button[value=approve]").click();
+    await expect(page.getByText(/Awaiting availability checks/)).toBeVisible();
+    await open(ref);
+    await staff
+      .locator("[name=supplier_reference]")
+      .fill("PRIVATE-SUPPLIER-42");
+    await staff.locator("[name=travel_end]").fill("2090-06-07");
+    await staff.locator("[name=verified]").check();
+    await staff.locator("button[value=confirmed]").click();
+    await expect(staff.locator(".ticket .pill")).toHaveText(
+      "Reservation confirmed",
+    );
+    await open(ref);
+    await expect(staff.locator("button[value=completed]")).toHaveCount(0);
+    await page.reload();
+    await expect(page.locator(".ticket .pill")).toHaveText(
+      "Reservation confirmed",
+    );
+    expect(await retry()).toMatchObject({
+      reference: ref,
+      repeated: true,
+      status: "confirmed",
+      held: false,
+    });
+    for (const content of [
+      await page.content(),
+      await (await page.request.get("/account/export")).text(),
+    ])
+      expect(content).not.toMatch(/PRIVATE-SUPPLIER-42|Internal only note/);
+    await staff.locator("button[value=invoice]").click();
+    await expect(staff.getByText("Request updated")).toBeVisible();
+    await page.reload();
+    const link = await page
+      .locator('a[href^="/files/"]')
+      .first()
+      .getAttribute("href");
+    const invoice = await page.request.get(link!);
+    expect(invoice.status()).toBe(200);
+    expect(await invoice.text()).not.toMatch(
+      /PRIVATE-SUPPLIER-42|Internal only note/,
+    );
+    await open(ref);
+    await staff.locator("button[value=cancelled]").click();
+    await expect(staff.locator(".ticket .pill")).toHaveText("Cancelled");
+    expect(await retry()).toMatchObject({
+      reference: ref,
+      repeated: true,
+      status: "cancelled",
+      held: false,
+    });
+  } finally {
+    await staff.close();
+    await outsider.close();
+  }
+});
+
+test("staff email code alone cannot grant access and logout invalidates the session", async ({
+  page,
+  browser,
+  baseURL,
+}, info) => {
+  test.skip(info.project.name !== "desktop");
+  const email = "owner@example.invalid";
+  await page.goto("/admin");
+  await page.locator("[name=email]").fill(email);
+  await page.getByText("Send sign-in code").click();
+  await expect(page.locator("[name=code]")).toBeVisible();
+  const root = ".wrangler/state/v3/d1/";
+  const db = new DatabaseSync(
+    root +
+      readdirSync(root, { recursive: true }).find(
+        (f) => f.endsWith(".sqlite") && !f.includes("metadata"),
+      )!,
+    { readOnly: true },
+  );
+  const message = db
+    .prepare(
+      "SELECT body FROM local_mail WHERE email=? ORDER BY rowid DESC LIMIT 1",
+    )
+    .get(email);
+  db.close();
+  await page
+    .locator("[name=code]")
+    .fill(String(message?.body).match(/\d{6}/)![0]);
+  const totp = new TOTP({
+    secret: readFileSync(".dev.vars", "utf8").match(/MFA_LOCAL=(\w+)/)![1],
+  });
+  const wrong = [0, 1, 2]
+    .map((n) => String(n).padStart(6, "0"))
+    .find((token) => totp.validate({ token, window: 1 }) === null)!;
+  await page.locator("[name=mfa]").fill(wrong);
+  await page.getByText("Verify and sign in").click();
+  await expect(page.getByText("Invalid or expired code")).toBeVisible();
+  await expect(page.getByText("Safari operations")).toHaveCount(0);
+  expect((await page.request.get("/account/export")).status()).toBe(401);
+  const guest = await browser.newPage({ baseURL });
+  try {
+    await login(guest, "signout@example.invalid");
+    expect((await guest.request.get("/account/export")).status()).toBe(200);
+    const cookies = await guest.context().cookies();
+    await guest.getByRole("button", { name: "Sign out" }).click();
+    await expect(guest).toHaveURL(baseURL! + "/");
+    await guest.context().addCookies(cookies);
+    expect((await guest.request.get("/account/export")).status()).toBe(401);
+  } finally {
+    await guest.close();
   }
 });

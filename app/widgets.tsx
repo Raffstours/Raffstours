@@ -6,10 +6,33 @@ import { useEffect, useState, useRef } from "react";
 import { personal } from "./work";
 import { places } from "./data";
 export function Human({ site }: { site: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!ready || !site || !box.current) return;
+    const api = (
+      window as Window & {
+        turnstile?: {
+          render: (
+            el: HTMLElement,
+            options: { sitekey: string; size: string },
+          ) => string;
+          remove: (id: string) => void;
+        };
+      }
+    ).turnstile;
+    const id = api?.render(box.current, { sitekey: site, size: "flexible" });
+    return () => {
+      if (id) api?.remove(id);
+    };
+  }, [ready, site]);
   return site ? (
     <>
-      <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" />
-      <div className="cf-turnstile" data-sitekey={site} />
+      <Script
+        src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+        onReady={() => setReady(true)}
+      />
+      <div ref={box} />
     </>
   ) : null;
 }

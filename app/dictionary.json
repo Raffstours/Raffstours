@@ -1,6 +1,9 @@
 {
   "Call": ["Piga simu", "Appeler le"],
-  "Call our team for dates, availability and a personalised quote.": ["Piga simu kwa timu yetu kujua tarehe, nafasi zilizopo na gharama za safari yako.", "Appelez notre équipe pour connaître les dates et les disponibilités et obtenir un devis personnalisé."],
+  "Call our team for dates, availability and a personalised quote.": [
+    "Piga simu kwa timu yetu kujua tarehe, nafasi zilizopo na gharama za safari yako.",
+    "Appelez notre équipe pour connaître les dates et les disponibilités et obtenir un devis personnalisé."
+  ],
   "Diani Beach": ["Ufukwe wa Diani", "Plage de Diani"],
   "day": ["siku", "jour"],
   "· Sample itinerary": ["· Mfano wa ratiba", "· Exemple d’itinéraire"],
@@ -944,5 +947,146 @@
   "Select up to 12 additional photos": [
     "Chagua hadi picha 12 za ziada",
     "Sélectionnez jusqu’à 12 photos supplémentaires"
+  ],
+  "Plan My Safari": ["Panga safari yangu", "Planifier mon safari"],
+  "Skip to content": ["Ruka hadi kwenye maudhui", "Aller au contenu"],
+  "General enquiry": ["Swali la jumla", "Demande générale"],
+  "Safari enquiry": ["Ombi la safari", "Demande de safari"],
+  "Our team will review your request. This is not a confirmed booking.": [
+    "Timu yetu itakagua ombi lako. Nafasi yako bado haijathibitishwa.",
+    "Notre équipe examinera votre demande. Votre réservation n’est pas confirmée."
+  ],
+  "Seat hold expires": [
+    "Muda wa kushikilia nafasi unaisha saa",
+    "Fin de l’option sur les places à"
+  ],
+  "Sign in with the same email and link this reference to track replies.": [
+    "Ingia kwa barua pepe ileile na uunganishe nambari hii ili kuona majibu.",
+    "Connectez-vous avec la même adresse e-mail et associez cette référence pour suivre les réponses."
+  ],
+  "Check your name and message": [
+    "Kagua jina na ujumbe wako",
+    "Vérifiez votre nom et votre message"
+  ],
+  "Pickup city or location": [
+    "Mji au eneo la kuchukuliwa",
+    "Ville ou lieu de prise en charge"
+  ],
+  "Travel style": ["Aina ya safari", "Type de voyage"],
+  "Private": ["Binafsi", "Privé"],
+  "Shared": ["Pamoja na wengine", "Partagé"],
+  "Preferred contact time and time zone": [
+    "Muda unaopendelea kuwasiliana na saa za eneo lako",
+    "Horaire de contact souhaité et fuseau horaire"
+  ],
+  "Your message": ["Ujumbe wako", "Votre message"],
+  "We use these details to respond to your enquiry. No payment is due.": [
+    "Tutatumia taarifa hizi kujibu ombi lako. Huhitaji kulipa sasa.",
+    "Ces informations nous permettent de répondre à votre demande. Aucun paiement n’est dû."
+  ],
+  "Assign to me": ["Nikabidhi ombi hili", "M’attribuer la demande"],
+  "Assigned to you": ["Umekabidhiwa ombi", "Demande attribuée"],
+  "Check assignment": ["Kagua aliyekabidhiwa", "Vérifiez l’attribution"],
+  "Consultant": ["Mshauri", "Conseiller"],
+  "resolved": ["limetatuliwa", "résolue"],
+  "Check status and quote expiry": [
+    "Kagua hali na muda wa bei iliyotolewa",
+    "Vérifiez le statut et la validité du devis"
+  ],
+  "source": ["chanzo", "source"],
+  "pickup": ["mahali pa kuchukuliwa", "prise en charge"],
+  "style": ["aina ya safari", "type de voyage"],
+  "callback": ["muda wa mawasiliano", "horaire de contact"],
+  "Trip end date": ["Tarehe ya mwisho ya safari", "Date de fin du voyage"],
+  "Travel year": ["Mwaka wa safari", "Année du voyage"],
+  "Year": ["Mwaka", "Année"],
+  "Accommodation preference": ["Malazi unayopendelea", "Hébergement souhaité"],
+  "Camping": ["Kupiga kambi", "Camping"],
+  "Tented camp": ["Kambi ya mahema", "Camp de tentes"],
+  "Lodge": ["Nyumba ya wageni", "Lodge"],
+  "Hotel": ["Hoteli", "Hôtel"],
+  "Estimated budget": ["Makadirio ya bajeti", "Budget estimé"],
+  "Currency": ["Sarafu", "Devise"],
+  "Budget basis": ["Msingi wa bajeti", "Base du budget"],
+  "Basis": ["Msingi", "Base"],
+  "Whole group": ["Kundi lote", "Tout le groupe"],
+  "Per person": ["Kwa kila mtu", "Par personne"],
+  "Special requests": ["Maombi maalum", "Demandes particulières"],
+  "Contact details": ["Mawasiliano", "Coordonnées"],
+  "Use an email address for secure online tracking.": [
+    "Tumia barua pepe kufuatilia ombi lako kwa usalama mtandaoni.",
+    "Utilisez une adresse e-mail pour un suivi sécurisé en ligne."
+  ],
+  "Our team will review your message and respond using your contact details.": [
+    "Timu yetu itasoma ujumbe wako na kukujibu kupitia mawasiliano uliyotoa.",
+    "Notre équipe étudiera votre message et vous répondra aux coordonnées indiquées."
+  ],
+  "Review your quote in your account before it expires.": [
+    "Kagua bei kwenye akaunti yako kabla ya muda wake kuisha.",
+    "Consultez le devis dans votre compte avant son expiration."
+  ],
+  "Use this reference when contacting us. Only share it with your consultant.": [
+    "Tumia nambari hii unapowasiliana nasi. Mpe mshauri wako pekee.",
+    "Indiquez cette référence lors de nos échanges. Communiquez-la uniquement à votre conseiller."
+  ],
+  "Call with your reference for updates. We will verify your identity.": [
+    "Piga simu ukiwa na nambari ya ombi lako. Tutathibitisha utambulisho wako.",
+    "Appelez avec votre référence pour le suivi. Nous vérifierons votre identité."
+  ],
+  "Enter an email or phone number with country code.": [
+    "Weka barua pepe au nambari ya simu pamoja na msimbo wa nchi.",
+    "Indiquez un e-mail ou un numéro avec indicatif international."
+  ],
+  "Check your travel dates": [
+    "Kagua tarehe za safari",
+    "Vérifiez vos dates de voyage"
+  ],
+  "Verification failed. Please verify again.": [
+    "Uthibitishaji haukufaulu. Jaribu tena.",
+    "Échec de la vérification. Réessayez."
+  ],
+  "Too many requests. Please wait ten minutes.": [
+    "Maombi ni mengi sana. Subiri dakika kumi.",
+    "Trop de demandes. Veuillez patienter dix minutes."
+  ],
+  "Under review": ["Inakaguliwa", "En cours d’examen"],
+  "Quote prepared": ["Bei imeandaliwa", "Devis établi"],
+  "Temporary hold": ["Nafasi ya muda", "Option temporaire"],
+  "Hold expired": ["Muda wa nafasi umeisha", "Option expirée"],
+  "Reservation confirmed": ["Nafasi imethibitishwa", "Réservation confirmée"],
+  "Trip completed": ["Safari imekamilika", "Voyage terminé"],
+  "Enquiry resolved": ["Swali limeshughulikiwa", "Demande traitée"],
+  "Hold released": ["Nafasi imeachiliwa", "Option levée"],
+  "Quote approved": ["Bei imekubaliwa", "Devis approuvé"],
+  "I approve this quote for availability checks. This does not confirm a booking.": [
+    "Nakubali bei hii ili nafasi zikaguliwe. Hii haithibitishi nafasi.",
+    "Je valide ce devis pour vérifier les disponibilités. Cela ne confirme aucune réservation."
+  ],
+  "Approve quote": ["Kubali bei", "Approuver le devis"],
+  "Supplier confirmation reference": [
+    "Nambari ya uthibitisho wa mtoa huduma",
+    "Référence de confirmation du prestataire"
+  ],
+  "I verified that the trip has ended.": [
+    "Nimethibitisha safari imekamilika.",
+    "Je confirme que le voyage est terminé."
+  ],
+  "I verified availability with the supplier.": [
+    "Nimethibitisha nafasi na mtoa huduma.",
+    "J’ai vérifié la disponibilité auprès du prestataire."
+  ],
+  "Complete trip": ["Kamilisha safari", "Clôturer le voyage"],
+  "Confirm reservation": ["Thibitisha nafasi", "Confirmer la réservation"],
+  "Replies become visible when the guest links this enquiry.": [
+    "Majibu yataonekana mgeni akiunganisha ombi hili.",
+    "Les réponses seront visibles après le rattachement de cette demande au compte."
+  ],
+  "Quote no longer available": [
+    "Bei hii haipatikani tena",
+    "Devis indisponible"
+  ],
+  "Quote approved. Awaiting availability checks.": [
+    "Bei imekubaliwa. Tunasubiri uthibitisho wa nafasi.",
+    "Devis approuvé. Vérification des disponibilités en attente."
   ]
 }

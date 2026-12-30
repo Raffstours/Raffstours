@@ -243,7 +243,7 @@ export default async function Page({ params, searchParams }: Props) {
       ) : k === "contact" || k === "book" ? (
         <>
           <Phones />
-          <Booking q={q} />
+          <Booking q={q} general={k === "contact"} />
         </>
       ) : (
         <div className="text">

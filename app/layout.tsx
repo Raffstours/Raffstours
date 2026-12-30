@@ -46,12 +46,17 @@ export default async function Layout({
       <body>
         {preview && <meta name="robots" content="noindex,nofollow" />}
         <Languages lang={language}>
+          <a className="skip" href="#main">
+            {tr("Skip to content")}
+          </a>
           <Header
             languages={config.locale !== "off"}
             hotels={config.hotel === "on"}
             whatsapp={conf("WHATSAPP")}
           />
-          <main>{children}</main>
+          <main id="main" tabIndex={-1}>
+            {children}
+          </main>
           <footer>
             <div className="wrap">
               <img

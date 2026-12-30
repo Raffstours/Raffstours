@@ -7,6 +7,24 @@
   --serif: "Playfair Display Variable", Georgia, serif;
   --pad: 6vw;
 }
+.skip {
+  position: fixed;
+  top: -120px;
+  left: 8px;
+  background: white;
+  color: var(--blue);
+  z-index: 30;
+  padding: 12px;
+}
+.skip:focus {
+  top: 8px;
+}
+#main {
+  scroll-margin-top: 96px;
+}
+.request {
+  overflow-wrap: anywhere;
+}
 body {
   background: var(--paper);
   color: var(--ink);
@@ -376,6 +394,56 @@ textarea,
   border-radius: 9px;
   width: 100%;
   margin: 6px 0 14px;
+}
+.receipt,
+.request,
+.ticket {
+  overflow-wrap: anywhere;
+}
+.receipt {
+  padding: clamp(16px, 4vw, 36px);
+  background: white;
+  border-radius: 18px;
+  border-top: 5px solid #f99923;
+  max-width: 730px;
+}
+.receipt b {
+  display: block;
+  font-size: 1.24rem;
+  letter-spacing: 0.04em;
+  color: #1233a0;
+}
+.request h3 {
+  margin: 1.25em 0 0.75em;
+  border-bottom: 1px solid #dbcfb7;
+  padding-bottom: 0.45em;
+}
+.request :is(label, fieldset, input, select, textarea),
+.ticket form {
+  min-width: 0;
+  max-width: 100%;
+}
+.request :is(button, input, select, textarea) {
+  font-size: 1rem;
+  scroll-margin-top: 8rem;
+}
+.request button,
+.ticket button {
+  min-height: 44px;
+}
+.request [role="alert"]:not(:empty) {
+  color: #8d2414;
+  background: #fff4ed;
+  padding: 1em;
+}
+.request [tabindex],
+.receipt {
+  scroll-margin-top: 8rem;
+}
+@media (max-width: 560px) {
+  .request button {
+    width: 100%;
+  }
 }
 .request {
   max-width: 730px;

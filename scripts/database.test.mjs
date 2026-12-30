@@ -69,14 +69,18 @@ test("staff changes cannot oversell seats or confirm expired holds", () => {
     "UPDATE departures SET capacity=2; INSERT INTO holds VALUES('A','D',2,unixepoch()+60,'held')",
   );
   assert.throws(() => db.exec("UPDATE departures SET capacity=1"), /No seats/);
-  db.exec("UPDATE holds SET expires=unixepoch()-60");
+  db.exec(
+    "UPDATE enquiries SET uid='local',consultant='local',status='held'; INSERT INTO quotes(id,ref,items,total,expires) VALUES('QA','A','[]',100,unixepoch()+60),('QB','B','[]',100,unixepoch()+60);INSERT INTO quote_approvals(quote_id,customer) VALUES('QA','local'),('QB','local');UPDATE holds SET expires=unixepoch()-60",
+  );
   assert.throws(
     () =>
-      db.exec("UPDATE enquiries SET status='confirmed' WHERE reference='A'"),
+      db.exec(
+        "UPDATE enquiries SET status='confirmed',supplier_reference='ABC',travel_end='2099-01-01',confirmed_quote='QA' WHERE reference='A'",
+      ),
     /Hold expired/,
   );
   db.exec(
-    "UPDATE departures SET capacity=1; INSERT INTO holds VALUES('B','D',1,unixepoch()+60,'held'); UPDATE enquiries SET status='confirmed' WHERE reference='B'",
+    "UPDATE departures SET capacity=1; INSERT INTO holds VALUES('B','D',1,unixepoch()+60,'held'); UPDATE enquiries SET status='confirmed',supplier_reference='ABC',travel_end='2099-01-01',confirmed_quote='QB' WHERE reference='B'",
   );
   assert.equal(
     db.prepare("SELECT state FROM holds WHERE ref='B'").get().state,
@@ -124,6 +128,127 @@ test("a changed departure invalidates checkout before a hold is written", () => 
   assert.throws(
     () => db.exec("DELETE FROM quotes WHERE id='Q'"),
     /Immutable quote/,
+  );
+  db.close();
+});
+
+test("0006 preserves existing enquiries, assignments and valid outcomes", () => {
+  const db = new DatabaseSync(":memory:");
+  db.exec("PRAGMA foreign_keys=ON");
+  for (const name of readdirSync("migrations")
+    .filter((name) => name.endsWith(".sql") && name < "0006")
+    .sort())
+    db.exec(readFileSync("migrations/" + name, "utf8"));
+  db.exec(readFileSync("local.sql", "utf8"));
+  db.exec(
+    "INSERT INTO enquiries(reference,ip_hash,request) VALUES ('old','test','{}')",
+  );
+  db.exec(readFileSync("migrations/0006_enquiry_progress.sql", "utf8"));
+  assert.equal(
+    db.prepare("SELECT consultant FROM enquiries WHERE reference='old'").get()
+      .consultant,
+    null,
+  );
+  const take = () =>
+    db
+      .prepare(
+        "UPDATE enquiries SET consultant='local' WHERE reference='old' AND consultant IS NULL",
+      )
+      .run().changes;
+  assert.equal(take(), 1);
+  assert.equal(take(), 0);
+  for (const status of ["confirmed", "completed"])
+    assert.throws(
+      () => db.prepare("UPDATE enquiries SET status=?").run(status),
+      /Invalid lead transition/,
+    );
+  db.exec(
+    "UPDATE enquiries SET status='quoted'; INSERT INTO quotes(id,ref,items,total,expires) VALUES ('expired','old','[]',100,unixepoch()-1)",
+  );
+  assert.throws(
+    () => db.exec("UPDATE enquiries SET status='confirmed'"),
+    /Invalid lead transition/,
+  );
+  db.exec(
+    "INSERT INTO quotes(id,ref,items,total,expires) VALUES ('current','old','[]',200,unixepoch()+300); UPDATE enquiries SET status='confirmed'; UPDATE enquiries SET status='completed'",
+  );
+  assert.throws(
+    () => db.exec("UPDATE enquiries SET status='reviewing'"),
+    /Invalid lead transition/,
+  );
+  assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
+  db.close();
+});
+
+test("quote approval is tied to the traveller, current version, expiry and supplier evidence", () => {
+  const db = setup();
+  db.exec(
+    "INSERT INTO users(id,email,code) VALUES('guest','guest@example.invalid','guest'); UPDATE enquiries SET uid='guest',consultant='local',status='quoted' WHERE reference='A'",
+  );
+  const issue = (id, ttl = 600) =>
+    db
+      .prepare(
+        "INSERT INTO quotes(id,ref,items,total,expires) VALUES(?,'A','[]',100,unixepoch()+?)",
+      )
+      .run(id, ttl);
+  const approve = (id, uid = "guest") =>
+    db
+      .prepare("INSERT INTO quote_approvals(quote_id,customer) VALUES(?,?)")
+      .run(id, uid);
+  const confirm = (id, supplier, end) =>
+    db
+      .prepare(
+        "UPDATE enquiries SET status='confirmed',confirmed_quote=?,supplier_reference=?,travel_end=? WHERE reference='A'",
+      )
+      .run(id, supplier, end);
+  issue("expired", -1);
+  assert.throws(() => approve("expired"), /Quote no longer available/);
+  issue("a");
+  assert.throws(() => approve("a", "local"), /Quote no longer available/);
+  approve("a");
+  issue("b");
+  for (const id of ["a", "b"])
+    assert.throws(
+      () => confirm(id, "LOCAL", "2099-01-01"),
+      /Missing booking evidence/,
+    );
+  approve("b");
+  assert.throws(
+    () => confirm("b", " ", "2099-01-01"),
+    /Missing booking evidence/,
+  );
+  assert.throws(
+    () => confirm("b", "LOCAL", "2000-01-01"),
+    /Missing booking evidence/,
+  );
+  confirm("b", "LOCAL", "2099-01-01");
+  assert.throws(
+    () =>
+      db.exec("UPDATE enquiries SET status='completed' WHERE reference='A'"),
+    /Missing booking evidence/,
+  );
+  assert.throws(
+    () =>
+      db.exec("UPDATE enquiries SET status='reviewing' WHERE reference='A'"),
+    /Missing booking evidence/,
+  );
+  assert.equal(
+    db
+      .prepare("SELECT count(*) AS n FROM audit WHERE action='approve_quote'")
+      .get().n,
+    2,
+  );
+  db.close();
+});
+test("confirmed travel can close on its recorded final day and terminal states stay closed", () => {
+  const db = setup();
+  db.exec(
+    "UPDATE enquiries SET uid='local',consultant='local',status='quoted' WHERE reference='A';INSERT INTO quotes(id,ref,items,total,expires) VALUES('current','A','[]',100,unixepoch()+600);INSERT INTO quote_approvals(quote_id,customer) VALUES('current','local');UPDATE enquiries SET status='confirmed',confirmed_quote='current',supplier_reference='TEST',travel_end=date('now','+3 hours') WHERE reference='A'; UPDATE enquiries SET status='completed' WHERE reference='A'",
+  );
+  assert.throws(
+    () =>
+      db.exec("UPDATE enquiries SET status='cancelled' WHERE reference='A'"),
+    /Invalid lead transition/,
   );
   db.close();
 });

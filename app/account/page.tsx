@@ -20,7 +20,7 @@ export default async function Account({
   if (!u) return <Login notice={notice} />;
   const { all, sql } = await store();
   const rows = await all<RecordRow>(
-    "SELECT * FROM enquiries WHERE uid=? ORDER BY created DESC",
+    "SELECT reference,uid,request,status,created,updated,language,travel_end FROM enquiries WHERE uid=? ORDER BY created DESC",
     u.id,
   );
   const fav = await all<{ trip: string }>(
@@ -31,7 +31,7 @@ export default async function Account({
     days: string;
   }>();
   const past = (r: RecordRow) =>
-    ["completed", "cancelled"].includes(r.status) ||
+    ["completed", "cancelled", "resolved"].includes(r.status) ||
     (JSON.parse(r.request).date || "9999") < today();
   return (
     <Shell tab={tab} user={u} notice={notice}>

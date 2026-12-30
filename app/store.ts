@@ -14,6 +14,9 @@ export type RecordRow = {
   language: string;
   follow_up: string | null;
   staff_note: string;
+  travel_end?: string | null;
+  consultant?: string | null;
+  consultant_email?: string | null;
   reference: string;
   uid: string;
   status: string;
@@ -65,13 +68,24 @@ export async function store() {
   const all = async <T>(query: string, ...args: (number | string | null)[]) =>
     (await sql(query, ...args).all<T>()).results;
 
-  const local = /^(localhost|127[.]0[.]0[.]1)(:[0-9]+)?$/.test(host);
+  const local =
+    !["production", "staging", "prelaunch"].includes(conf("STAGE")) &&
+    /^(localhost|127[.]0[.]0[.]1)(:[0-9]+)?$/.test(host);
   return {
     sql,
     all,
     env,
     conf,
     local,
+    intakeReady:
+      local ||
+      !!(
+        host &&
+        conf("SITE_URL") === "https://" + host &&
+        conf("SESSION_KEY").length >= 32 &&
+        conf("TURNSTILE_SITE") &&
+        conf("TURNSTILE_SECRET")
+      ),
     preview: local || ["staging", "prelaunch"].includes(conf("STAGE")),
     origin: local
       ? "http://" + host
@@ -175,19 +189,29 @@ export async function send(email: string, body: string, id: string) {
   }
 }
 export async function checkHuman(token: string) {
-  const { conf, local } = await store();
+  const { conf, local, origin } = await store();
   if (!conf("TURNSTILE_SECRET")) return local;
-  const res = await fetch(
-    "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-    {
-      method: "POST",
-      body: new URLSearchParams({
-        secret: conf("TURNSTILE_SECRET"),
-        response: token,
-      }),
-    },
-  );
-  return ((await res.json()) as { success: boolean }).success;
+  if (!token) return false;
+  try {
+    const res = await fetch(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      {
+        method: "POST",
+        body: new URLSearchParams({
+          secret: conf("TURNSTILE_SECRET"),
+          response: token,
+        }),
+      },
+    );
+    if (!res.ok) return false;
+    const result = (await res.json()) as { success: boolean; hostname: string };
+    return (
+      result.success === true &&
+      (local || result.hostname === new URL(origin).hostname)
+    );
+  } catch {
+    return false;
+  }
 }
 export async function hash(value: string) {
   const { conf } = await store();

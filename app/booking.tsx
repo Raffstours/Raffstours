@@ -1,30 +1,45 @@
 import { getText, localized } from "./locale";
 import Request from "./request";
 import { store, published, today, current } from "./store";
-export default async function Booking({ q }: { q: Record<string, string> }) {
+export default async function Booking({
+  q,
+  general,
+}: {
+  q: Record<string, string>;
+  general: boolean;
+}) {
   const tr = await getText(),
     localize = await localized();
-  const { conf, local, preview } = await store(),
+  const { conf, intakeReady, preview, dev } = await store(),
     user = await current();
-  if (!local && (!conf("TURNSTILE_SITE") || !conf("TURNSTILE_SECRET"))) {
+  const canSignIn =
+    dev ||
+    !!(
+      conf("RESEND_KEY") &&
+      conf("MAIL_FROM") &&
+      conf("SESSION_KEY").length >= 32
+    );
+  if (!intakeReady) {
     return (
       <div className="notice">
-        {typeof q.trip === "string" && <h3>{tr(q.trip.slice(0, 140))}</h3>}
+        {!general && typeof q.trip === "string" && (
+          <h3>{tr(q.trip.slice(0, 140))}</h3>
+        )}
         <p>
           {tr(
             "Call our team for dates, availability and a personalised quote.",
           )}
         </p>
         <a className="btn" href="tel:+254112634313">
-          {tr("Call")} 0112634313
+          {tr("Call")} +254 112 634 313
         </a>
       </div>
     );
   }
-  const dates = await departures();
+  const dates = general ? [] : await departures();
   return (
     <>
-      {!user && (
+      {!user && canSignIn && (
         <p>
           <a className="underline" href="/account">
             {tr("Sign in or create an account")}
@@ -33,15 +48,21 @@ export default async function Booking({ q }: { q: Record<string, string> }) {
         </p>
       )}
       <Request
+        general={general}
+        canSignIn={canSignIn}
         preview={preview}
         q={q}
         site={conf("TURNSTILE_SITE")}
         dates={dates}
         email={user?.email || ""}
-        extra={(await published("package")).map((p) => ({
-          name: p.title,
-          label: localize(p).title,
-        }))}
+        extra={
+          general
+            ? []
+            : (await published("package")).map((p) => ({
+                name: p.title,
+                label: localize(p).title,
+              }))
+        }
       />
     </>
   );

@@ -1,11 +1,20 @@
 "use client";
 import { useText } from "./language";
 
-import { useState, useSyncExternalStore } from "react";
+import {
+  accommodation,
+  bases,
+  currencies,
+  statusLabels,
+  cleanContact,
+} from "./enquiry";
+import { useRef, useEffect, useState, useSyncExternalStore } from "react";
 import { Human } from "./widgets";
 import { trips, months, parties } from "./data";
 export default function Request({
   q,
+  general,
+  canSignIn,
   dates,
   email,
   extra,
@@ -13,6 +22,8 @@ export default function Request({
   preview,
 }: {
   preview: boolean;
+  general: boolean;
+  canSignIn: boolean;
   q: Record<string, string>;
   dates: {
     trip: string;
@@ -26,8 +37,12 @@ export default function Request({
   site: string;
 }) {
   const tr = useText();
-  const [trip, choose] = useState(q.trip || "Custom trip or enquiry"),
-    [held, hold] = useState(false);
+  const choices = [...(preview ? trips : []), ...extra];
+  const initial =
+    choices.find((t) => t.name === q.trip)?.name || "Custom trip or enquiry";
+  const [trip, choose] = useState(initial);
+  const [expiry, hold] = useState<number | null>(null);
+  const [created, stamp] = useState("");
 
   const ready = useSyncExternalStore(
     () => () => {},
@@ -39,21 +54,92 @@ export default function Request({
     [ref, done] = useState(""),
     [busy, wait] = useState(false),
     [children, count] = useState(0);
-  const [submission, identify] = useState("");
+  const retry = useRef({ payload: "", id: "" });
+  const [attempt, reset] = useState(0);
+  const [status, change] = useState("");
+  const anchor = useRef<HTMLDivElement>(null),
+    alert = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (error) alert.current?.focus();
+    else if (data || ref) anchor.current?.focus();
+  }, [error, data, ref]);
+  useEffect(() => {
+    if (!expiry) return;
+    const timer = setTimeout(
+      () => {
+        hold(null);
+        change((s) => (s === "held" ? "expired" : s));
+      },
+      Math.max(0, expiry * 1000 - Date.now()),
+    );
+    return () => clearTimeout(timer);
+  }, [expiry]);
+  const day = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Africa/Nairobi",
+  }).format(new Date());
   const selected = dates.find((d) => d.id === data?.departure);
   if (ref)
     return (
-      <div role="status">
-        <h3>{tr("Request received")}</h3>
+      <div className="receipt" ref={anchor} tabIndex={-1} role="status">
+        <h3>{tr(statusLabels[status])}</h3>
         {tr("Keep your reference")} <b>{ref}</b>
-        {tr(". We’ll confirm details before payment.")}{" "}
-        {held
-          ? tr(
-              "Your seats are held for 15 minutes. Please call with your reference before expiry.",
-            )
-          : tr("No seats have been reserved.")}{" "}
-        <a className="underline" href="/account">
-          {tr("My account")}
+        <p>
+          {tr(general ? "General enquiry" : data?.trip || "")} · {created} UTC
+        </p>
+        {["new", "reviewing", "held", "quoted"].includes(status) && (
+          <p>
+            {tr(
+              general
+                ? "Our team will review your message and respond using your contact details."
+                : status === "quoted"
+                  ? "Review your quote in your account before it expires."
+                  : "Our team will review your request. This is not a confirmed booking.",
+            )}
+          </p>
+        )}
+        {expiry ? (
+          <p>
+            {tr("Seat hold expires")}{" "}
+            {new Date(expiry * 1000).toLocaleString(undefined, {
+              timeZone: "Africa/Nairobi",
+            })}{" "}
+            EAT
+          </p>
+        ) : (
+          !general &&
+          [
+            "new",
+            "expired",
+            "released",
+            "cancelled",
+            "quoted",
+            "reviewing",
+          ].includes(status) && <p>{tr("No seats have been reserved.")}</p>
+        )}
+        <p>
+          {tr(
+            "Use this reference when contacting us. Only share it with your consultant.",
+          )}
+        </p>
+        {canSignIn && (email || data?.contact.includes("@")) ? (
+          <p>
+            {!email &&
+              tr(
+                "Sign in with the same email and link this reference to track replies.",
+              )}{" "}
+            <a className="underline" href="/account">
+              {tr("My account")}
+            </a>
+          </p>
+        ) : (
+          <p>
+            {tr(
+              "Call with your reference for updates. We will verify your identity.",
+            )}
+          </p>
+        )}
+        <a className="underline" href="tel:+254112634313">
+          {tr("Call")} +254 112 634 313
         </a>
       </div>
     );
@@ -67,6 +153,20 @@ export default function Request({
         if (!data) {
           const form = new FormData(e.currentTarget);
           const values = Object.fromEntries(form) as Record<string, string>;
+          values.contact = cleanContact(values.contact);
+          if (
+            !/^(?:\+?\d{9,15}|[^\s@]+@[^\s@]+\.[^\s@]+)$/.test(values.contact)
+          ) {
+            fail("Enter an email or phone number with country code.");
+            return;
+          }
+          if (
+            values.name.trim().length < 2 ||
+            (general && values.notes.trim().length < 3)
+          ) {
+            fail("Check your name and message");
+            return;
+          }
           if (children > 0) {
             const bands = form.getAll("ages").map(Number);
             if (bands.reduce((a, b) => a + b, 0) !== children) {
@@ -95,7 +195,26 @@ export default function Request({
           }
           if (values.date)
             values.month = months[Number(values.date.slice(5, 7)) - 1];
-          identify(crypto.randomUUID());
+          if (values.date) values.year = values.date.slice(0, 4);
+          if (values.endDate && values.endDate < (values.date || day)) {
+            fail("Check your travel dates");
+            return;
+          }
+          if (
+            values.year &&
+            !values.date &&
+            values.month !== "Flexible" &&
+            values.year +
+              "-" +
+              String(months.indexOf(values.month) + 1).padStart(2, "0") <
+              day.slice(0, 7)
+          ) {
+            fail("Check your travel dates");
+            return;
+          }
+          const payload = JSON.stringify(values);
+          if (retry.current.payload !== payload)
+            retry.current = { payload, id: crypto.randomUUID() };
           set(values);
           return;
         }
@@ -106,7 +225,8 @@ export default function Request({
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               ...data,
-              submission,
+              source: general ? "General enquiry" : "Safari enquiry",
+              submission: retry.current.id,
               reviewedPrice: selected?.price,
               consent: true,
               token:
@@ -124,143 +244,265 @@ export default function Request({
             );
             return;
           }
+          if (r.status === 403) {
+            fail("Verification failed. Please verify again.");
+            return;
+          }
+          if (r.status === 429) {
+            fail("Too many requests. Please wait ten minutes.");
+            return;
+          }
           if (!r.ok) throw Error();
-          hold(!!selected);
-          window.dispatchEvent(new Event("raffs-request"));
-          done(((await r.json()) as { reference: string }).reference);
+          const result = await r.json();
+          if (
+            !result ||
+            typeof result !== "object" ||
+            !("status" in result) ||
+            !("repeated" in result) ||
+            typeof result.repeated !== "boolean" ||
+            !("reference" in result) ||
+            typeof result.reference !== "string" ||
+            !result.reference.startsWith("RF-") ||
+            !("created" in result) ||
+            typeof result.created !== "string" ||
+            !("expires" in result) ||
+            !(result.expires === null || typeof result.expires === "number")
+          )
+            throw Error();
+          if (
+            typeof result.status !== "string" ||
+            !Object.hasOwn(statusLabels, result.status)
+          )
+            throw Error();
+          change(result.status);
+          hold(result.expires);
+          stamp(result.created);
+          if (!result.repeated)
+            window.dispatchEvent(new Event("raffs-request"));
+          done(result.reference);
         } catch {
           fail(
             "Could not save your request. Check the details and try again or call us.",
           );
         } finally {
+          reset((n) => n + 1);
           wait(false);
         }
       }}
     >
       <div hidden={!!data}>
-        <label>
-          {tr("Trip")}
-          <select
-            name="trip"
-            defaultValue={q.trip}
-            onChange={(e) => choose(e.target.value)}
-          >
-            <option value="Custom trip or enquiry">
-              {tr("Custom trip or enquiry")}
-            </option>
-            {[...(preview ? trips : []), ...extra].map((t) => (
-              <option key={t.name} value={t.name}>
-                {"label" in t ? t.label : tr(t.name)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className="grid2">
-          <label>
-            {tr("Preferred date")}
-            <input
-              type="date"
-              name="date"
-              min={new Intl.DateTimeFormat("sv-SE", {
-                timeZone: "Africa/Nairobi",
-              }).format(new Date())}
-            />
-          </label>
-          <label>
-            {tr("Contact preference")}
-            <select name="preference">
-              <option value="Either">{tr("Either")}</option>
-              <option value="Email">{tr("Email")}</option>
-              <option value="Phone">{tr("Phone")}</option>
-            </select>
-          </label>
-          {dates.some((d) => d.trip === trip) && (
+        <h3>{tr(general ? "General enquiry" : "Trip details")}</h3>
+        {!general && (
+          <>
             <label>
-              {tr("Scheduled departure")}
+              {tr("Trip")}
               <select
-                name="departure"
-                key={trip}
-                defaultValue={
-                  dates.find(
-                    (d) =>
-                      d.trip === trip &&
-                      d.id === q.departure &&
-                      d.available > 0,
-                  )?.id || ""
-                }
+                name="trip"
+                defaultValue={initial}
+                onChange={(e) => choose(e.target.value)}
               >
-                <option value="">{tr("Request custom dates")}</option>
-                {dates
-                  .filter((d) => d.trip === trip)
-                  .map((d) => (
-                    <option key={d.id} value={d.id} disabled={d.available < 1}>
-                      {d.day} · KES {d.price / 100} {tr("each ·")} {d.available}{" "}
-                      {tr("seats")}
-                    </option>
-                  ))}
-              </select>
-            </label>
-          )}
-          {[months, parties].map((options, i) => (
-            <label key={i}>
-              {tr(i ? "Travellers" : "Travel month")}
-              <select
-                name={i ? "party" : "month"}
-                defaultValue={i ? q.party : q.month}
-              >
-                <option value="Flexible">{tr("Flexible")}</option>
-                {options.map((a) => (
-                  <option key={a} value={a}>
-                    {tr(a)}
+                <option value="Custom trip or enquiry">
+                  {tr("Custom trip or enquiry")}
+                </option>
+                {choices.map((t) => (
+                  <option key={t.name} value={t.name}>
+                    {"label" in t ? t.label : tr(t.name)}
                   </option>
                 ))}
               </select>
             </label>
-          ))}
-          <label>
-            {tr("Adults")}
-            <input
-              type="number"
-              min="1"
-              max="500"
-              required
-              defaultValue="2"
-              name="adults"
-            />
-          </label>
-          <label>
-            {tr("Children")}
-            <input
-              type="number"
-              min="0"
-              max="500"
-              required
-              defaultValue="0"
-              name="children"
-              onChange={(e) => count(+e.target.value)}
-            />
-          </label>
-          {children > 0 && (
-            <fieldset>
-              <legend>{tr("Age bands (under 3, 3–11, 12–17)")}</legend>
-              {["0–2", "3–11", "12–17"].map((range) => (
-                <label key={range}>
-                  {range}
-                  <input
-                    type="number"
-                    min="0"
-                    max={children}
-                    defaultValue="0"
-                    name="ages"
-                    required
-                  />
+            <div className="grid2">
+              <label>
+                {tr("Preferred date")}
+                <input
+                  type="date"
+                  name="date"
+                  min={day}
+                  defaultValue={q.date}
+                />
+              </label>
+              <label>
+                {tr("Trip end date")}
+                <input
+                  type="date"
+                  name="endDate"
+                  min={day}
+                  defaultValue={q.endDate}
+                />
+              </label>
+              <label>
+                {tr("Travel year")}
+                <input
+                  type="number"
+                  name="year"
+                  min={day.slice(0, 4)}
+                  max={2099}
+                  defaultValue={q.year}
+                />
+              </label>
+              <label>
+                {tr("Pickup city or location")}
+                <input name="pickup" maxLength={120} />
+              </label>
+              {dates.some((d) => d.trip === trip) && (
+                <label>
+                  {tr("Scheduled departure")}
+                  <select
+                    name="departure"
+                    key={trip}
+                    defaultValue={
+                      dates.find(
+                        (d) =>
+                          d.trip === trip &&
+                          d.id === q.departure &&
+                          d.available > 0,
+                      )?.id || ""
+                    }
+                  >
+                    <option value="">{tr("Request custom dates")}</option>
+                    {dates
+                      .filter((d) => d.trip === trip)
+                      .map((d) => (
+                        <option
+                          key={d.id}
+                          value={d.id}
+                          disabled={d.available < 1}
+                        >
+                          {d.day} · KES {d.price / 100} {tr("each ·")}{" "}
+                          {d.available} {tr("seats")}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              )}
+              {[months, parties].map((options, i) => (
+                <label key={i}>
+                  {tr(i ? "Travellers" : "Travel month")}
+                  <select
+                    name={i ? "party" : "month"}
+                    defaultValue={i ? q.party : q.month}
+                  >
+                    <option value="Flexible">{tr("Flexible")}</option>
+                    {options.map((a) => (
+                      <option key={a} value={a}>
+                        {tr(a)}
+                      </option>
+                    ))}
+                  </select>
                 </label>
               ))}
-            </fieldset>
-          )}
+              <label>
+                {tr("Adults")}
+                <input
+                  type="number"
+                  min="1"
+                  max="500"
+                  required
+                  defaultValue="2"
+                  name="adults"
+                />
+              </label>
+              <label>
+                {tr("Children")}
+                <input
+                  type="number"
+                  min="0"
+                  max="500"
+                  required
+                  defaultValue="0"
+                  name="children"
+                  onChange={(e) => count(+e.target.value)}
+                />
+              </label>
+              {children > 0 && (
+                <fieldset>
+                  <legend>{tr("Age bands (under 3, 3–11, 12–17)")}</legend>
+                  {["0–2", "3–11", "12–17"].map((range) => (
+                    <label key={range}>
+                      {range}
+                      <input
+                        type="number"
+                        min="0"
+                        max={children}
+                        defaultValue="0"
+                        name="ages"
+                        required
+                      />
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+              <label>
+                {tr("Travel style")}
+                <select name="style">
+                  {["Flexible", "Private", "Shared"].map((v) => (
+                    <option key={v} value={v}>
+                      {tr(v)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                {tr("Accommodation preference")}
+                <select name="accommodation">
+                  {accommodation.map((v) => (
+                    <option value={v} key={v}>
+                      {tr(v)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                {tr("Estimated budget")}
+                <input
+                  type="number"
+                  name="budget"
+                  inputMode="decimal"
+                  min="1"
+                  step="0.01"
+                  max="999999999"
+                  defaultValue={q.budget}
+                />
+              </label>
+              <label>
+                {tr("Currency")}
+                <select name="currency">
+                  {currencies.map((v) => (
+                    <option key={v}>{v}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                {tr("Budget basis")}
+                <select name="basis">
+                  {bases.map((v) => (
+                    <option key={v} value={v}>
+                      {tr(v)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                {tr("Add-ons to request")}
+                <input name="addons" maxLength={300} />
+              </label>
+            </div>
+          </>
+        )}
+        {!general && <h3>{tr("Contact details")}</h3>}
+        {!email && canSignIn && (
+          <p>{tr("Use an email address for secure online tracking.")}</p>
+        )}
+        <div className="grid2">
           <label>
             {tr("Your name")}
-            <input name="name" required minLength={2} maxLength={100} />
+            <input
+              name="name"
+              autoComplete="name"
+              required
+              minLength={2}
+              maxLength={100}
+            />
           </label>
           <label>
             {tr("Phone or email")}
@@ -268,44 +510,67 @@ export default function Request({
               name="contact"
               defaultValue={email}
               required
-              pattern="([+0-9 ]{9,20}|[^ @]+@[^ @]+[.][^ @]+)"
+              placeholder="+254 … / name@example.com"
+              autoCapitalize="none"
               maxLength={150}
             />
           </label>
+          <label>
+            {tr("Contact preference")}
+            <select name="preference">
+              {["Either", "Email", "Phone"].map((v) => (
+                <option key={v} value={v}>
+                  {tr(v)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {tr("Preferred contact time and time zone")}
+            <input name="callback" maxLength={100} />
+          </label>
         </div>
         <label>
-          {tr("Add-ons to request")}
-          <input name="addons" maxLength={300} />
-        </label>
-        <label>
-          {tr("Preferred dates, budget and special requests")}
+          {tr(general ? "Your message" : "Special requests")}
           <textarea
             name="notes"
             maxLength={1000}
-            defaultValue={[
-              q.plan,
-              q.budget ? tr("Budget (KES)") + " " + q.budget : "",
-            ]
-              .filter(Boolean)
-              .join(" • ")}
+            required={general}
+            minLength={general ? 3 : undefined}
+            defaultValue={general ? "" : q.plan || ""}
           />
         </label>
       </div>
       {data && (
         <>
-          <h3>{tr("Review your request")}</h3>
+          <div tabIndex={-1} ref={anchor}>
+            <h3>{tr("Review your request")}</h3>
+          </div>
           {Object.entries(data).map(
             ([k, v]) =>
               v &&
               k !== "departure" && (
                 <p key={k}>
                   <b className="capitalize">
-                    {tr(k === "ages" ? "Age bands (under 3, 3–11, 12–17)" : k)}
+                    {tr(
+                      k === "endDate"
+                        ? "Trip end date"
+                        : k === "ages"
+                          ? "Age bands (under 3, 3–11, 12–17)"
+                          : k,
+                    )}
                   </b>{" "}
                   —{" "}
-                  {["trip", "month", "party", "preference", "consent"].includes(
-                    k,
-                  )
+                  {[
+                    "trip",
+                    "month",
+                    "party",
+                    "style",
+                    "basis",
+                    "accommodation",
+                    "preference",
+                    "consent",
+                  ].includes(k)
                     ? (k === "trip"
                         ? extra.find((e) => e.name === v)?.label
                         : undefined) || tr(v)
@@ -313,7 +578,7 @@ export default function Request({
                 </p>
               ),
           )}
-          {selected && data ? (
+          {general ? null : selected && data ? (
             <p>
               {selected.day} · {Number(data.adults) + Number(data.children)}{" "}
               {tr("travellers × KES")} {selected.price / 100} = KES{" "}
@@ -327,7 +592,12 @@ export default function Request({
           ) : (
             <p>{tr("Group total in KES pending quote. Nothing due today.")}</p>
           )}
-          <Human site={site} />
+          <p>
+            {tr(
+              "We use these details to respond to your enquiry. No payment is due.",
+            )}
+          </p>
+          <Human key={attempt} site={site} />
           <label>
             <input type="checkbox" required />{" "}
             {tr("I agree to be contacted and accept the")}{" "}
@@ -349,7 +619,9 @@ export default function Request({
       <button className="btn" disabled={busy || !ready}>
         {data ? tr("Send request") : tr("Review request")}
       </button>
-      <p role="alert">{tr(error)}</p>
+      <p ref={alert} tabIndex={-1} role="alert">
+        {tr(error)}
+      </p>
     </form>
   );
 }

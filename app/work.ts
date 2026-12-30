@@ -1,4 +1,5 @@
 "use server";
+import { leadActions } from "./lead";
 import { translate } from "./translate";
 import { redirect } from "next/navigation";
 import { imageSize } from "image-size";
@@ -29,7 +30,21 @@ export async function personal(f: FormData) {
     { sql } = await store(),
     action = get(f, "action"),
     value = get(f, "value");
-  if (action === "save" && value && value.length < 140) {
+  if (action === "approve") {
+    if (get(f, "approval") !== "yes") return bad();
+    try {
+      await sql(
+        "INSERT INTO quote_approvals(quote_id,customer) VALUES(?,?)",
+        value,
+        u.id,
+      ).run();
+    } catch (error) {
+      if (!/Quote no longer available|UNIQUE constraint/.test(String(error)))
+        throw error;
+      return note("/account", "Quote no longer available");
+    }
+    return note("/account", "Quote approved. Awaiting availability checks.");
+  } else if (action === "save" && value && value.length < 140) {
     await sql(
       "INSERT OR IGNORE INTO favourites VALUES(?,?)",
       u.id,
@@ -148,8 +163,60 @@ export async function manage(f: FormData) {
     ]);
     return note(url, "Follow-up saved");
   }
+  const general = JSON.parse(r.request).source === "General enquiry";
+  if (action === "take") {
+    const result = await env.DB.batch([
+      sql(
+        "UPDATE enquiries SET consultant=?,updated=CURRENT_TIMESTAMP WHERE reference=? AND consultant IS NULL AND status NOT IN ('completed','cancelled','resolved')",
+        u.id,
+        ref,
+      ),
+      sql(
+        "INSERT INTO audit(actor,action,target) SELECT ?,'take',? WHERE changes()=1",
+        u.id,
+        ref,
+      ),
+    ]);
+    return note(
+      url,
+      result[0].meta.changes ? "Assigned to you" : "Check assignment",
+    );
+  }
+  if (action === "quote" || action === "invoice") {
+    if (
+      general ||
+      ["completed", "cancelled", "resolved"].includes(r.status) ||
+      (r.status === "confirmed" && action === "quote")
+    )
+      return bad();
+  } else if (!leadActions(r.status, general).includes(action)) return bad();
+  const supplier = get(f, "supplier_reference"),
+    end = get(f, "travel_end");
+  if (
+    (action === "confirmed" || action === "completed") &&
+    (r.consultant !== u.id || get(f, "verified") !== "yes")
+  )
+    return note(url, "Check assignment");
+  if (
+    action === "confirmed" &&
+    (supplier.length < 3 ||
+      supplier.length > 120 ||
+      !z.iso.date().safeParse(end).success ||
+      end < today())
+  )
+    return note(url, "Check status and quote expiry");
   let state = action;
   if (action === "quote") {
+    if (
+      await sql(
+        "SELECT 1 FROM holds WHERE ref=? AND (state!='held' OR expires<=unixepoch())",
+        ref,
+      ).first()
+    )
+      return note(
+        url,
+        "Hold expired or unavailable. Review capacity before rebooking.",
+      );
     const items = get(f, "items")
       .split("\n")
       .map((line) => {
@@ -180,7 +247,7 @@ export async function manage(f: FormData) {
     if (!env.PRIVATE_DOCS)
       return note(url, "Private invoice storage is not configured.");
     const quote = await sql(
-      "SELECT * FROM quotes WHERE ref=? AND expires>unixepoch() ORDER BY rowid DESC LIMIT 1",
+      "SELECT * FROM quotes WHERE rowid=(SELECT max(rowid) FROM quotes WHERE ref=?) AND expires>unixepoch()",
       ref,
     ).first<{ id: string; total: number; items: string }>();
     if (!quote || !r.uid)
@@ -233,14 +300,23 @@ export async function manage(f: FormData) {
     }
   } else if (action === "cancelled")
     batch.push(sql("UPDATE holds SET state='released' WHERE ref=?", ref));
-  else if (!["reviewing", "completed"].includes(action)) return bad();
-  batch.push(
-    sql(
-      "UPDATE enquiries SET status=?,updated=CURRENT_TIMESTAMP WHERE reference=?",
-      state,
-      ref,
-    ),
-  );
+
+  if (action !== "invoice")
+    batch.push(
+      action === "confirmed"
+        ? sql(
+            "UPDATE enquiries SET status='confirmed',supplier_reference=?,travel_end=?,confirmed_quote=?,updated=CURRENT_TIMESTAMP WHERE reference=?",
+            supplier,
+            end,
+            get(f, "quote_id"),
+            ref,
+          )
+        : sql(
+            "UPDATE enquiries SET status=?,updated=CURRENT_TIMESTAMP WHERE reference=?",
+            state,
+            ref,
+          ),
+    );
   const cfg = await options(),
     contact = JSON.parse(r.request);
   if (
@@ -284,6 +360,12 @@ export async function manage(f: FormData) {
       ).first())
     )
       await env.PRIVATE_DOCS.delete(invoiceObject);
+    if (
+      /Missing booking evidence|Invalid lead transition|Hold expired/.test(
+        String(error),
+      )
+    )
+      return note(url, "Check status and quote expiry");
     throw error;
   }
   note(url, "Request updated");

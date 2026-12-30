@@ -43,7 +43,7 @@ export default async function Admin({
   const rows =
     canBook && ["overview", "requests"].includes(tab)
       ? await all<RecordRow>(
-          "SELECT * FROM enquiries WHERE (reference LIKE ? OR request LIKE ?) AND (?='' OR status=? OR (?='due' AND follow_up<=?)) ORDER BY created DESC LIMIT 12 OFFSET ?",
+          "SELECT enquiries.*, (SELECT email FROM users WHERE id=enquiries.consultant) AS consultant_email FROM enquiries WHERE (reference LIKE ? OR request LIKE ?) AND (?='' OR status=? OR (?='due' AND follow_up<=?)) ORDER BY created DESC LIMIT 12 OFFSET ?",
           "%" + q + "%",
           "%" + q + "%",
           status,

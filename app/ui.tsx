@@ -36,7 +36,7 @@ export function Phones() {
     <div className="links">
       {["0112634313", "0790277008"].map((p) => (
         <a key={p} href={"tel:+254" + p.slice(1)}>
-          {p}
+          {p === "0112634313" ? "+254 112 634 313" : "+254 790 277 008"}
         </a>
       ))}
     </div>
@@ -166,7 +166,7 @@ export function Hero() {
           </p>
           <div className="actions">
             <a className="btn" href="/book">
-              <T text="Book Now" /> <ArrowRight size={19} />
+              <T text="Plan My Safari" /> <ArrowRight size={19} />
             </a>
             <a className="btn outline" href="/packages">
               <T text="Explore Packages" />

@@ -51,8 +51,23 @@ test("same submission returns the same reference", async ({
   };
   const send = () =>
     request.post("/api/request", { data, headers: { Origin: baseURL! } });
-  const a = await send(),
-    b = await send();
+  const [a, b] = await Promise.all([send(), send()]);
+  expect(
+    (
+      await request.post("/api/request", {
+        data: { ...data, name: "Different" },
+        headers: { Origin: baseURL! },
+      })
+    ).status(),
+  ).toBe(409);
+  expect(
+    (
+      await request.post("/api/request", {
+        data,
+        headers: { Origin: "https://other.example.invalid" },
+      })
+    ).status(),
+  ).toBe(403);
   expect(a.status()).toBe(200);
   expect(b.status()).toBe(200);
   expect((await a.json()).reference).toBe((await b.json()).reference);
@@ -76,4 +91,80 @@ test("the main actions survive a missing hero on a slow connection", async ({
   await expect(page.locator(".hero a[href='/book']")).toBeVisible();
   await expect(page.locator(".hero a[href='/packages']")).toBeVisible();
   await session.detach();
+});
+
+test("invalid contact messages and past dates do not issue references", async ({
+  request,
+  baseURL,
+}, info) => {
+  test.skip(
+    info.project.name !== "desktop" ||
+      !baseURL?.startsWith("http://127.0.0.1:"),
+  );
+  const common = {
+    name: "Local Guest",
+    contact: "guest@example.invalid",
+    preference: "Email",
+    consent: true,
+    submission: crypto.randomUUID(),
+  };
+  for (const fields of [
+    { source: "General enquiry", notes: "Question", consent: false },
+    { source: "General enquiry", notes: "Question", preference: "Phone" },
+    { source: "General enquiry", notes: "Question", submission: "" },
+    { source: "General enquiry", notes: "   " },
+    { source: "General enquiry", notes: "Details", departure: "invented" },
+    {
+      trip: "Maasai Mara Safari",
+      adults: 2,
+      children: 0,
+      party: "Family",
+      month: "Flexible",
+      date: "2000-01-01",
+    },
+  ]) {
+    const res = await request.post("/api/request", {
+      headers: { Origin: baseURL! },
+      data: { ...common, ...fields },
+    });
+    expect(res.status()).toBe(400);
+    expect(await res.text()).toBe("");
+  }
+});
+
+test("keyboard skip, editorial search, enquiry fallback and invalid response", async ({
+  page,
+  baseURL,
+}) => {
+  test.skip(!baseURL?.startsWith("http://127.0.0.1:"));
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".skip")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main")).toBeFocused();
+  await expect(page.locator(".hero a[href='/book']")).toContainText(
+    "Plan My Safari",
+  );
+  for (const path of ["/gallery", "/blog"]) {
+    await page.goto(path);
+    const box = page.locator("input[type=search]").first();
+    await box.fill("Amboseli");
+    await expect(page.locator(".photo")).toHaveCount(1);
+    await box.fill("no-such-topic-test");
+    await expect(page.locator(".photo")).toHaveCount(0);
+    await box.clear();
+    await expect(page.locator(".photo")).toHaveCount(4);
+  }
+  await page.goto("/contact");
+  await page.route("**/api/request", (route) => route.fulfill({ json: {} }));
+  await page.locator("[name=name]").fill("Local visitor");
+  await page.locator("[name=contact]").fill("contact@example.invalid");
+  await page.locator("[name=notes]").fill("Test message");
+  await page.locator(".request button.btn").click();
+  await page.locator(".request input[type=checkbox]").check();
+  await page.locator(".request button.btn").click();
+  await expect(page.locator(".request [role=alert]")).toContainText(
+    "Could not save",
+  );
+  await expect(page.locator("main [role=status]")).toHaveCount(0);
 });
