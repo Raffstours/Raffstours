@@ -17,6 +17,7 @@ import { Login } from "../login";
 import { UploadPhoto } from "../image-upload";
 import { changeDeparture } from "../inventory";
 import { configure, deliver, edit, departure } from "../work";
+import { attributes } from "../discovery";
 import { trips, places, months, parties } from "../data";
 export async function generateMetadata() {
   return {
@@ -334,6 +335,46 @@ export default async function Admin({
               </details>
               <details className="translations">
                 <summary>{tr("Trip information")}</summary>
+                <p>
+                  {tr(
+                    "Only select verified trip features. Leave unknown details blank.",
+                  )}
+                </p>
+                {(Object.keys(attributes) as (keyof typeof attributes)[]).map(
+                  (k) => (
+                    <fieldset key={k}>
+                      <legend>{tr(k)}</legend>
+                      <div className="choices">
+                        {attributes[k].map((v) => (
+                          <label key={v}>
+                            <input
+                              type="checkbox"
+                              name={k}
+                              value={v}
+                              defaultChecked={data.traits?.[k]?.includes(v)}
+                            />
+                            {tr(v)}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                  ),
+                )}
+                {(
+                  [
+                    "country",
+                    "pickup",
+                    "transport",
+                    "groupSize",
+                    "included",
+                    "excluded",
+                  ] as const
+                ).map((k) => (
+                  <label key={k}>
+                    {tr(k === "groupSize" ? "Group size" : k)}
+                    <input name={k} maxLength={300} defaultValue={data[k]} />
+                  </label>
+                ))}
                 {[parties, months].map((values, i) => (
                   <fieldset key={i}>
                     <legend>{tr(i ? "Travel month" : "Travellers")}</legend>

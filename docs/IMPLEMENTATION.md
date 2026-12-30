@@ -4,7 +4,7 @@ Baseline commit `56353ef`. Source of requirements is the owner’s December 2026
 
 **Working** means an existing path with evidence. **Partial** names the usable portion first and lists the remaining gap. **Missing** means no end-to-end path was found. **Blocked** identifies an outside input. Status is local unless public is specified. A test of one UI state does not validate all the commercial rules behind it.
 
-See [P0 booking acceptance and configuration](P0-BOOKING.md) for the current workflow. Phase 0 results below are historical.
+See [Phase 1 discovery](PHASE-1.md) for the latest checkpoint. See [P0 booking acceptance and configuration](P0-BOOKING.md) for the current workflow. Phase 0 results below are historical.
 
 ## Order and exit conditions
 
@@ -23,14 +23,14 @@ See [P0 booking acceptance and configuration](P0-BOOKING.md) for the current wor
 
 | Ref | Status | Evidence and remaining requirements |
 |---|---|---|
-| 1.1 | Partial | public/logo.png, app/layout.tsx and style.css preserve logo, ivory, blue, orange, Playfair Display and DM Sans. Shared form/card styles, focus and motion support exist. Consolidate tokens, modal behaviour, skeletons, responsive sizing and contrast tests. |
-| 1.1 imagery | Blocked | AI preview disclosure in layout. Replace four reused scenes with correctly licensed, captioned, credited and location-matched responsive media. |
-| 1.2 | Partial | ui.tsx, layout.tsx, widgets.tsx. Header, mobile menu, Escape, gallery, blog, click-to-call and reading preferences. Existing active state plus local skip link and international phone labels. Contextual CTA, support links and consent controls are still open. Hours, email, social and messaging need verification. |
-| 1.3.1–4 | Partial | page.tsx and ui.tsx. HTML slogan, carousel, finder, three featured examples and quote links. Local hero now says Plan My Safari. Review remaining departure wording. Year, traveller counts, meaningful card details and factual trust strip outstanding. |
-| 1.3.5–9 | Partial | Regional destination list, family and unique links exist outside or below hero. Need homepage explorer, curated collection distinctions, planner entry and owner-backed differentiation. Hide unverified offers and departure scarcity. |
-| 1.3.10–12 | Partial | Published testimonials, final CTA, newsletter flag and footer. Need verified stories and video rights, practical guide and FAQ links. |
-| 1.4 filters | Partial | Finder, catch-all route and published.tsx. Destination, party, duration, month and KES input. Preview dates and budgets have no inventory basis. Need explicit unknown handling, region, date, activity, accommodation, pickup, accessibility, counts, budget basis and eligibility. |
-| 1.4 discovery | Missing | Cross-catalogue search, synonyms, counts, sort, chips, comparison of up to three, anonymous shortlist and account merge. Existing logged-in favourites in work.ts and share control in extras.tsx are narrower. Print/PDF, safe sharing and funnel measurement needed. |
+| 1.1 | Partial | discovery.css adds shared card, panel, radius, spacing and elevation rules. Existing type, brand, keyboard focus, reading preferences, hero, motion and gallery controls retained. Review with assistive technology and real devices before launch. |
+| 1.1 imagery | Blocked | Preview disclosure retained. New catalogue uses responsive published media via Photo and lazy WebP samples. Need original licensed, location-matched photos, captions, credits and rights. |
+| 1.2 | Partial | Existing routes, keyboard menu, Explore submenu, account, footer links and contextual mobile quote action. Verify operating hours, official email, WhatsApp and other channels before publication. |
+| 1.3.1–4 | Local implementation | Slogan and hero preserved. Destination, month, party and year in finder. Counts in expanded filters. Factual planning strip and curated cards with durations, itinerary highlights and conditional KES/quote display. |
+| 1.3.5–9 | Partial | Destination explorer, six experience links, custom itinerary request and process explanation. Only real active departure records can show inventory. Additional collections need approved content and supplier evidence. |
+| 1.3.10–12 | Partial | Existing published stories, gallery, travel guide links, practical FAQ, newsletter flag and footer. Await verified stories, media rights and sender setup. |
+| 1.4 filters | Local implementation | explore.tsx combines samples in preview with published trips. URL filters, date validation, party counts, scheduled capacity, KES basis, region, style, accommodation, activity, conditional pickup and accessibility. Admin Trip information stores optional verified fields in existing versioned JSON. Unknown rates stay quote-only. |
+| 1.4 discovery | Partial | Cross-catalogue search, synonyms, counts, sorting, chips, three-trip comparison, device shortlist, account merge, safe share and print. Existing analytics gate includes catalogue, detail and enquiry events. Verified branded PDFs, production metrics and real catalogue acceptance remain open. |
 
 ## 2 · Catalogue and evidence
 
@@ -125,3 +125,10 @@ Recommended after P0 owner review is Phase 1 discovery. Preserve the guest hando
 - [ ] After separate approval, validate external settings and operational recovery in restricted staging. No release or Phase 1 work included.
 
 See [the detailed acceptance register and setup](P0-BOOKING.md). The local evidence supersedes the historical Phase 0 counts above.
+
+## Phase 1 · Local verification
+
+- [x] Preserve P0 at f8e7bad under tag raffs-p0-local. Git bundle verified and local D1 export restored in memory with 25 enquiries.
+- [x] Update homepage, navigation, mobile enquiry action, catalogue search, filter state, comparison and guest/account saves on codex/phase-1-discovery.
+- [x] Test the revised build with 26 passing browser cases, 6 intentional mobile skips, 9 passing database tests, 41 linked endpoints, 12 filter scenarios and multilingual layout checks. OpenNext, setup, ESLint, TypeScript and whitespace checks passed. See [Phase 1 results](PHASE-1.md) for issues found and retests.
+- [ ] Collect approved media, operating information, trip specifications and verified commercial terms. Complete device and staging acceptance before release. No push or deployment performed.

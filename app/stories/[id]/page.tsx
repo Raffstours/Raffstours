@@ -7,7 +7,9 @@ import { Guide } from "../../guide";
 import { notFound } from "next/navigation";
 import { store, money, DocumentData, options } from "../../store";
 import { Photo, Published } from "../../published";
-import { personal } from "../../work";
+import { Tools } from "../../explore";
+import { filters, bookingParams } from "../../discovery";
+import { PrintTrip, CompareBar } from "../../shortlist";
 import { Estimator, Share } from "../../extras";
 type P = {
   searchParams: Promise<Record<string, string>>;
@@ -45,13 +47,25 @@ export default async function Story(props: P) {
       ? (await departures()).filter((d) => d.trip === original.title)
       : [];
   const q = await props.searchParams,
-    params = new URLSearchParams();
-  for (const k of ["month", "party", "budget"]) if (q[k]) params.set(k, q[k]);
+    params = bookingParams(Object.fromEntries(filters(q)));
+  const canonical = publicPath(kind, id.slice(kind.length + 1), original.body);
   const url =
     "https://raffstours.com" +
     publicPath(kind, id.slice(kind.length + 1), original.body);
   return (
     <article className="wrap block text">
+      {kind === "package" && (
+        <a
+          className="return"
+          href={
+            (q.from === "day" ? "/one-day-trips" : "/packages") +
+            "?" +
+            filters(q)
+          }
+        >
+          ← {tr("Explore Packages")}
+        </a>
+      )}
       <div className="kicker">{tr(p.place || kind)}</div>
       <h2 role="heading" aria-level={1}>
         {p.title}
@@ -110,7 +124,7 @@ export default async function Story(props: P) {
                     })
                   }
                 >
-                  {tr("Book Now")}
+                  {tr("Check availability")}
                 </a>
               )}
             </p>
@@ -127,16 +141,15 @@ export default async function Story(props: P) {
         </>
       )}
       {kind === "package" && (
-        <form action={personal}>
-          <input name="value" type="hidden" value={original.title} />
-          <button name="action" value="save" className="save">
-            {tr("♡ Save trip")}
-          </button>
-        </form>
+        <>
+          <Tools name={original.title} url={canonical} />
+          <CompareBar />
+          <PrintTrip />
+        </>
       )}
       <div className="links">
         <a
-          className="btn"
+          className={kind === "package" ? "btn quote-action" : "btn"}
           href={
             kind === "package"
               ? "/book?trip=" +
@@ -148,7 +161,7 @@ export default async function Story(props: P) {
         >
           {tr("Request a quote")}
         </a>
-        <Share />
+        <Share path={canonical} />
       </div>
       {kind === "page" && id === "page-about" && (
         <Published kind="testimonial" />

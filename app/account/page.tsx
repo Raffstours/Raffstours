@@ -5,6 +5,7 @@ import { Login } from "../login";
 import { Shell, Ticket } from "../portal";
 import { personal } from "../work";
 import { Planner } from "../widgets";
+import { SyncSaved } from "../shortlist";
 import { trips } from "../data";
 export async function generateMetadata() {
   return { title: (await getText())("My account"), robots: { index: false } };
@@ -35,6 +36,7 @@ export default async function Account({
     (JSON.parse(r.request).date || "9999") < today();
   return (
     <Shell tab={tab} user={u} notice={notice}>
+      <SyncSaved />
       {tab === "profile" ? (
         <section className="panel">
           <h3>{tr("Your information")}</h3>

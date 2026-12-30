@@ -473,9 +473,9 @@
   "Coastal Kenya": ["Pwani ya Kenya", "Côte kényane"],
   "Central Kenya": ["Kenya ya Kati", "Kenya central"],
   "Lake Naivasha": ["Ziwa Naivasha", "Lac Naivasha"],
-  "South Rift": ["Bonde la Ufa Kusini", "Sud du Rift"],
+  "South Rift": ["Bonde la Ufa Kusini", "Sud de la vallée du Rift"],
   "Southern Kenya": ["Kusini mwa Kenya", "Sud du Kenya"],
-  "Indian Ocean": ["Bahari ya Hindi", "Océan Indien"],
+  "Indian Ocean": ["Bahari Hindi", "Océan Indien"],
   "South East": ["Kusini Mashariki", "Sud-est"],
   "Highlands": ["Nyanda za juu", "Hauts plateaux"],
   "Capital": ["Mji mkuu", "Capitale"],
@@ -916,9 +916,9 @@
   "Account": ["Akaunti", "Compte"],
   "Trip ideas": ["Mapendekezo ya safari", "Idées de voyages"],
   "All trips": ["Safari zote", "Tous les voyages"],
-  "Included": ["Inajumuisha", "Inclus"],
+  "Included": ["Yaliyojumuishwa", "Inclus"],
   "Not included": ["Haijumuishi", "Non inclus"],
-  "Group size": ["Ukubwa wa kikundi", "Taille du groupe"],
+  "Group size": ["Ukubwa wa kundi", "Taille du groupe"],
   "Pickup": ["Mahali pa kuchukuliwa", "Prise en charge"],
   "Accommodation": ["Malazi", "Hébergement"],
   "Age restrictions": ["Masharti ya umri", "Conditions d’âge"],
@@ -1088,5 +1088,170 @@
   "Quote approved. Awaiting availability checks.": [
     "Bei imekubaliwa. Tunasubiri uthibitisho wa nafasi.",
     "Devis approuvé. Vérification des disponibilités en attente."
-  ]
+  ],
+  "Help me choose": ["Nisaidie kuchagua", "Aidez-moi à choisir"],
+  "Explore": ["Gundua", "Explorer"],
+  "Planning questions": ["Maswali ya kupanga safari", "Questions pratiques"],
+  "Site map": ["Ramani ya tovuti", "Plan du site"],
+  "Tailor your itinerary": [
+    "Panga ratiba yako",
+    "Personnalisez votre itinéraire"
+  ],
+  "Choose flexible dates": [
+    "Chagua tarehe zinazokufaa",
+    "Choisissez des dates flexibles"
+  ],
+  "Review a written quote": [
+    "Kagua bei kwa maandishi",
+    "Consultez un devis écrit"
+  ],
+  "Travel your way": ["Safiri upendavyo", "Voyagez à votre rythme"],
+  "Experiences": ["Shughuli", "Expériences"],
+  "Explore the plains and look for wildlife.": [
+    "Gundua nyanda na utafute wanyamapori.",
+    "Explorez les plaines à la recherche d’animaux sauvages."
+  ],
+  "Spend a few days by the Indian Ocean.": [
+    "Furahia siku chache kando ya Bahari Hindi.",
+    "Passez quelques jours au bord de l’océan Indien."
+  ],
+  "Make the most of a single day.": [
+    "Furahia safari ya siku moja.",
+    "Profitez d’une journée d’escapade."
+  ],
+  "Ask about a community-led visit.": [
+    "Uliza kuhusu ziara inayoongozwa na wenyeji.",
+    "Demandez une visite guidée par les habitants."
+  ],
+  "Create your own itinerary": [
+    "Tengeneza ratiba yako",
+    "Créez votre itinéraire"
+  ],
+  "Tell us where you would like to go, who is coming and what matters most.": [
+    "Tuambie unakotaka kwenda, utakayesafiri naye na mambo muhimu kwako.",
+    "Indiquez votre destination, vos compagnons de voyage et vos priorités."
+  ],
+  "Why travel with Raffs?": [
+    "Kwa nini usafiri na Raffs?",
+    "Pourquoi voyager avec Raffs ?"
+  ],
+  "Choose your pace, request changes and review your quote before availability is confirmed. Keep your reference to follow up with our team.": [
+    "Chagua kasi ya safari, omba mabadiliko na kagua bei kabla ya kuthibitisha nafasi. Hifadhi nambari yako ya ombi kwa ufuatiliaji.",
+    "Choisissez votre rythme, demandez des modifications et vérifiez le devis avant confirmation des disponibilités. Gardez votre référence pour le suivi."
+  ],
+  "Travel guides": ["Miongozo ya safari", "Guides de voyage"],
+  "Can I change the route?": [
+    "Je, ninaweza kubadilisha njia?",
+    "Puis-je modifier le parcours ?"
+  ],
+  "Share your preferred stops and dates in the enquiry form.": [
+    "Taja vituo na tarehe unazopendelea kwenye fomu ya ombi.",
+    "Précisez vos étapes et vos dates dans le formulaire."
+  ],
+  "Does a quote reserve my trip?": [
+    "Je, bei iliyotolewa inahifadhi nafasi?",
+    "Un devis réserve-t-il mon voyage ?"
+  ],
+  "No. A reservation requires availability checks and a separate confirmation.": [
+    "La. Lazima nafasi ikaguliwe na kuthibitishwa kando.",
+    "Non. Il faut vérifier les disponibilités et confirmer la réservation séparément."
+  ],
+  "How do I follow my enquiry?": [
+    "Ninafuatiliaje ombi langu?",
+    "Comment suivre ma demande ?"
+  ],
+  "Save trip": ["Hifadhi safari", "Enregistrer"],
+  "Saved": ["Imehifadhiwa", "Enregistré"],
+  "Compare": ["Linganisha", "Comparer"],
+  "Compare trips": ["Linganisha safari", "Comparer les voyages"],
+  "Clear": ["Futa", "Effacer"],
+  "Remove from comparison": [
+    "Ondoa kwenye ulinganisho",
+    "Retirer du comparatif"
+  ],
+  "Compare up to three trips. Remove one first.": [
+    "Linganisha hadi safari tatu. Ondoa moja kwanza.",
+    "Trois voyages au maximum. Retirez-en un."
+  ],
+  "Saved on this device · Sign in to sync": [
+    "Imehifadhiwa hapa · Ingia ili kusawazisha",
+    "Enregistré ici · Connectez-vous pour synchroniser"
+  ],
+  "Could not save changes. Please try again.": [
+    "Imeshindikana kuhifadhi. Jaribu tena.",
+    "Enregistrement impossible. Réessayez."
+  ],
+  "Allow browser storage to compare trips.": [
+    "Ruhusu hifadhi ya kivinjari ili kulinganisha safari.",
+    "Autorisez le stockage du navigateur pour comparer."
+  ],
+  "Some trips remain on this device. Reload to retry.": [
+    "Baadhi ya safari zimesalia hapa. Pakia tena.",
+    "Certains voyages restent sur cet appareil. Actualisez la page."
+  ],
+  "Print itinerary": ["Chapisha ratiba", "Imprimer l’itinéraire"],
+  "Some trips are no longer listed.": [
+    "Baadhi ya safari hazipo tena.",
+    "Certains voyages ne sont plus proposés."
+  ],
+  "Confirm with Raffs": ["Thibitisha na Raffs", "À confirmer avec Raffs"],
+  "Matching trips": ["Safari zinazolingana", "Voyages correspondants"],
+  "Places, experiences and guides": [
+    "Maeneo, shughuli na miongozo",
+    "Lieux, expériences et guides"
+  ],
+  "Trips, places and guides": [
+    "Safari, maeneo na miongozo",
+    "Voyages, lieux et guides"
+  ],
+  "More filters": ["Vichujio zaidi", "Plus de filtres"],
+  "Region": ["Kanda", "Région"],
+  "Any": ["Yoyote", "Tous"],
+  "Activity": ["Shughuli", "Activité"],
+  "Availability": ["Upatikanaji", "Disponibilité"],
+  "Scheduled": ["Yenye tarehe", "Départ programmé"],
+  "By request": ["Kwa ombi", "Sur demande"],
+  "Sort by": ["Panga kwa", "Trier par"],
+  "Relevance": ["Uhusiano", "Pertinence"],
+  "Shortest": ["Fupi kwanza", "Durée croissante"],
+  "Longest": ["Ndefu kwanza", "Durée décroissante"],
+  "Next departure": ["Safari inayofuata", "Prochain départ"],
+  "Only listed features match these filters. Ask us about other needs.": [
+    "Vichujio hutumia taarifa zilizoorodheshwa pekee. Uliza kuhusu mahitaji mengine.",
+    "Les filtres utilisent les caractéristiques indiquées. Contactez-nous pour les autres besoins."
+  ],
+  "Check traveller numbers and budget": [
+    "Kagua idadi ya wasafiri na bajeti",
+    "Vérifiez les effectifs et le budget"
+  ],
+  "Budget checks use the next listed KES rate. Group budgets need an adult count. Other currencies and unpriced trips require a quote.": [
+    "Bajeti hutumia bei ya safari inayofuata kwa KES. Taja idadi ya watu wazima kwa kundi. Omba bei kwa sarafu nyingine au safari zisizo na bei.",
+    "Le budget utilise le tarif en KES du prochain départ. Précisez le nombre d’adultes pour un groupe. Un devis est nécessaire pour les autres devises ou les voyages sans tarif."
+  ],
+  "Wildlife": ["Wanyamapori", "Faune"],
+  "Beach": ["Pwani", "Plage"],
+  "Hiking": ["Matembezi", "Randonnée"],
+  "Cycling": ["Baiskeli", "Vélo"],
+  "Boat ride": ["Safari ya mashua", "Balade en bateau"],
+  "Photography": ["Upigaji picha", "Photographie"],
+  "Team building": ["Ujenzi wa timu", "Cohésion d’équipe"],
+  "Step-free access": ["Njia bila ngazi", "Accès sans marches"],
+  "Wheelchair access": [
+    "Njia ya kiti cha magurudumu",
+    "Accès en fauteuil roulant"
+  ],
+  "Accessible bathroom": ["Bafu linalofikika", "Salle de bains adaptée"],
+  "Access": ["Ufikivu", "Accessibilité"],
+  "Accessibility": ["Ufikivu", "Accessibilité"],
+  "Country": ["Nchi", "Pays"],
+  "Excluded": ["Yasiyojumuishwa", "Non inclus"],
+  "Transport": ["Usafiri", "Transport"],
+  "Price": ["Bei", "Prix"],
+  "days": ["siku", "jours"],
+  "Check availability": ["Angalia nafasi", "Vérifier les disponibilités"],
+  "Only select verified trip features. Leave unknown details blank.": [
+    "Chagua huduma zilizothibitishwa pekee. Acha wazi taarifa zisizojulikana.",
+    "Sélectionnez uniquement les caractéristiques vérifiées. Laissez les informations inconnues vides."
+  ],
+  "Sort": ["Mpangilio", "Tri"]
 }

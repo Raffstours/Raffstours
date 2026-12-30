@@ -5,9 +5,11 @@ import { Guide } from "../guide";
 import { Share } from "../extras";
 import { store } from "../store";
 import { notFound } from "next/navigation";
-import { Phones, Finder, Cards, Library } from "../ui";
+import { Phones, Cards, Library } from "../ui";
 import Booking from "../booking";
-import { personal } from "../work";
+import { Results, Tools } from "../explore";
+import { filters, bookingParams } from "../discovery";
+import { CompareBar, PrintTrip } from "../shortlist";
 import { Published } from "../published";
 import { places, regions, slug, trips, posts, pics, nav, path } from "../data";
 type Props = {
@@ -79,18 +81,9 @@ export default async function Page({ params, searchParams }: Props) {
     q = await searchParams;
   const { preview } = await store();
   if (!preview && (t || post || place)) notFound();
-  const filters = new URLSearchParams();
-  for (const key of ["month", "party", "budget", "destination", "duration"])
-    if (typeof q[key] === "string") filters.set(key, q[key]);
-  const items = trips.filter(
-    (a) =>
-      (k !== "one-day-trips" || a.days.length === 1) &&
-      (!q.destination || a.place === q.destination) &&
-      (!q.duration || a.days.length === parseInt(q.duration)) &&
-      (!q.party ||
-        (a.name !== "School outing" && a.name !== "Corporate team building") ||
-        q.party === "Group"),
-  );
+  const query = filters(q);
+  const back =
+    k === "one-day-trips" && q.from === "day" ? "/one-day-trips" : "/packages";
   const matches = trips.filter((a) => a.place === place);
   return (
     <section className="wrap block">
@@ -126,13 +119,16 @@ export default async function Page({ params, searchParams }: Props) {
         {k === "book" ? tr("Plan your trip") : tr(title)}
       </h2>
       {t ? (
-        <div className="grid2">
+        <div className="grid2 itinerary">
           <img
             className="detail"
             src={"/" + t.pic + ".webp"}
             alt={tr(pics[t.pic])}
           />
           <div className="text">
+            <a className="return" href={back + "?" + query}>
+              ← {tr("Explore Packages")}
+            </a>
             <strong>
               {tr(t.place)} ·{" "}
               {tr(t.days.length + " day" + (t.days.length === 1 ? "" : "s"))}{" "}
@@ -155,17 +151,22 @@ export default async function Page({ params, searchParams }: Props) {
               <a href="/cancellations">{tr("Cancellation terms")}</a>
             </p>
             <a
-              className="btn"
-              href={"/book?trip=" + encodeURIComponent(t.name) + "&" + filters}
+              className="btn quote-action"
+              href={
+                "/book?trip=" +
+                encodeURIComponent(t.name) +
+                "&" +
+                bookingParams(Object.fromEntries(query))
+              }
             >
               {tr("Request a quote")}
             </a>
-            <form action={personal}>
-              <input type="hidden" name="value" value={t.name} />
-              <button className="save" name="action" value="save">
-                {tr("♡ Save trip")}
-              </button>
-            </form>
+            <Tools name={t.name} url={t.url} />
+            <CompareBar />
+            <div className="links">
+              <Share path={t.url} />
+              <PrintTrip />
+            </div>{" "}
           </div>
         </div>
       ) : place ? (
@@ -178,6 +179,14 @@ export default async function Page({ params, searchParams }: Props) {
             )}
           </p>
           <Guide place={place} />
+          <div className="links">
+            <a href={"/packages?destination=" + encodeURIComponent(place)}>
+              {tr("Explore Packages")} →
+            </a>
+            <a href={"/book?destination=" + encodeURIComponent(place)}>
+              {tr("Plan My Safari")} →
+            </a>
+          </div>
           <Cards items={matches} />
         </>
       ) : post ? (
@@ -215,27 +224,7 @@ export default async function Page({ params, searchParams }: Props) {
             ))}
         </>
       ) : k === "packages" || k === "one-day-trips" ? (
-        <>
-          {k === "packages" ? (
-            <Finder more q={q} />
-          ) : (
-            <a className="btn" href="/book?party=Group">
-              {tr("Plan a group outing")}
-            </a>
-          )}
-          <p>
-            {preview ? tr("Sample routes · ") : ""}
-            {tr("Dates, age limits and budgets are confirmed by quote.")}{" "}
-            <a className="underline" href={"/" + k}>
-              {tr("Reset filters")}
-            </a>
-          </p>
-          {!preview ? null : items.length ? (
-            <Cards items={items} query={"?" + filters} />
-          ) : (
-            <p>{tr("No trips match. Try another duration or destination.")}</p>
-          )}
-        </>
+        <Results input={q} dayOnly={k === "one-day-trips"} />
       ) : k === "gallery" || k === "blog" ? (
         preview ? (
           <Library blog={k === "blog"} />
@@ -254,7 +243,7 @@ export default async function Page({ params, searchParams }: Props) {
           </a>
         </div>
       )}
-      {parts.length === 1 && (
+      {parts.length === 1 && !["packages", "one-day-trips"].includes(k) && (
         <Published
           kind={
             (

@@ -39,7 +39,35 @@ async function login(page: Page, email: string, staff = false) {
   );
 }
 test("traveller access and staff boundaries", async ({ page }) => {
+  await page.goto("/packages");
+  await page
+    .locator(".journey")
+    .first()
+    .getByText("Save trip", { exact: true })
+    .click();
+  await expect(page.locator(".journey").first()).toContainText(
+    "Saved on this device",
+  );
   await login(page, "traveller@example.invalid");
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("raffsGuestTrips")))
+    .toBe("[]");
+  await page.goto("/account?tab=saved");
+  await expect(
+    page.locator('main a[href="/packages/maasai-mara-safari"]'),
+  ).toBeVisible();
+  await page.goto("/packages");
+  await expect(
+    page.locator(".journey").first().getByText("Saved", { exact: true }),
+  ).toBeVisible();
+  await page
+    .locator(".journey")
+    .first()
+    .getByText("Saved", { exact: true })
+    .click();
+  await expect(
+    page.locator(".journey").first().getByText("Save trip", { exact: true }),
+  ).toBeVisible();
   await page.goto("/admin");
   await expect(
     page.getByText("This account does not have staff access."),
@@ -111,6 +139,20 @@ test("last seat, private invoices and publication", async ({
     "INSERT INTO departures(id,trip,day,capacity,price) VALUES(?,?,?,?,?)",
   ).run(dep, trip, day, 1, 10000);
   try {
+    const schedule =
+      "/packages?availability=Scheduled&date=" +
+      day +
+      "&destination=Maasai+Mara";
+    await buyer.goto(schedule + "&budget=99&basis=Per+person");
+    await expect(buyer.locator(".journey")).toHaveCount(0);
+    await buyer.goto(schedule + "&budget=100&basis=Per+person");
+    await expect(buyer.locator(".journey")).toHaveCount(1);
+    await buyer.locator(".journey .card").click();
+    await buyer.locator(".quote-action").click();
+    await expect(buyer.locator("[name=departure]")).toHaveValue(dep);
+    await expect(buyer.locator("[name=date]")).toHaveValue(day);
+    await buyer.goto(schedule + "&adults=2");
+    await expect(buyer.locator(".journey")).toHaveCount(0);
     const ids = [crypto.randomUUID(), crypto.randomUUID()];
     const submit = (p: Page, reviewedPrice = 10000) =>
       p.request.post("/api/request", {
@@ -147,11 +189,11 @@ test("last seat, private invoices and publication", async ({
       db.prepare("SELECT last_step FROM users WHERE id='local'").get()
         ?.last_step,
     );
-    if (last === Math.floor(Date.now() / 30000))
+    if (last === Math.floor(Date.now() / 30000) || Date.now() % 30000 > 25000)
       await page.waitForTimeout(31000 - (Date.now() % 30000));
     await login(page, "owner@example.invalid", true);
     await page.goto("/admin?tab=requests&q=" + ref);
-    await page.locator("summary").click();
+    await page.locator(".ticket summary").click();
     await page.getByText("Create invoice").click();
     await expect(page.getByText("Request updated")).toBeVisible({
       timeout: 12000,
@@ -184,6 +226,15 @@ test("last seat, private invoices and publication", async ({
     await page.goto("/admin?tab=content");
     await page.locator("[name=slug]").fill(dep);
     await page.locator("[name=title]").fill("Local publication test");
+    await page
+      .locator("details")
+      .filter({ hasText: "Trip information" })
+      .locator("summary")
+      .first()
+      .click();
+    await page.locator("[name=access][value='Step-free access']").check();
+    await page.locator("[name=style][value=Private]").check();
+    await page.locator("[name=pickup]").fill("Test station");
     await page.locator("[name=body]").fill("Local test only");
     await page
       .locator("[name=media]")
@@ -199,6 +250,11 @@ test("last seat, private invoices and publication", async ({
     const live = await b.request.get("/one-day-trips/" + dep);
     expect(live.status()).toBe(200);
     expect(await live.text()).toContain("Local publication test");
+    await b.goto(
+      "/packages?access=Step-free+access&style=Private&pickup=Test+station",
+    );
+    await expect(b.locator(".journey")).toHaveCount(1);
+    await expect(b.locator(".journey")).toContainText("Local publication test");
     await page.getByRole("button", { name: "Archive" }).click();
     await expect(page.getByText("Saved as archive")).toBeVisible();
   } finally {

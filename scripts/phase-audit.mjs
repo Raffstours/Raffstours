@@ -37,6 +37,12 @@ try {
       )
         queue.add(u.pathname);
     }
+    if (path === "/sitemap.xml") {
+      assert.equal(r.status(), 200);
+      assert.match(await r.text(), /<urlset/);
+      console.log(path, 200);
+      continue;
+    }
     const main = p.locator("main");
     const body = await main.innerText();
     const observation = await main.evaluate((m) => ({
@@ -62,13 +68,15 @@ try {
     "Image instances",
     Object.fromEntries(images),
   );
-  for (const width of [360, 390, 768, 1024, 1440]) {
+  for (const width of [320, 360, 390, 768, 1024, 1280, 1440]) {
     await p.setViewportSize({ width, height: 844 });
     for (const path of [
       "/",
       "/packages",
       "/packages/maasai-mara-safari",
       "/book",
+      "/one-day-trips",
+      "/packages?style=Private&activity=Beach",
       "/contact",
       "/account",
       "/admin",
@@ -80,6 +88,18 @@ try {
         () => document.documentElement.scrollWidth - innerWidth,
       );
       if (overflow > 1) console.log("overflow", path, width, overflow);
+      if (
+        !live &&
+        (width === 390 || width === 1440) &&
+        ["/packages", "/packages/maasai-mara-safari"].includes(path)
+      )
+        await p.screenshot({
+          path:
+            "test-results/p1-" +
+            (path === "/packages" ? "results" : "itinerary") +
+            width +
+            ".png",
+        });
       if (path === "/" && (width === 360 || width === 1440))
         await p.screenshot({
           path:

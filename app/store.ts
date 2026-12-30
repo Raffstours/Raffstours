@@ -25,6 +25,13 @@ export type RecordRow = {
   updated: string;
 };
 export type DocumentData = {
+  traits?: import("./discovery").Traits;
+  pickup?: string;
+  transport?: string;
+  groupSize?: string;
+  included?: string;
+  excluded?: string;
+  country?: string;
   months?: string[];
   parties?: string[];
   translations?: Partial<

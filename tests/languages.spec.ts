@@ -22,7 +22,9 @@ for (const [lang, home, trip, review, login, staff] of [
     async ({ page }, info) => {
       test.setTimeout(240000);
       const errors: string[] = [];
-      page.on("pageerror", (err) => errors.push(err.message));
+      page.on("pageerror", (err) =>
+        errors.push(page.url() + " " + err.message + " " + err.stack),
+      );
       await page.goto("/");
       await page.locator("select.locale").selectOption(lang);
       await expect(page.locator("html")).toHaveAttribute("lang", lang);

@@ -1,4 +1,30 @@
 "use server";
+import { attributes } from "./discovery";
+export async function saveChoices(input: string[], remove: boolean) {
+  const u = await requireUser(),
+    { env, sql, preview } = await store();
+  if (!Array.isArray(input) || typeof remove !== "boolean") return [];
+  const available = new Set([
+    ...(preview ? trips.map((t) => t.name) : []),
+    ...(await published("package")).map((p) => p.title),
+  ]);
+  const valid = [...new Set(input.slice(0, 50))].filter((n) =>
+    available.has(n),
+  );
+  if (valid.length)
+    await env.DB.batch(
+      valid.map((n) =>
+        sql(
+          remove
+            ? "DELETE FROM favourites WHERE uid=? AND trip=?"
+            : "INSERT OR IGNORE INTO favourites(uid,trip) VALUES(?,?)",
+          u.id,
+          n,
+        ),
+      ),
+    );
+  return valid;
+}
 import { leadActions } from "./lead";
 import { translate } from "./translate";
 import { redirect } from "next/navigation";
@@ -395,6 +421,22 @@ export async function edit(f: FormData) {
     return note(url, "Check the content type and URL slug");
   const id = kind + "-" + slug;
   const data = {
+    traits: Object.fromEntries(
+      Object.entries(attributes).map(([k, values]) => [
+        k,
+        values.filter((v) => f.getAll(k).includes(v)),
+      ]),
+    ),
+    ...Object.fromEntries(
+      [
+        "pickup",
+        "transport",
+        "country",
+        "groupSize",
+        "included",
+        "excluded",
+      ].map((k) => [k, get(f, k).slice(0, 300)]),
+    ),
     parties: parties.filter((a) => f.getAll("parties").includes(a)),
     months: months.filter((a) => f.getAll("months").includes(a)),
     translations: Object.fromEntries(

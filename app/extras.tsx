@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { Human } from "./widgets";
 import { subscribe } from "./subscribe";
-export function Share() {
+export function Share({ path }: { path?: string } = {}) {
   const tr = useText();
   const [label, set] = useState("Share");
   return (
@@ -13,9 +13,10 @@ export function Share() {
       className="save"
       onClick={async () => {
         try {
-          if (navigator.share) await navigator.share({ url: location.href });
+          const url = location.origin + (path || location.pathname);
+          if (navigator.share) await navigator.share({ url });
           else {
-            await navigator.clipboard.writeText(location.href);
+            await navigator.clipboard.writeText(url);
             set("Link copied");
           }
         } catch {
@@ -144,6 +145,8 @@ export function Consent({ id }: { id: string }) {
         page_location: location.origin + location.pathname,
         page_referrer: "",
       });
+      if (["/packages", "/one-day-trips"].includes(location.pathname))
+        tag("event", "view_item_list");
       if (location.pathname === "/book") tag("event", "begin_checkout");
       if (/^\/(packages|one-day-trips)\//.test(location.pathname))
         tag("event", "view_item");

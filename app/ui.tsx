@@ -62,7 +62,21 @@ export function Header({
   }, [open]);
   return (
     <header
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          menu.current?.querySelector("details")?.removeAttribute("open");
+          set(false);
+        }
+      }}
       onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          const expanded = menu.current?.querySelector("details[open]");
+          if (expanded) {
+            expanded.removeAttribute("open");
+            expanded.querySelector("summary")?.focus();
+            return;
+          }
+        }
         if (e.key === "Escape" && open) {
           set(false);
           trigger.current?.focus();
@@ -95,14 +109,35 @@ export function Header({
               <T text={n} />
             </a>
           ))}
+          <details className="more-nav">
+            <summary>{tr("Explore")}</summary>
+            <div>
+              {[
+                ["Plan My Safari", "/book"],
+                ["Family safaris", "/family-safaris"],
+                ["Unique packages", "/unique-packages"],
+                ["Saved safaris", "/account?tab=saved"],
+                ["Planning questions", "/#questions"],
+                ["Call", "tel:+254112634313"],
+              ].map(([label, link]) => (
+                <a key={link} href={link}>
+                  {tr(label)}
+                </a>
+              ))}
+            </div>
+          </details>
         </nav>
         {languages && <Picker />}
         <a className="profile" href="/account" aria-label={tr("My account")}>
           <UserRound size={23} />
         </a>
-        <a className="btn call" href="tel:+254112634313">
+        <a
+          className="btn call"
+          aria-label={tr("Call") + " +254 112 634 313"}
+          href="tel:+254112634313"
+        >
           <Phone size={17} />
-          0112634313
+          +254 112 634 313
         </a>
         <button
           className="menu"
@@ -219,15 +254,19 @@ export function Hero() {
 export function Finder({
   q = {},
   more = false,
+  destinations = places,
+  year,
 }: {
   q?: Record<string, string>;
   more?: boolean;
+  destinations?: string[];
+  year?: number;
 }) {
   const tr = useText();
   return (
     <form action="/packages" className={"finder wrap " + (more ? "more" : "")}>
       {[
-        places,
+        destinations,
         months,
         parties,
         ...(more ? [["1 day", "3 days", "4 days"]] : []),
@@ -248,7 +287,7 @@ export function Finder({
                   <T
                     text={
                       [
-                        "Where to?",
+                        "Help me choose",
                         "When are you going?",
                         "Who’s travelling?",
                         "Any length",
@@ -267,6 +306,20 @@ export function Finder({
           </label>
         );
       })}
+      {year && (
+        <label>
+          <span>
+            {tr("Travel year")}
+            <select name="year">
+              <option value="">{tr("Flexible")}</option>
+              {Array.from({ length: 6 }, (_, i) => (
+                <option key={i}>{year + i}</option>
+              ))}
+            </select>
+          </span>
+          <ChevronDown size={17} />
+        </label>
+      )}
       {more && (
         <label>
           {tr("Budget (KES)")}

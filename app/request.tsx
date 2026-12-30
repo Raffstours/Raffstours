@@ -53,7 +53,9 @@ export default function Request({
     [error, fail] = useState(""),
     [ref, done] = useState(""),
     [busy, wait] = useState(false),
-    [children, count] = useState(0);
+    [children, count] = useState(
+      !general && /^\d{1,3}$/.test(q.children) ? Number(q.children) : 0,
+    );
   const retry = useRef({ payload: "", id: "" });
   const [attempt, reset] = useState(0);
   const [status, change] = useState("");
@@ -342,7 +344,7 @@ export default function Request({
               </label>
               <label>
                 {tr("Pickup city or location")}
-                <input name="pickup" maxLength={120} />
+                <input name="pickup" defaultValue={q.pickup} maxLength={120} />
               </label>
               {dates.some((d) => d.trip === trip) && (
                 <label>
@@ -398,7 +400,7 @@ export default function Request({
                   min="1"
                   max="500"
                   required
-                  defaultValue="2"
+                  defaultValue={q.adults || "2"}
                   name="adults"
                 />
               </label>
@@ -409,7 +411,7 @@ export default function Request({
                   min="0"
                   max="500"
                   required
-                  defaultValue="0"
+                  defaultValue={q.children || "0"}
                   name="children"
                   onChange={(e) => count(+e.target.value)}
                 />
@@ -434,7 +436,7 @@ export default function Request({
               )}
               <label>
                 {tr("Travel style")}
-                <select name="style">
+                <select name="style" defaultValue={q.style}>
                   {["Flexible", "Private", "Shared"].map((v) => (
                     <option key={v} value={v}>
                       {tr(v)}
@@ -444,7 +446,7 @@ export default function Request({
               </label>
               <label>
                 {tr("Accommodation preference")}
-                <select name="accommodation">
+                <select name="accommodation" defaultValue={q.accommodation}>
                   {accommodation.map((v) => (
                     <option value={v} key={v}>
                       {tr(v)}
@@ -466,7 +468,7 @@ export default function Request({
               </label>
               <label>
                 {tr("Currency")}
-                <select name="currency">
+                <select name="currency" defaultValue={q.currency}>
                   {currencies.map((v) => (
                     <option key={v}>{v}</option>
                   ))}
@@ -474,7 +476,7 @@ export default function Request({
               </label>
               <label>
                 {tr("Budget basis")}
-                <select name="basis">
+                <select name="basis" defaultValue={q.basis}>
                   {bases.map((v) => (
                     <option key={v} value={v}>
                       {tr(v)}
@@ -537,7 +539,24 @@ export default function Request({
             maxLength={1000}
             required={general}
             minLength={general ? 3 : undefined}
-            defaultValue={general ? "" : q.plan || ""}
+            defaultValue={
+              general
+                ? ""
+                : [
+                    q.plan,
+                    ...[
+                      "destination",
+                      "region",
+                      "duration",
+                      "activity",
+                      "access",
+                    ]
+                      .filter((k) => q[k])
+                      .map((k) => tr(k) + " · " + tr(q[k])),
+                  ]
+                    .filter(Boolean)
+                    .join(" • ")
+            }
           />
         </label>
       </div>
