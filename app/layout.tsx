@@ -5,6 +5,7 @@ import "@fontsource-variable/playfair-display/wght-italic.css";
 import "./style.css";
 import "./portal.css";
 import "./discovery.css";
+import "./catalogue.css";
 import { Access } from "./widgets";
 import { Header, Phones } from "./ui";
 import { cookies } from "next/headers";
@@ -70,7 +71,8 @@ export default async function Layout({
               <Phones />
               <div className="links">
                 <a href="/account">{tr("My account")}</a>
-                <a href="/#questions">{tr("Planning questions")}</a>
+                <a href="/accessibility">{tr("Accessibility")}</a>
+                <a href="/help">{tr("Planning questions")}</a>
                 <a href="/sitemap.xml">{tr("Site map")}</a>
                 <a href="/admin">{tr("Staff sign in")}</a>
                 {(config.accessibility === "on" ||

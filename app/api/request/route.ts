@@ -78,7 +78,7 @@ const contactForm = body
 
 export async function POST(r: Request) {
   const reject = (status = 400) => new Response(null, { status });
-  const { env, sql, origin, preview, intakeReady } = await store();
+  const { env, sql, origin, preview, local, intakeReady } = await store();
   if (
     !intakeReady ||
     r.headers.get("origin") !== origin ||
@@ -157,6 +157,12 @@ export async function POST(r: Request) {
     return reject();
   const count = trip ? trip.adults + trip.children : 0,
     expires = now() + 900;
+  if (
+    trip?.departure &&
+    !local &&
+    !(await published("package")).some((p) => p.title === trip.trip)
+  )
+    return reject(409);
   const dep = trip?.departure
     ? await sql(
         "SELECT * FROM departures WHERE id=? AND trip=? AND day>=? AND active=1",

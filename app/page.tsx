@@ -1,3 +1,4 @@
+import { Feedback } from "./reviews";
 import { getText, localized } from "./locale";
 import { Hero, Finder } from "./ui";
 import { store, today, published } from "./store";
@@ -161,6 +162,7 @@ export default async function Home() {
             <a href="/about">{tr("About Us")} →</a>
             <a href="/gallery">{tr("Gallery")} →</a>
           </div>
+          <Feedback />
           <Published kind="testimonial" />
         </section>
         <section id="questions" className="shelf">

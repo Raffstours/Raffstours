@@ -1,0 +1,234 @@
+.expedition,
+.editorial,
+.help,
+.destination-intro {
+  overflow-wrap: anywhere;
+}
+.trail,
+.byline {
+  font-size: 0.9rem;
+  color: #565443;
+  margin: 0 0 24px;
+}
+.trail .return {
+  display: inline;
+}
+.trail a,
+.expedition a:not(.btn),
+.destination-intro a {
+  font-weight: 650;
+  color: var(--blue);
+}
+.trip-layout,
+.destination-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 32%);
+  gap: clamp(32px, 6vw, 86px);
+  align-items: start;
+}
+.feature-image,
+.itinerary figure img {
+  width: 100%;
+  height: auto;
+  max-height: 480px;
+  object-fit: cover;
+  border-radius: var(--curve);
+}
+.itinerary .cursor-zoom-in {
+  width: 100%;
+}
+.itinerary .grid3 img {
+  aspect-ratio: 1.5;
+  object-fit: cover;
+}
+.itinerary .byline,
+.expedition p,
+.destination-intro p {
+  margin: 14px 0;
+}
+.lead-copy {
+  font-family: var(--serif);
+  font-size: clamp(21px, 2vw, 30px);
+  color: var(--land);
+}
+.itinerary section,
+.editorial .text section {
+  margin: 34px 0;
+  scroll-margin-top: 110px;
+}
+.trip-box {
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: var(--curve);
+  box-shadow: var(--shadow);
+  padding: 26px;
+  position: sticky;
+  top: 110px;
+  max-height: calc(100dvh - 130px);
+  overflow: auto;
+}
+.trip-box .quote-action {
+  width: 100%;
+  margin-top: 16px;
+  white-space: normal;
+  text-align: center;
+}
+.trip-box .links {
+  margin-bottom: 0;
+}
+.facts,
+.cost-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 28px;
+}
+.facts > div {
+  border-top: 1px solid var(--edge);
+  padding: 14px 0;
+}
+.facts dt,
+.day-list strong {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--land);
+  font-weight: 750;
+  margin-bottom: 6px;
+}
+.day-list {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0 0 9px;
+}
+.day-list li {
+  position: relative;
+  padding: 0 0 22px 30px;
+  border-left: 1px solid #bca688;
+}
+.day-list li:before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: 5px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--orange);
+  border: 3px solid var(--paper);
+  box-shadow: 0 0 0 1px #805120;
+}
+.day-list li:last-child {
+  border-color: transparent;
+  padding-bottom: 0;
+}
+.day-list p {
+  margin: 6px 0;
+  line-height: 1.7;
+}
+.cost-pair section {
+  padding: 22px;
+  border-radius: 16px;
+  background: #f5edda;
+}
+.subtotal {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.subtotal input {
+  max-width: 110px;
+}
+.region-tile {
+  display: flex;
+  align-items: end;
+  background: linear-gradient(140deg, #173d32, #47624e);
+  padding: 24px;
+  color: white;
+  min-height: 146px;
+  margin-bottom: 20px;
+  border-radius: 14px;
+  font: 600 24px var(--serif);
+}
+.library-filter {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.library-filter select {
+  background: white;
+  border: 1px solid var(--edge);
+  padding: 12px;
+  border-radius: 10px;
+}
+.help details,
+.expedition details {
+  border-top: 1px solid var(--edge);
+  padding: 15px 0;
+}
+.help summary,
+.expedition summary {
+  font-weight: 650;
+  cursor: pointer;
+}
+.chapter {
+  scroll-margin-top: 120px;
+}
+.portal .translations {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 860px) {
+  .trip-layout,
+  .destination-intro {
+    grid-template-columns: 100%;
+  }
+  .trip-box {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  .destination-intro figure {
+    grid-row: 1;
+  }
+  .trip-box .quote-action {
+    width: 88%;
+  }
+}
+@media (max-width: 470px) {
+  .facts,
+  .cost-pair {
+    grid-template-columns: 100%;
+    gap: 0;
+  }
+  .cost-pair section {
+    margin: 8px 0;
+  }
+  .trip-box {
+    padding: 16px;
+  }
+  .library-filter {
+    flex-wrap: wrap;
+  }
+}
+@media print {
+  .trip-layout {
+    display: block;
+  }
+  .trip-box,
+  .trail,
+  .itinerary dialog {
+    display: none;
+  }
+  .day-list li,
+  .facts > div {
+    break-inside: avoid;
+  }
+  .feature-image {
+    height: 180px;
+  }
+  .expedition details > * {
+    display: block;
+  }
+}

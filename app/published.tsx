@@ -1,7 +1,9 @@
+import { verifiedPrice } from "./product";
+import { today } from "./store";
 import { places, regions } from "./data";
 import { publicPath, days } from "./catalog";
 import { getText, localized, locale } from "./locale";
-import { published, money, store } from "./store";
+import { published, store } from "./store";
 import { Testimonials } from "./extras";
 export async function Published({
   kind,
@@ -14,7 +16,13 @@ export async function Published({
 }) {
   const tr = await getText();
   const localize = await localized();
-  const all = await published(kind);
+  const all = (await published(kind))
+    .filter(
+      (p) =>
+        kind !== "testimonial" ||
+        !!(p.profile?.source && p.profile.checked && p.profile.author),
+    )
+    .map((p) => ({ ...p, price: verifiedPrice(p, today()) }));
   const { preview } = await store();
   const entries = all.filter(
     (p) =>
@@ -41,14 +49,34 @@ export async function Published({
   const visible =
     search && query.search
       ? translated.filter((p) =>
-          [p.title, p.body, p.place, p.extra]
+          [
+            p.title,
+            p.body,
+            p.place,
+            p.extra,
+            p.profile?.category,
+            ...(p.traits?.activity || []),
+          ]
             .join(" ")
             .toLowerCase()
             .includes(String(query.search).toLowerCase()),
         )
       : translated;
+  const tags = [
+    ...new Set(translated.map((p) => p.profile?.category).filter(Boolean)),
+  ];
+  const locations = [
+    ...new Set(translated.map((p) => p.place).filter(Boolean)),
+  ];
   const groups = new Map<string, typeof visible>();
   for (const item of visible) {
+    if (
+      search &&
+      ((query.tag && query.tag !== item.profile?.category) ||
+        (query.area && query.area !== item.place) ||
+        (query.theme && !item.traits?.activity?.includes(query.theme)))
+    )
+      continue;
     const group =
       kind === "destination"
         ? regions[places.indexOf(item.place)] || item.extra || "Destinations"
@@ -65,10 +93,32 @@ export async function Published({
             {tr("Search by topic or destination")}
             <input type="search" name="search" defaultValue={query.search} />
           </label>
+          {[
+            tags,
+            locations,
+            [...new Set(translated.flatMap((p) => p.traits?.activity || []))],
+          ].map((values, i) =>
+            values.length ? (
+              <label key={i}>
+                {tr(["Category", "Destination", "Activity"][i])}
+                <select
+                  name={["tag", "area", "theme"][i]}
+                  defaultValue={query[["tag", "area", "theme"][i]]}
+                >
+                  <option value="">{tr("Any")}</option>
+                  {values.map((v) => (
+                    <option key={v} value={v}>
+                      {tr(v!)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null,
+          )}
           <button className="save">{tr("Search")}</button>
         </form>
       )}
-      {visible.length === 0 && <p>{tr("No results")}</p>}
+      {groups.size === 0 && <p>{tr("No results")}</p>}
       {kind === "faq"
         ? translated.map((p) => (
             <details className="notice" key={p.id}>
@@ -87,10 +137,19 @@ export async function Published({
                     href={p.href + (suffix.size ? "?" + suffix : "")}
                   >
                     {p.media && <Photo id={p.media} />}
-                    <small>{tr(p.place)}</small>
+                    <small>
+                      {[
+                        tr(p.place),
+                        p.profile?.category,
+                        p.profile?.author,
+                        p.profile?.checked,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </small>
                     <h3>{p.title} →</h3>
-                    {p.price
-                      ? money(p.price) + tr(" per person")
+                    {kind === "package"
+                      ? tr("Request a quote")
                       : p.body.slice(0, 95)}
                   </a>
                 ))}

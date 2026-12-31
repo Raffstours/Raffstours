@@ -4,7 +4,7 @@ Baseline commit `56353ef`. Source of requirements is the owner’s December 2026
 
 **Working** means an existing path with evidence. **Partial** names the usable portion first and lists the remaining gap. **Missing** means no end-to-end path was found. **Blocked** identifies an outside input. Status is local unless public is specified. A test of one UI state does not validate all the commercial rules behind it.
 
-See [Phase 1 discovery](PHASE-1.md) for the latest checkpoint. See [P0 booking acceptance and configuration](P0-BOOKING.md) for the current workflow. Phase 0 results below are historical.
+The latest checkpoint is [Phase 2](PHASE-2.md). See [Phase 1 discovery](PHASE-1.md) for the preceding release candidate. See [P0 booking acceptance and configuration](P0-BOOKING.md) for the current workflow. Phase 0 results below are historical.
 
 ## Order and exit conditions
 
@@ -36,14 +36,16 @@ See [Phase 1 discovery](PHASE-1.md) for the latest checkpoint. See [P0 booking a
 
 | Ref | Status | Evidence and remaining requirements |
 |---|---|---|
-| 2.1 publishing | Partial | migrations 0002–0004, work.ts, admin/page.tsx, catalog.ts. Slugs, draft/live JSON, translations, media, archive, audit, parties/months and dated departures. Add stable relationship IDs instead of title joins, ownership and verification fields, linked policy versions and scheduling. |
-| 2.1 trip fields | Partial | stories/[id]/page.tsx parses days by line. Structure nights, route, highlights, meals, lodge/room, accessibility, drive estimates, alternatives, airport transfers, luggage, private/shared, vehicle, guide, language, group/age limits and supplier confirmation. |
-| 2.1 pricing | Partial | Integer KES flat per person or quote. Missing occupancy, child, residency, seasons, supplements, mandatory taxes/fees, optional items, verified validity and currency rules. Never infer unknown costs. |
-| 2.2 | Partial | data.ts has 12 sample concepts and a day-trip route. Proposed Kenya wildlife, Rift, coast, adventure, community, first-timer, specialist, occasion, local and group lines need private editorial drafts. Mara Explorer, Great Rift Valley Escape, Big Five Expedition, Bush & Beach and East African Grand Safari are concepts only. Cross-border products, vouchers, campaigns and deals blocked by supplier and commercial approval. |
-| 2.3 | Partial | Eight region-linked pages and related trips, optional weather in guide.tsx. Need original verified guides, season/length/access notes, map and list, transfers, attractions, dated fees, tips, combinations and FAQs. No wildlife coordinates. |
-| 2.4 | Partial | Sample and CMS pages show title, days, image, cancellation, conditional rate/departure, save and quote. Need visible breadcrumb, sticky summary, at-a-glance and 2.1 detail fields, pickup, changes, insurance, related reviews/FAQs, print and comparison. |
-| 2.5 media/editorial | Partial | Library, Zoom, Clip, published.tsx, blog and CMS. Need category refinement, rights/withdrawal, source, author, review date, transcripts and long-form navigation. Draft queue covers costs, tiers, seasons, duration, Kenya/Tanzania, packing, family, drives, honeymoon, solo, accessible trips, weekends, bush/coast, ethics, entry and transfers. Verify changing claims before publication. |
-| 2.5 trust | Blocked | About copy, FAQ and testimonial types exist. Founder, team, fleet, credentials, policies, guest permissions and review sources require owner evidence. Missing verified-trip review, moderation, replies, complaints, help centre and accessibility statement. |
+| 2.1 publishing | Local implementation | Existing keyed draft/live snapshots with dated verification, evidence confined to draft, separate publication attestation, audit, public source and up to 16 linked published IDs. Published package day-class changes blocked. Existing title-based departure joins still need ID migration. |
+| 2.1 trip fields | Local implementation | product.ts, product-fields.tsx, product-view.tsx, story route. Day rows, meals, rooms, vehicle, guide, suitability, activities, schedule alternatives, logistics, inclusions and policy version fields. Additional editorial text uses its supplied language. Staff to supply approved translations and details. |
+| 2.1 pricing | Partial | Dated per-person KES reference rates and conditional seasonal unit subtotals in KES, USD, EUR and GBP, with required terms, charges and eligibility. Scheduled flat KES holds stay separate. Automated age, occupancy, residency and supplement calculation needs approved commercial rules. |
+| 2.2 | Private drafts | 0008 seeds 12 current itineraries, 39 private proposals including five signature concepts, and 15 guide drafts without altering existing records. No new inventory. Commercial campaigns, vouchers and cross-border offers remain gated. |
+| 2.3 | Partial | Eight preview introductions, regional list, related trips, CMS destination facts, optional public map link, dated entry and transfer fields. Owner-approved geography, map pins, media and verified fees still needed. |
+| 2.4 | Local implementation | Shared trip template, breadcrumb, at-a-glance summary, ordered days, downloaded text, print, save, compare, share, linked material, desktop summary, mobile quote and scheduled inventory. Staff must populate individual products. |
+| 2.5 media/editorial | Partial | Category, destination, activity and search filters, source/date, author, outline for long posts, video transcript requirement, permission evidence, media credit, private draft and archive. No media licensed during this phase. |
+| 2.5 trust | Partial | Help centre, accessibility statement, private feedback route, optional company facts, owner-only completed trip submissions with consent, staff moderation and response, withdrawal and source labels. Credentials, published feedback, complaint service levels and owner content still need evidence. |
+
+See [Phase 2 catalogue operations and verification](PHASE-2.md).
 
 ## 3 · Enquiries to reservations
 
@@ -132,3 +134,10 @@ See [the detailed acceptance register and setup](P0-BOOKING.md). The local evide
 - [x] Update homepage, navigation, mobile enquiry action, catalogue search, filter state, comparison and guest/account saves on codex/phase-1-discovery.
 - [x] Test the revised build with 26 passing browser cases, 6 intentional mobile skips, 9 passing database tests, 41 linked endpoints, 12 filter scenarios and multilingual layout checks. OpenNext, setup, ESLint, TypeScript and whitespace checks passed. See [Phase 1 results](PHASE-1.md) for issues found and retests.
 - [ ] Collect approved media, operating information, trip specifications and verified commercial terms. Complete device and staging acceptance before release. No push or deployment performed.
+
+## Phase 2 · Local verification
+
+- [x] Preserve prior URLs, local P1 commit and existing D1 data. Migration rehearsal and local upgrade preserved 25 enquiries and 6 content records. All 66 additions were private.
+- [x] Add structured product and destination editing, evidence checks, itinerary downloads, article and gallery navigation, help and accessibility routes, and a consent-based review workflow.
+- [x] Test OpenNext, 11 database cases, 30 browser scenarios with 8 intentional mobile skips, 43 linked endpoints, the language and layout matrix, the intake limit and five supplemental template types. See [Phase 2](PHASE-2.md) for the scope, fixes and limitations.
+- [ ] Supply verified product facts, originals, map links, permissions, approved rates and policies. Complete translation review, operational checks and acceptance on real devices. Obtain separate approval before external changes.

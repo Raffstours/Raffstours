@@ -17,6 +17,8 @@ import { Login } from "../login";
 import { UploadPhoto } from "../image-upload";
 import { changeDeparture } from "../inventory";
 import { configure, deliver, edit, departure } from "../work";
+import { Moderation } from "../reviews";
+import { ProductFields } from "../product-fields";
 import { attributes } from "../discovery";
 import { trips, places, months, parties } from "../data";
 export async function generateMetadata() {
@@ -215,6 +217,7 @@ export default async function Admin({
         <div className="columns">
           <div>
             <a href="/admin?tab=content">{tr("+ New entry")}</a>
+            <Moderation />
             {search}
             {contents.map((r) => (
               <a
@@ -232,7 +235,7 @@ export default async function Admin({
             {pager}
           </div>
           <div>
-            <form className="panel" action={edit}>
+            <form className="panel" action={edit} key={item?.id || "new"}>
               <h3>{item ? tr("Edit entry") : tr("New entry")}</h3>
               <label>
                 {tr("Type")}
@@ -428,6 +431,7 @@ export default async function Admin({
                   </fieldset>
                 ))}
               </details>
+              <ProductFields data={data} id={item?.id} />
               <button name="action" value="draft">
                 {tr("Save draft")}
               </button>
@@ -452,6 +456,10 @@ export default async function Admin({
                 ))}
                 <p className="whitespace-pre-line">{data.body}</p>
                 <p>{data.details}</p>
+                <p>{data.profile?.summary}</p>
+                {data.profile?.daily && (
+                  <p className="whitespace-pre-line">{data.profile.daily}</p>
+                )}
                 {item.live && (
                   <a
                     href={publicPath(

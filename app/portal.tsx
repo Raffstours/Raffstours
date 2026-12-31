@@ -1,3 +1,4 @@
+import { Invite } from "./reviews";
 import { leadActions } from "./lead";
 import { getText, locale } from "./locale";
 import { logout } from "./sign-in";
@@ -360,6 +361,7 @@ export async function Ticket({
               </button>
             </form>
           )}
+          {!team && row.status === "completed" && <Invite reference={ref} />}
           <h3>{tr("Messages & changes")}</h3>
           {(!row.uid && !(team && d.contact?.includes("@"))) ||
           !(await enabled("inbox")) ? (

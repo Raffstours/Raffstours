@@ -19,6 +19,8 @@ export default async function sitemap() {
     "/unique-packages",
     "/privacy",
     "/terms",
+    "/accessibility",
+    "/help",
     "/cancellations",
   ]);
   return [...urls].map((p) => ({ url: "https://raffstours.com" + p }));

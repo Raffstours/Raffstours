@@ -68,7 +68,7 @@ export default async function Booking({
   );
 }
 export async function departures() {
-  const { all } = await store();
+  const { all, local } = await store();
   return all<{
     trip: string;
     id: string;
@@ -76,7 +76,8 @@ export async function departures() {
     price: number;
     available: number;
   }>(
-    "SELECT *,capacity-coalesce((SELECT sum(seats) FROM holds WHERE departure=departures.id AND (state='confirmed' OR (state='held' AND expires>unixepoch()))),0) available FROM departures WHERE active=1 AND day>=? ORDER BY day",
+    "SELECT *,capacity-coalesce((SELECT sum(seats) FROM holds WHERE departure=departures.id AND (state='confirmed' OR (state='held' AND expires>unixepoch()))),0) available FROM departures WHERE active=1 AND day>=? AND (?=1 OR EXISTS(SELECT 1 FROM content WHERE kind='package' AND json_extract(live,'$.title')=departures.trip)) ORDER BY day",
     today(),
+    Number(local),
   );
 }

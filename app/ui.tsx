@@ -117,7 +117,7 @@ export function Header({
                 ["Family safaris", "/family-safaris"],
                 ["Unique packages", "/unique-packages"],
                 ["Saved safaris", "/account?tab=saved"],
-                ["Planning questions", "/#questions"],
+                ["Planning questions", "/help"],
                 ["Call", "tel:+254112634313"],
               ].map(([label, link]) => (
                 <a key={link} href={link}>
@@ -351,11 +351,15 @@ export function Cards({
     <div className="grid3">
       {items.map((t) => (
         <a className="card" key={t.name} href={t.url + query}>
-          <img
-            loading="lazy"
-            src={"/" + t.pic + ".webp"}
-            alt={tr(pics[t.pic])}
-          />
+          {[0, 1, 2, 5].includes(trips.indexOf(t)) ? (
+            <img
+              loading="lazy"
+              src={"/" + t.pic + ".webp"}
+              alt={tr(pics[t.pic])}
+            />
+          ) : (
+            <div className="region-tile">{tr(t.place)}</div>
+          )}
           <small>
             {tr(t.place)} ·{" "}
             {tr(t.days.length + " day" + (t.days.length === 1 ? "" : "s"))}
@@ -371,6 +375,7 @@ export function Cards({
 }
 export function Library({ blog }: { blog: boolean }) {
   const tr = useText();
+  const [filter, filterBy] = useState("");
   const [term, set] = useState(""),
     ref = useRef<HTMLDialogElement>(null),
     [index, choose] = useState(0);
@@ -378,14 +383,33 @@ export function Library({ blog }: { blog: boolean }) {
     blog
       ? posts.map(([cat, title, , n]) => [cat, title, trips[n].pic] as const)
       : pics.map((p, i) => [places[[0, 1, 2, 5][i]], p, i] as const)
-  ).filter((a) =>
-    [...a, ...a.map((v) => tr(String(v)))]
-      .join(" ")
-      .toLowerCase()
-      .includes(term.toLowerCase()),
-  );
+  )
+    .filter((a) => !filter || a[0] === filter)
+    .filter((a) =>
+      [...a, ...a.map((v) => tr(String(v)))]
+        .join(" ")
+        .toLowerCase()
+        .includes(term.toLowerCase()),
+    );
   return (
     <>
+      <label className="library-filter">
+        {tr(blog ? "Category" : "Destination")}
+        <select value={filter} onChange={(e) => filterBy(e.target.value)}>
+          <option value="">{tr("Any")}</option>
+          {[
+            ...new Set(
+              blog
+                ? posts.map((p) => p[0])
+                : [0, 1, 2, 5].map((i) => places[i]),
+            ),
+          ].map((x) => (
+            <option key={x} value={x}>
+              {tr(x)}
+            </option>
+          ))}
+        </select>
+      </label>
       <input
         type="search"
         placeholder={tr("Search by topic or destination")}
@@ -419,12 +443,12 @@ export function Library({ blog }: { blog: boolean }) {
         ))}
       </div>
       {!list.length && tr("No matches. Try another search.")}
-      <dialog ref={ref}>
+      <dialog ref={ref} aria-label={tr("Gallery")}>
         <button aria-label={tr("Close")} onClick={() => ref.current?.close()}>
           <X />
         </button>
         <img src={"/" + index + ".webp"} alt={tr(pics[index])} />
-        {tr(pics[index])}
+        {tr(pics[index])} · {tr("Illustrative preview")}
       </dialog>
     </>
   );

@@ -21,7 +21,7 @@ export async function GET(
     headers: {
       "Content-Type":
         obj.httpMetadata?.contentType || "application/octet-stream",
-      "Cache-Control": live ? "public,max-age=300" : "private,no-store",
+      "Cache-Control": live ? "private,no-store" : "private,no-store",
     },
   });
 }

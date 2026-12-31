@@ -25,6 +25,9 @@ export type RecordRow = {
   updated: string;
 };
 export type DocumentData = {
+  profile?: import("./product").Profile;
+  related?: string[];
+  evidence?: string;
   traits?: import("./discovery").Traits;
   pickup?: string;
   transport?: string;

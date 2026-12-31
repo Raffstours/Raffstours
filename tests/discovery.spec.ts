@@ -76,6 +76,8 @@ test("guest favourites, three-way comparison, canonical sharing and keyboard nav
       () => document.documentElement.scrollWidth <= innerWidth + 1,
     ),
   ).toBe(true);
+  // The matrix is server-rendered. The selected-trip count appears once browser storage is loaded.
+  await expect(page.locator(".compare-bar a")).toContainText("3/3");
   if (info.project.name === "desktop") {
     await page.evaluate(() => {
       Object.defineProperty(navigator, "share", {
@@ -86,9 +88,7 @@ test("guest favourites, three-way comparison, canonical sharing and keyboard nav
       });
     });
     await page.getByRole("button", { name: "Share", exact: true }).click();
-    expect(await page.locator("html").getAttribute("data-link")).toBe(
-      page.url(),
-    );
+    await expect(page.locator("html")).toHaveAttribute("data-link", page.url());
     await page.evaluate(() => {
       Object.defineProperty(navigator, "share", { value: undefined });
       Object.defineProperty(navigator, "clipboard", {

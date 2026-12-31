@@ -252,3 +252,79 @@ test("confirmed travel can close on its recorded final day and terminal states s
   );
   db.close();
 });
+
+test("0008 queues private concepts and guide drafts without overwriting existing publication", () => {
+  const db = new DatabaseSync(":memory:");
+  db.exec("PRAGMA foreign_keys=ON");
+  for (const name of readdirSync("migrations")
+    .filter((n) => n.endsWith(".sql") && n < "0008")
+    .sort())
+    db.exec(readFileSync("migrations/" + name, "utf8"));
+  db.exec(
+    "INSERT INTO content(id,kind,slug,draft,live,state) VALUES('package-maasai-mara-safari','package','maasai-mara-safari','{}','{}','publish')",
+  );
+  db.exec(readFileSync("migrations/0008_catalogue.sql", "utf8"));
+  assert.equal(
+    db.prepare("SELECT count(*) n FROM content WHERE live IS NOT NULL").get().n,
+    1,
+  );
+  assert.equal(
+    db
+      .prepare("SELECT live FROM content WHERE id='package-maasai-mara-safari'")
+      .get().live,
+    "{}",
+  );
+  assert.equal(
+    db
+      .prepare(
+        "SELECT count(*) n FROM content WHERE state='draft' AND kind='post'",
+      )
+      .get().n,
+    15,
+  );
+  assert.equal(
+    db
+      .prepare(
+        "SELECT count(*) n FROM content WHERE live IS NULL AND json_extract(draft,'$.profile.conceptDays') IS NOT NULL",
+      )
+      .get().n,
+    5,
+  );
+  assert.equal(db.prepare("SELECT count(*) n FROM departures").get().n, 0);
+  db.close();
+});
+test("a review requires a completed trip owner, starts pending and cannot be revived after withdrawal", () => {
+  const db = setup();
+  db.exec(
+    "INSERT INTO users(id,email,code) VALUES('other','other@example.invalid','other'); UPDATE enquiries SET uid='local' WHERE reference='A'",
+  );
+  const submit = (uid) =>
+    db
+      .prepare(
+        "INSERT INTO traveller_reviews(ref,author,alias,body) VALUES('A',?,'Test','Synthetic only')",
+      )
+      .run(uid);
+  assert.throws(() => submit("local"), /Completed trip required/);
+  db.exec(
+    "UPDATE enquiries SET status='quoted',consultant='local' WHERE reference='A';INSERT INTO quotes(id,ref,items,total,expires) VALUES('qa','A','[]',100,unixepoch()+900);INSERT INTO quote_approvals(quote_id,customer) VALUES('qa','local');UPDATE enquiries SET status='confirmed',confirmed_quote='qa',supplier_reference='TEST',travel_end=date('now','+3 hours') WHERE reference='A'; UPDATE enquiries SET status='completed' WHERE reference='A'",
+  );
+  assert.throws(() => submit("other"), /Completed trip required/);
+  submit("local");
+  assert.equal(
+    db.prepare("SELECT state FROM traveller_reviews").get().state,
+    "pending",
+  );
+  assert.throws(() => submit("local"), /UNIQUE/);
+  assert.throws(
+    () => db.exec("UPDATE traveller_reviews SET body='Changed'"),
+    /Review protected/,
+  );
+  db.exec(
+    "UPDATE traveller_reviews SET state='approved'; UPDATE traveller_reviews SET state='withdrawn'",
+  );
+  assert.throws(
+    () => db.exec("UPDATE traveller_reviews SET state='approved'"),
+    /Review protected/,
+  );
+  db.close();
+});

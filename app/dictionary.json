@@ -1253,5 +1253,242 @@
     "Chagua huduma zilizothibitishwa pekee. Acha wazi taarifa zisizojulikana.",
     "Sélectionnez uniquement les caractéristiques vérifiées. Laissez les informations inconnues vides."
   ],
-  "Sort": ["Mpangilio", "Tri"]
+  "Sort": ["Mpangilio", "Tri"],
+  "Trip at a glance": ["Safari kwa muhtasari", "Voyage en bref"],
+  "Sample itinerary": ["Mfano wa ratiba", "Exemple d’itinéraire"],
+  "Illustrative preview": ["Picha au mfano wa maelezo", "Aperçu illustratif"],
+  "Download itinerary": ["Pakua ratiba", "Télécharger l’itinéraire"],
+  "Last checked": ["Ilipokaguliwa", "Dernière vérification"],
+  "Source": ["Chanzo", "Source"],
+  "Route": ["Njia", "Parcours"],
+  "Open regional map": ["Fungua ramani ya eneo", "Ouvrir la carte régionale"],
+  "Nights": ["Usiku", "Nuits"],
+  "Highlights": ["Vivutio", "Points forts"],
+  "Physical level": ["Kiwango cha juhudi", "Niveau physique"],
+  "Age policy": ["Masharti ya umri", "Conditions d’âge"],
+  "Drop-off": ["Mahali pa kushuka", "Lieu de dépose"],
+  "Start city": ["Mji wa kuanzia", "Ville de départ"],
+  "End city": ["Mji wa mwisho", "Ville d’arrivée"],
+  "Wildlife sightings and migration timing cannot be guaranteed.": [
+    "Hatuwezi kuhakikisha kuwa utaona wanyama au wakati wa kuhama kwao.",
+    "Les observations et les dates de migration ne sont pas garanties."
+  ],
+  "Approximate travel times": [
+    "Makadirio ya muda wa safari",
+    "Temps de trajet estimés"
+  ],
+  "Activities": ["Shughuli", "Activités"],
+  "Meals": ["Milo", "Repas"],
+  "Optional activities": ["Shughuli za hiari", "Activités facultatives"],
+  "Free time": ["Muda wa kupumzika", "Temps libre"],
+  "Alternative plan": ["Mpango mbadala", "Programme alternatif"],
+  "Accommodation and transport": [
+    "Malazi na usafiri",
+    "Hébergement et transport"
+  ],
+  "Accommodation and room types": [
+    "Malazi na aina za vyumba",
+    "Hébergement et types de chambres"
+  ],
+  "Vehicle and seat capacity": [
+    "Gari na idadi ya viti",
+    "Véhicule et capacité"
+  ],
+  "Guide and languages": ["Mwongoza safari na lugha", "Guide et langues"],
+  "Luggage limits": ["Vikomo vya mizigo", "Limites de bagages"],
+  "Airport transfers": ["Usafiri wa uwanja wa ndege", "Transferts aéroport"],
+  "Travel preparation": ["Maandalizi ya safari", "Préparer le voyage"],
+  "Mobility and access": ["Utembeaji na ufikivu", "Mobilité et accès"],
+  "Dietary requests": ["Mahitaji ya chakula", "Besoins alimentaires"],
+  "Safety and suitability": ["Usalama na ufaafu", "Sécurité et conditions"],
+  "Insurance and arrival": ["Bima na kuwasili", "Assurance et arrivée"],
+  "Travel constraints": ["Vikwazo vya safari", "Contraintes de voyage"],
+  "Price conditions": ["Masharti ya bei", "Conditions tarifaires"],
+  "Occupancy and eligibility": [
+    "Idadi ya wageni na vigezo",
+    "Occupation et admissibilité"
+  ],
+  "Taxes, park fees and mandatory extras": [
+    "Kodi, ada za mbuga na gharama za lazima",
+    "Taxes, entrées et frais obligatoires"
+  ],
+  "Single and child supplements": [
+    "Ada za chumba cha mtu mmoja na watoto",
+    "Suppléments individuels et enfants"
+  ],
+  "Optional activities and costs": [
+    "Shughuli za hiari na gharama",
+    "Options et tarifs"
+  ],
+  "Payment and cancellation terms version": [
+    "Toleo la masharti ya malipo na kughairi",
+    "Version des conditions de paiement et d’annulation"
+  ],
+  "Changes and refunds": [
+    "Mabadiliko na marejesho",
+    "Modifications et remboursements"
+  ],
+  "Price valid until": ["Bei inatumika hadi", "Tarif valable jusqu’au"],
+  "Seasonal prices": ["Bei za misimu", "Tarifs saisonniers"],
+  "Base subtotals exclude adjustments. Ask for a written total.": [
+    "Makadirio haya hayajumuishi mabadiliko ya bei. Omba jumla kwa maandishi.",
+    "Les sous-totaux excluent les ajustements. Demandez un devis écrit."
+  ],
+  "Number of units": ["Idadi ya vipimo", "Nombre d’unités"],
+  "Base subtotal": ["Jumla ya msingi", "Sous-total de base"],
+  "Check quantity": ["Kagua idadi", "Vérifiez la quantité"],
+  "person": ["mtu", "personne"],
+  "room": ["chumba", "chambre"],
+  "vehicle": ["gari", "véhicule"],
+  "Destination guide": ["Mwongozo wa eneo", "Guide de destination"],
+  "Why visit": ["Kwa nini utembelee", "Pourquoi y aller"],
+  "Attractions and wildlife": ["Vivutio na wanyamapori", "Sites et faune"],
+  "Season and weather": ["Msimu na hali ya hewa", "Saison et météo"],
+  "Suggested length": ["Muda unaopendekezwa", "Durée suggérée"],
+  "Getting there": ["Jinsi ya kufika", "Accès"],
+  "Family considerations": ["Mahitaji ya familia", "Conseils aux familles"],
+  "Entry fees and currency": [
+    "Ada za kuingia na sarafu",
+    "Droits d’entrée et devise"
+  ],
+  "Guest tips": ["Vidokezo vya wageni", "Conseils pratiques"],
+  "Combine with": ["Unganisha na", "À combiner avec"],
+  "About Raffs": ["Kuhusu Raffs", "À propos de Raffs"],
+  "Our story": ["Hadithi yetu", "Notre histoire"],
+  "Our mission": ["Dhamira yetu", "Notre mission"],
+  "Team and qualifications": ["Timu na sifa", "Équipe et qualifications"],
+  "Fleet and local partners": [
+    "Magari na washirika wa eneo",
+    "Véhicules et partenaires locaux"
+  ],
+  "Registration and licences": [
+    "Usajili na leseni",
+    "Enregistrement et licences"
+  ],
+  "Responsible travel practices": [
+    "Utalii wa kuwajibika",
+    "Pratiques responsables"
+  ],
+  "Media credit": ["Chanzo cha picha", "Crédit média"],
+  "Video transcript": ["Nakala ya video", "Transcription vidéo"],
+  "Review your trip": ["Tathmini safari yako", "Donnez votre avis"],
+  "Public display name": ["Jina la kuonyesha hadharani", "Nom public"],
+  "Your experience": ["Uzoefu wako", "Votre expérience"],
+  "Withdraw review": ["Ondoa tathmini", "Retirer l’avis"],
+  "Submit for review": ["Wasilisha ikaguliwe", "Envoyer pour validation"],
+  "Send private feedback": [
+    "Tuma maoni ya faragha",
+    "Envoyer un message privé"
+  ],
+  "Traveller reviews": ["Maoni ya wasafiri", "Avis de voyageurs"],
+  "Verified completed trip": [
+    "Safari iliyokamilika na kuthibitishwa",
+    "Voyage effectué et vérifié"
+  ],
+  "Leave out names of other travellers, contact details and booking references.": [
+    "Usiweke majina ya wasafiri wengine, mawasiliano au nambari za nafasi.",
+    "Omettez les noms des autres voyageurs, coordonnées et références de réservation."
+  ],
+  "I agree to publication of this review and display name after moderation.": [
+    "Nakubali kuchapishwa kwa maoni na jina hili baada ya ukaguzi.",
+    "J’autorise la publication de cet avis et de mon nom public après modération."
+  ],
+  "Review updated": ["Tathmini imesasishwa", "Avis mis à jour"],
+  "Category": ["Aina", "Catégorie"],
+  "Use Tab to reach the skip link. Escape closes the menu or image viewer. You can pause the slideshow and use browser zoom.": [
+    "Tumia Tab kwenda kwenye kiungo cha kuruka. Escape hufunga menyu au picha. Unaweza kusitisha onyesho na kukuza maandishi.",
+    "Utilisez Tab pour atteindre le lien d’évitement. Échap ferme le menu ou la visionneuse. Vous pouvez mettre le diaporama en pause et utiliser le zoom."
+  ],
+  "Trip access varies by route, vehicle and room. Tell us your requirements so the team can check individual arrangements.": [
+    "Ufikivu hutegemea njia, gari na chumba. Tueleze mahitaji yako ili tuyakague.",
+    "L’accès varie selon le trajet, le véhicule et la chambre. Précisez vos besoins pour que notre équipe vérifie les aménagements."
+  ],
+  "If a page is difficult to use, send us the page address and your preferred way to receive help.": [
+    "Ukipata shida, tutumie anwani ya ukurasa na namna unayopenda kusaidiwa.",
+    "En cas de difficulté, indiquez l’adresse de la page et le moyen de contact souhaité."
+  ],
+  "Price and park fees": ["Bei na ada za mbuga", "Tarifs et entrées des parcs"],
+  "Request an itemised total for your dates, group, residency and room choices. Check which park entries and transfers are included.": [
+    "Omba jumla iliyofafanuliwa kwa tarehe, kundi, ukaazi na vyumba. Kagua ada za mbuga na usafiri uliojumuishwa.",
+    "Demandez un total détaillé selon les dates, le groupe, la résidence et les chambres. Vérifiez les entrées et transferts inclus."
+  ],
+  "Ask for the room layout, meals, luggage allowance and vehicle details. Confirm whether drives are private or shared.": [
+    "Uliza kuhusu vyumba, milo, mizigo na gari. Hakikisha kama gari ni la binafsi au la pamoja.",
+    "Vérifiez la chambre, les repas, les bagages et le véhicule. Demandez si les sorties sont privées ou partagées."
+  ],
+  "Entry requirements": ["Masharti ya kuingia", "Formalités d’entrée"],
+  "Check eligibility and exemptions with the immigration authority for each traveller.": [
+    "Thibitisha vigezo na misamaha ya kila msafiri na mamlaka ya uhamiaji.",
+    "Vérifiez les conditions et exemptions auprès de l’immigration pour chaque voyageur."
+  ],
+  "Children, pregnancy and mobility": [
+    "Watoto, ujauzito na utembeaji",
+    "Enfants, grossesse et mobilité"
+  ],
+  "Tell us about access and seating needs. Confirm age limits before booking and discuss individual medical questions with a qualified clinician.": [
+    "Tueleze mahitaji ya ufikivu na viti. Hakikisha vigezo vya umri na ujadili maswali ya kiafya na mtaalamu.",
+    "Précisez les besoins d’accès et de sièges. Vérifiez les âges autorisés et consultez un professionnel de santé pour les questions médicales."
+  ],
+  "Ask for written confirmation from the accommodation provider before committing.": [
+    "Omba uthibitisho wa maandishi kutoka kwa mtoa malazi kabla ya kukubali.",
+    "Demandez une confirmation écrite de l’hébergement avant de vous engager."
+  ],
+  "Payments, changes and refunds": [
+    "Malipo, mabadiliko na marejesho",
+    "Paiements, modifications et remboursements"
+  ],
+  "Online payment is unavailable. Ask for the applicable written conditions before accepting. Include your reference when requesting changes.": [
+    "Malipo ya mtandaoni hayapatikani. Omba masharti kwa maandishi. Taja nambari ya ombi lako unapoomba mabadiliko.",
+    "Le paiement en ligne est indisponible. Demandez les conditions écrites avant d’accepter. Indiquez votre référence pour tout changement."
+  ],
+  "Insurance and packing": ["Bima na mizigo", "Assurance et bagages"],
+  "Check activity cover and exclusions with your insurer. Confirm baggage limits for every leg.": [
+    "Kagua shughuli zinazolipiwa na bima na zisizolipiwa. Hakikisha mipaka ya mizigo katika kila hatua.",
+    "Vérifiez les activités couvertes et les exclusions avec votre assureur. Confirmez les limites de bagages à chaque étape."
+  ],
+  "Safety and emergency assistance": [
+    "Usalama na msaada wa dharura",
+    "Sécurité et urgences"
+  ],
+  "Use local emergency services for urgent help. The enquiry form is not monitored as an emergency service.": [
+    "Tumia huduma za dharura za eneo lako kwa msaada wa haraka. Fomu hii si ya dharura.",
+    "Contactez les services d’urgence locaux en cas de besoin immédiat. Le formulaire ne sert pas aux urgences."
+  ],
+  "Complaints and feedback": ["Malalamiko na maoni", "Réclamations et avis"],
+  "Use the contact form to request a private follow-up. Do not include payment details or identity documents.": [
+    "Tumia fomu kuomba mawasiliano ya faragha. Usiweke maelezo ya malipo au vitambulisho.",
+    "Utilisez le formulaire pour demander un suivi privé. Ne joignez ni informations de paiement ni documents d’identité."
+  ],
+  "Allow time to watch the plains between game drives. Ask how the route changes if the herds move.": [
+    "Tenga muda wa kutazama nyanda. Uliza kuhusu mabadiliko ya njia wanyama wakihama.",
+    "Prenez le temps d’observer les plaines. Demandez comment le parcours évolue si les troupeaux se déplacent."
+  ],
+  "Choose between a slower morning by the marshes and a longer drive across the plains.": [
+    "Chagua asubuhi tulivu kwenye vinamasi au safari ndefu tambarare.",
+    "Choisissez entre une matinée près des marais et une longue sortie dans les plaines."
+  ],
+  "Balance beach time with a guided walk or dhow outing. Check tide and weather alternatives.": [
+    "Changanya muda wa ufukweni na matembezi au safari ya jahazi. Uliza mipango mbadala kulingana na mawimbi na hali ya hewa.",
+    "Alternez plage, promenade guidée et sortie en boutre. Prévoyez des alternatives selon la marée et la météo."
+  ],
+  "Compare time at the waterholes with a route that also visits Mzima Springs.": [
+    "Linganisha muda kwenye vidimbwi na njia inayopitia Mzima Springs.",
+    "Comparez le temps aux points d’eau avec un parcours passant par Mzima Springs."
+  ],
+  "Choose a forest walk, a farm stop or a scenic drive. Confirm trail conditions before setting out.": [
+    "Chagua matembezi msituni, ziara ya shamba au safari ya mandhari. Kagua hali ya njia.",
+    "Choisissez entre forêt, ferme et route panoramique. Vérifiez les sentiers avant le départ."
+  ],
+  "Ask about a morning wildlife drive or a guided school visit that fits the class timetable.": [
+    "Uliza kuhusu safari ya asubuhi au ziara ya shule kulingana na ratiba ya darasa.",
+    "Demandez une sortie matinale ou une visite scolaire adaptée aux horaires de classe."
+  ],
+  "Compare a guided boat ride with a lakeside group day. Ask about weather alternatives.": [
+    "Linganisha safari ya mashua na siku ya kundi kando ya ziwa. Uliza mipango mbadala.",
+    "Comparez une sortie en bateau et une journée en groupe au bord du lac. Prévoyez une alternative météo."
+  ],
+  "Ask whether cycling or a vehicle suits your group and confirm equipment sizes in advance.": [
+    "Uliza kama baiskeli au gari linafaa kundi lako na uhakikishe ukubwa wa vifaa.",
+    "Vérifiez si le vélo ou la voiture convient au groupe et confirmez les tailles du matériel."
+  ]
 }

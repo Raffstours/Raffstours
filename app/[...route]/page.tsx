@@ -7,9 +7,10 @@ import { store } from "../store";
 import { notFound } from "next/navigation";
 import { Phones, Cards, Library } from "../ui";
 import Booking from "../booking";
-import { Results, Tools } from "../explore";
-import { filters, bookingParams } from "../discovery";
-import { CompareBar, PrintTrip } from "../shortlist";
+import { Results } from "../explore";
+
+import { ProductPage } from "../product-view";
+import { DestinationIntro } from "../destination";
 import { Published } from "../published";
 import { places, regions, slug, trips, posts, pics, nav, path } from "../data";
 type Props = {
@@ -81,9 +82,6 @@ export default async function Page({ params, searchParams }: Props) {
     q = await searchParams;
   const { preview } = await store();
   if (!preview && (t || post || place)) notFound();
-  const query = filters(q);
-  const back =
-    k === "one-day-trips" && q.from === "day" ? "/one-day-trips" : "/packages";
   const matches = trips.filter((a) => a.place === place);
   return (
     <section className="wrap block">
@@ -114,70 +112,39 @@ export default async function Page({ params, searchParams }: Props) {
           ]),
         }}
       />
-      <div className="kicker">Raffs Tours and Safaris</div>
-      <h2 role="heading" aria-level={1}>
-        {k === "book" ? tr("Plan your trip") : tr(title)}
-      </h2>
+      {!t && (
+        <>
+          <div className="kicker">Raffs Tours and Safaris</div>
+          <h2 role="heading" aria-level={1}>
+            {k === "book" ? tr("Plan your trip") : tr(title)}
+          </h2>
+        </>
+      )}
       {t ? (
-        <div className="grid2 itinerary">
-          <img
-            className="detail"
-            src={"/" + t.pic + ".webp"}
-            alt={tr(pics[t.pic])}
-          />
-          <div className="text">
-            <a className="return" href={back + "?" + query}>
-              ← {tr("Explore Packages")}
-            </a>
-            <strong>
-              {tr(t.place)} ·{" "}
-              {tr(t.days.length + " day" + (t.days.length === 1 ? "" : "s"))}{" "}
-              {tr("· Sample itinerary")}
-            </strong>
-            {t.days.map((d, i) => (
-              <p key={d}>
-                <b>
-                  {tr("Day")} {i + 1}
-                </b>{" "}
-                — {tr(d)}
-              </p>
-            ))}
-            <p>
-              {tr(
-                "Request a group quote in KES. We’ll confirm pickup, departure times, group limits, age rules, accommodation, inclusions and exclusions before booking.",
-              )}
-            </p>
-            <p>
-              <a href="/cancellations">{tr("Cancellation terms")}</a>
-            </p>
-            <a
-              className="btn quote-action"
-              href={
-                "/book?trip=" +
-                encodeURIComponent(t.name) +
-                "&" +
-                bookingParams(Object.fromEntries(query))
-              }
-            >
-              {tr("Request a quote")}
-            </a>
-            <Tools name={t.name} url={t.url} />
-            <CompareBar />
-            <div className="links">
-              <Share path={t.url} />
-              <PrintTrip />
-            </div>{" "}
-          </div>
-        </div>
+        <ProductPage
+          sample
+          p={{
+            title: tr(t.name),
+            body: t.days.map(tr).join("\n"),
+            place: t.place,
+            country: "Kenya",
+            media: "",
+            details: "",
+            extra: "",
+            price: 0,
+          }}
+          name={t.name}
+          url={t.url}
+          q={q}
+          sampleImage={
+            [0, 1, 2, 5].includes(trips.indexOf(t))
+              ? { src: "/" + t.pic + ".webp", alt: pics[t.pic] }
+              : undefined
+          }
+        />
       ) : place ? (
         <>
-          <p>
-            {tr(regions[places.indexOf(place)])} ·{" "}
-            {matches[0].days.map(tr).join(" ")}{" "}
-            {tr(
-              "Ask about drive lengths and age restrictions when travelling with children.",
-            )}
-          </p>
+          <DestinationIntro place={place} matches={matches} />{" "}
           <Guide place={place} />
           <div className="links">
             <a href={"/packages?destination=" + encodeURIComponent(place)}>
@@ -191,6 +158,9 @@ export default async function Page({ params, searchParams }: Props) {
         </>
       ) : post ? (
         <>
+          <p className="byline">
+            {tr(post[0])} · {tr("Illustrative preview")}
+          </p>
           <p className="text">{tr(post[2])}</p>
           <Share />
           <h2>{tr("Related trip")}</h2>
@@ -211,10 +181,15 @@ export default async function Page({ params, searchParams }: Props) {
                           key={p}
                           href={"/destinations/" + slug(p)}
                         >
-                          <img
-                            src={"/" + trips[i].pic + ".webp"}
-                            alt={tr(pics[trips[i].pic])}
-                          />
+                          {[0, 1, 2, 5].includes(i) ? (
+                            <img
+                              loading="lazy"
+                              src={"/" + trips[i].pic + ".webp"}
+                              alt={tr(pics[trips[i].pic])}
+                            />
+                          ) : (
+                            <div className="region-tile">{tr(region)}</div>
+                          )}
                           <h3>{tr(p)} →</h3>
                         </a>
                       ),

@@ -31,7 +31,11 @@ export function Share({ path }: { path?: string } = {}) {
 export function Testimonials({
   entries,
 }: {
-  entries: { title: string; body: string }[];
+  entries: {
+    title: string;
+    body: string;
+    profile?: import("./product").Profile;
+  }[];
 }) {
   const tr = useText();
   const [i, set] = useState(0);
@@ -41,6 +45,10 @@ export function Testimonials({
       <blockquote aria-live="polite">
         {entries[i].body}
         <p>— {entries[i].title}</p>
+        <a href={entries[i].profile?.source}>
+          {entries[i].profile?.author} · {entries[i].profile?.checked}
+        </a>
+        <p>{entries[i].profile?.response}</p>
       </blockquote>
       <button
         className="save"

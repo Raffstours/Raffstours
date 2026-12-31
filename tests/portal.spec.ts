@@ -244,12 +244,45 @@ test("last seat, private invoices and publication", async ({
     const photo = await page.locator("article img").getAttribute("src");
     expect((await b.request.get(photo!)).status()).toBe(404);
     await page.getByRole("button", { name: "Publish" }).click();
+    await expect(page.getByText(/supply evidence/)).toBeVisible();
+    await page.getByText("Editorial review", { exact: true }).click();
+    await page.locator("[name=profile_checked]").fill("2026-01-01");
+    await page.locator("[name=profile_credit]").fill("Local synthetic test");
+    await page.locator("[name=profile_summary]").fill("Local overview");
+    await page.getByText("Price conditions", { exact: true }).click();
+    for (const key of ["fees", "occupancy", "policy"])
+      await page
+        .locator("[name=profile_" + key + "]")
+        .fill("Local test " + key);
+    await page.locator("[name=profile_validUntil]").fill("2090-01-01");
+    await page
+      .getByText("Day details, seasonal rates and FAQ", { exact: true })
+      .click();
+    await page
+      .locator("[name=profile_rates]")
+      .fill("Test season|2080-01-01|2080-06-01|KES|120|person|Adults");
+    await page
+      .locator("[name=profile_daily]")
+      .fill("Test route|Two hours|Test activity");
+    await page
+      .locator("[name=profile_faq]")
+      .fill("Local question?|Test answer");
+    await page.locator("[name=evidence]").fill("Private test reference");
+    await page.locator("[name=attest]").check();
+    await page.getByRole("button", { name: "Publish" }).click();
     await expect(page.getByText("View published entry")).toBeVisible();
     expect((await b.request.get(photo!)).status()).toBe(200);
     expect((await b.request.get(photo! + "?w=640")).status()).toBe(200);
     const live = await b.request.get("/one-day-trips/" + dep);
     expect(live.status()).toBe(200);
-    expect(await live.text()).toContain("Local publication test");
+    const rendered = await live.text();
+    expect(rendered).toContain("Local publication test");
+    expect(rendered).not.toContain("Private test reference");
+    await b.goto("/one-day-trips/" + dep);
+    await expect(b.locator(".day-list")).toContainText("Test activity");
+    await expect(b.locator(".itinerary")).toContainText("Local question?");
+    await b.locator(".subtotal input").fill("3");
+    await expect(b.locator(".subtotal output")).toContainText("360.00");
     await b.goto(
       "/packages?access=Step-free+access&style=Private&pickup=Test+station",
     );
@@ -523,5 +556,77 @@ test("staff email code alone cannot grant access and logout invalidates the sess
     expect((await guest.request.get("/account/export")).status()).toBe(401);
   } finally {
     await guest.close();
+  }
+});
+
+test("completed guest consents, staff moderates and traveller withdraws a review", async ({
+  page,
+  browser,
+  baseURL,
+}, info) => {
+  test.skip(info.project.name !== "desktop");
+  test.setTimeout(160000);
+  const email = "review-" + crypto.randomUUID() + "@example.invalid";
+  await login(page, email);
+  const root = ".wrangler/state/v3/d1/";
+  const db = new DatabaseSync(
+    root +
+      readdirSync(root, { recursive: true }).find(
+        (f) => f.endsWith(".sqlite") && !f.includes("metadata"),
+      )!,
+  );
+  const ref = crypto.randomUUID();
+  const staff = await browser.newPage({ baseURL });
+  try {
+    db.prepare(
+      "INSERT INTO enquiries(reference,ip_hash,request,uid,status) SELECT ?,'test',?,id,'completed' FROM users WHERE email=?",
+    ).run(
+      ref,
+      JSON.stringify({ trip: "Amboseli Safari", name: "Test" }),
+      email,
+    );
+    await page.reload();
+    await page.locator(".ticket summary").first().click();
+    await page.getByText("Review your trip", { exact: true }).click();
+    await page.locator("[name=alias]").fill("Local test only");
+    await page
+      .locator("[name=review]")
+      .fill("Synthetic critical feedback for local checks");
+    await page.locator("input[name=consent]").check();
+    await page.getByText("Submit for review", { exact: true }).click();
+    await expect(page.getByText("Review updated")).toBeVisible();
+    const visible = async () =>
+      (
+        await (await page.request.get("/packages/amboseli-safari")).text()
+      ).includes("Synthetic critical feedback");
+    expect(await visible()).toBe(false);
+    const last = Number(
+      db.prepare("SELECT last_step FROM users WHERE id='local'").get()
+        ?.last_step,
+    );
+    if (last === Math.floor(Date.now() / 30000) || Date.now() % 30000 > 24000)
+      await staff.waitForTimeout(31000 - (Date.now() % 30000));
+    await login(staff, "owner@example.invalid", true);
+    await staff.goto("/admin?tab=content");
+    await staff
+      .locator("summary")
+      .filter({ hasText: "Traveller reviews" })
+      .click();
+    await staff.locator("[name=reply]").fill("Synthetic reply");
+    await staff.locator("[name=moderated]").check();
+    await staff.getByText("Publish review", { exact: true }).click();
+    await expect(staff.getByText("Review updated")).toBeVisible();
+    expect(await visible()).toBe(true);
+    await page.reload();
+    await page.locator(".ticket summary").first().click();
+    await page.getByText("Review your trip", { exact: true }).click();
+    await page.getByText("Withdraw review", { exact: true }).click();
+    await expect.poll(visible).toBe(false);
+  } finally {
+    db.prepare(
+      "UPDATE traveller_reviews SET state='withdrawn' WHERE ref=? AND state!='withdrawn'",
+    ).run(ref);
+    db.close();
+    await staff.close();
   }
 });

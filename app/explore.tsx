@@ -81,6 +81,7 @@ const catalogue = cache(async () => {
         .filter((t) => !live.some((p) => p.url === t.url || p.name === t.name))
         .map((t) => ({
           ...t,
+          pic: [0, 1, 2, 5].includes(trips.indexOf(t)) ? t.pic : undefined,
           title: tr(t.name),
           country: "Kenya",
           lines: t.days.map(tr),
@@ -164,6 +165,9 @@ export async function Results({
           .flatMap((a) => [a, tr(a)]),
         t.pickup,
         t.details,
+        t.profile?.category,
+        t.profile?.summary,
+        t.profile?.highlights,
         ...(t.parties?.length ? t.parties : parties),
       ].join(" "),
     );
@@ -514,7 +518,11 @@ export async function Results({
                     src={"/" + t.pic + ".webp"}
                     alt={tr(pics[t.pic])}
                   />
-                ) : null}
+                ) : (
+                  <div className="region-tile">
+                    {tr(t.place || "By request")}
+                  </div>
+                )}
                 <small>
                   {tr(t.place)} · {duration(t)}
                 </small>
@@ -522,7 +530,7 @@ export async function Results({
                   {t.title}
                   <ArrowUpRight size={21} />
                 </h3>
-                <p>{t.lines[0]?.slice(0, 145)}</p>
+                <p>{(t.profile?.summary || t.lines[0])?.slice(0, 145)}</p>
                 {t.traits?.style?.length ? (
                   <p>{t.traits.style.map(tr).join(" · ")}</p>
                 ) : null}

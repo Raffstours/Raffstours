@@ -25,6 +25,7 @@ export async function saveChoices(input: string[], remove: boolean) {
     );
   return valid;
 }
+import { issue, readProfile, lines } from "./product";
 import { leadActions } from "./lead";
 import { translate } from "./translate";
 import { redirect } from "next/navigation";
@@ -420,7 +421,38 @@ export async function edit(f: FormData) {
   )
     return note(url, "Check the content type and URL slug");
   const id = kind + "-" + slug;
+  const previous = await sql(
+    "SELECT live,draft FROM content WHERE id=?",
+    id,
+  ).first<{ live: string | null; draft: string }>();
+  if (action === "archive") {
+    if (!previous) return bad();
+    await env.DB.batch([
+      sql(
+        "UPDATE content SET live=NULL,state='archive',updated=CURRENT_TIMESTAMP WHERE id=?",
+        id,
+      ),
+      sql(
+        "INSERT INTO audit(actor,action,target) VALUES(?,?,?)",
+        u.id,
+        action,
+        id,
+      ),
+    ]);
+    return note(url + "&edit=" + id, "Saved as archive");
+  }
+  const related = [
+    ...new Set(
+      f
+        .getAll("related")
+        .map(String)
+        .filter((v) => v !== id && /^[a-z0-9-]{2,100}$/.test(v)),
+    ),
+  ].slice(0, 16);
+  const profile = readProfile(f);
   const data = {
+    profile,
+    related,
     traits: Object.fromEntries(
       Object.entries(attributes).map(([k, values]) => [
         k,
@@ -479,7 +511,60 @@ export async function edit(f: FormData) {
     if (!(await sql("SELECT id FROM media WHERE id=?", photo).first()))
       return bad();
   }
-  const json = JSON.stringify(data);
+  if (
+    Object.values(profile).some((v) => v.length > 16000) ||
+    JSON.stringify(data).length > 160000
+  )
+    return bad();
+  const evidence = get(f, "evidence").slice(0, 250);
+  if (action === "publish") {
+    const problem = issue(kind, data, today());
+    const previousLive = previous?.live ? JSON.parse(previous.live) : null;
+    const planned = previous?.draft
+      ? JSON.parse(previous.draft).profile?.conceptDays
+      : null;
+    if (
+      planned &&
+      kind === "package" &&
+      Number(planned) !== lines(data.body).length
+    )
+      return note(url + "&edit=" + id, "Check the planned number of days");
+    const reject = (msg: string) =>
+      note(url + (previous ? "&edit=" + id : ""), msg);
+    if (get(f, "attest") !== "yes" || !evidence)
+      return reject(
+        "Save a draft, supply evidence and verify before publication",
+      );
+    if (problem) return reject(problem);
+    if (kind === "package") {
+      if (
+        previousLive &&
+        (lines(previousLive.body).length === 1) !==
+          (lines(data.body).length === 1)
+      )
+        return reject(
+          "Preserve the existing route. Create a separate itinerary.",
+        );
+      if (
+        previousLive &&
+        previousLive.title !== data.title &&
+        (await sql(
+          "SELECT id FROM departures WHERE trip=? LIMIT 1",
+          previousLive.title,
+        ).first())
+      )
+        return reject("Resolve linked departures before renaming this trip");
+      if (
+        await sql(
+          "SELECT id FROM content WHERE kind='package' AND id<>? AND lower(json_extract(live,'$.title'))=lower(?)",
+          id,
+          data.title,
+        ).first()
+      )
+        return reject("Choose a distinct trip title");
+    }
+  }
+  const json = JSON.stringify({ ...data, evidence });
   await env.DB.batch([
     sql(
       "INSERT INTO content(id,kind,slug,draft,live,state) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET draft=excluded.draft, live=CASE WHEN excluded.state='draft' THEN content.live ELSE excluded.live END,state=excluded.state,updated=CURRENT_TIMESTAMP",
@@ -487,7 +572,7 @@ export async function edit(f: FormData) {
       kind,
       slug,
       json,
-      action === "publish" ? json : null,
+      action === "publish" ? JSON.stringify(data) : null,
       action,
     ),
     sql(
@@ -587,7 +672,7 @@ export async function departure(f: FormData) {
     price = Math.round(Number(get(f, "price")) * 100);
   if (
     ![
-      ...trips.map((t) => t.name),
+      ...((await store()).local ? trips.map((t) => t.name) : []),
       ...(await published("package")).map((p) => p.title),
     ].includes(trip) ||
     !z.iso.date().safeParse(day).success ||
