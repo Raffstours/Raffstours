@@ -368,7 +368,8 @@ export async function ProductPage({
               <h3>{tr("Scheduled departure")}</h3>
               {dates.map((d) => (
                 <p key={d.id}>
-                  {d.day} · {money(d.price)} {tr("per person")} · {d.available}{" "}
+                  {d.day} {d.start_time && d.start_time + " EAT"} ·{" "}
+                  {money(d.price)} {tr("per person")} · {d.available}{" "}
                   {tr("seats")}{" "}
                   {d.available > 0 && (
                     <a

@@ -1,8 +1,10 @@
+import { QuoteEditor, QuotePanel } from "./quote-view";
+import type { Quote } from "./quotation";
 import { Invite } from "./reviews";
 import { leadActions } from "./lead";
 import { getText, locale } from "./locale";
 import { logout } from "./sign-in";
-import { store, enabled, now, RecordRow, User, money } from "./store";
+import { store, enabled, now, RecordRow, User } from "./store";
 import { today } from "./store";
 import { currentStatus, statusLabels } from "./enquiry";
 import { manage, message, personal } from "./work";
@@ -89,23 +91,31 @@ export async function Ticket({
   const { sql, all } = await store(),
     ref = row.reference,
     d = JSON.parse(row.request);
+  const cases = await all<{
+    id: number;
+    category: string;
+    closed: string | null;
+    message_id: number;
+  }>(
+    "SELECT id,category,closed,message_id FROM service_cases WHERE ref=?",
+    ref,
+  );
+  const outcome = team
+    ? await sql("SELECT reason FROM lead_outcomes WHERE ref=?", ref).first<{
+        reason: string;
+      }>()
+    : null;
   const general = d.source === "General enquiry";
   const actions = leadActions(row.status, general);
   const code = await locale(),
     format = code === "fr" ? "fr-FR" : code === "sw" ? "sw-KE" : "en-KE";
   const [messages, quotes, files, hold] = await Promise.all([
-    all<{ body: string; author: string; created: string }>(
+    all<{ id: number; body: string; author: string; created: string }>(
       "SELECT * FROM messages WHERE ref=? ORDER BY id",
       ref,
     ),
-    all<{
-      id: string;
-      approved: number;
-      items: string;
-      total: number;
-      expires: number;
-    }>(
-      "SELECT id,items,total,expires,EXISTS(SELECT 1 FROM quote_approvals WHERE quote_id=quotes.id) AS approved FROM quotes WHERE ref=? ORDER BY rowid DESC LIMIT 1",
+    all<Quote>(
+      "SELECT * FROM quote_history WHERE ref=? ORDER BY version DESC",
       ref,
     ),
     all<{ id: string }>("SELECT id FROM invoices WHERE ref=?", ref),
@@ -114,6 +124,12 @@ export async function Ticket({
       ref,
     ).first<{ day: string; seats: number; expires: number; state: string }>(),
   ]);
+  const ongoing =
+    row.status === "confirmed" &&
+    quotes[0]?.document &&
+    JSON.parse(quotes[0].document).start <= today() &&
+    row.travel_end &&
+    row.travel_end >= today();
   const status = currentStatus(
     row.status,
     hold?.state ?? null,
@@ -130,6 +146,7 @@ export async function Ticket({
         <strong>{tr(general ? d.source : d.trip)}</strong> ·{" "}
         {team ? d.name : tr(d.party || "Contact Us")}{" "}
         <small>
+          {cases.some((c) => !c.closed) && tr("Open cases") + " · "}
           {ref} ·{" "}
           {new Date(row.created.replace(" ", "T") + "Z").toLocaleDateString(
             format,
@@ -139,7 +156,14 @@ export async function Ticket({
       </summary>
       <div className="columns">
         <div>
+          {ongoing && <strong>{tr("In progress")}</strong>}
           <h3>{tr(general ? "General enquiry" : "Trip details")}</h3>
+          {outcome && (
+            <p>
+              {tr("Internal cancellation or supplier unavailability reason")} ·{" "}
+              {outcome.reason}
+            </p>
+          )}
           {team && row.consultant_email && (
             <p>
               {tr("Consultant")} · {row.consultant_email}
@@ -184,53 +208,31 @@ export async function Ticket({
               )}
             </p>
           )}
-          {quotes.map((q) => (
-            <div className="notice" key={q.expires}>
-              {JSON.parse(q.items).map(
-                (item: { label: string; amount: number }, i: number) => (
-                  <p key={i}>
-                    {item.label.replace(
-                      "travellers × KES",
-                      tr("travellers × KES"),
-                    )}{" "}
-                    · {money(item.amount)}
-                  </p>
-                ),
-              )}
-              <strong>
-                {tr("Quoted total")} {money(q.total)}
-              </strong>
-              <p>
-                {tr("Valid until")}{" "}
-                {new Date(q.expires * 1000).toLocaleString(format, {
-                  timeZone: "Africa/Nairobi",
-                })}{" "}
-                {tr("EAT")}
-              </p>
-              <small>{tr("Payment collection is offline.")}</small>
-              {q.approved ? (
-                <p>{tr("Quote approved")}</p>
-              ) : !team && valid && actions.includes("confirmed") ? (
-                <form action={personal}>
-                  <input type="hidden" name="value" value={q.id} />
-                  <label>
-                    <input
-                      required
-                      type="checkbox"
-                      name="approval"
-                      value="yes"
-                    />{" "}
-                    {tr(
-                      "I approve this quote for availability checks. This does not confirm a booking.",
-                    )}
-                  </label>
-                  <button name="action" value="approve">
-                    {tr("Approve quote")}
-                  </button>
-                </form>
-              ) : null}
-            </div>
-          ))}
+          {quotes[0] && (
+            <QuotePanel
+              q={quotes[0]}
+              team={team}
+              active={actions.includes("confirmed")}
+              valid={valid}
+            />
+          )}
+          {quotes.length > 1 && (
+            <details>
+              <summary>
+                {tr("Previous versions")} ({quotes.length - 1})
+              </summary>
+              {quotes.slice(1).map((q) => (
+                <QuotePanel
+                  key={q.id}
+                  history
+                  q={q}
+                  team={team}
+                  active={false}
+                  valid={false}
+                />
+              ))}
+            </details>
+          )}
           {!team &&
             files.map((file, i) => (
               <p key={file.id}>
@@ -250,25 +252,10 @@ export async function Ticket({
                 </button>
               )}
               {!general &&
-                actions.length > 0 &&
-                row.status !== "confirmed" &&
-                status !== "expired" && (
-                  <>
-                    <label>
-                      {tr("Quote items in KES, one per line")}
-                      <textarea
-                        name="items"
-                        placeholder={tr("Description | amount")}
-                      />
-                    </label>
-                    <button name="action" value="quote">
-                      {tr("Issue quote")}
-                    </button>
-                  </>
-                )}
-              {!general &&
                 row.uid &&
                 quotes.length > 0 &&
+                !quotes[0].outcome &&
+                (valid || row.status === "confirmed") &&
                 actions.length > 0 && (
                   <button name="action" value="invoice">
                     {tr("Create invoice")}
@@ -276,7 +263,9 @@ export async function Ticket({
                 )}
               {actions.length > 0 && <p>{tr("Status")}</p>}
               {actions
-                .filter((a) => !["confirmed", "completed"].includes(a))
+                .filter(
+                  (a) => !["confirmed", "completed", "cancelled"].includes(a),
+                )
                 .map((a) => (
                   <button key={a} name="action" value={a}>
                     {tr(a)}
@@ -284,11 +273,42 @@ export async function Ticket({
                 ))}
             </form>
           )}
+          {team && actions.includes("cancelled") && row.consultant && (
+            <details className="translations">
+              <summary>{tr("Cancel request")}</summary>
+              <form action={manage}>
+                <input type="hidden" name="ref" value={ref} />
+                <label>
+                  {tr(
+                    "Internal cancellation or supplier unavailability reason",
+                  )}
+                  <textarea
+                    name="lostReason"
+                    required
+                    minLength={3}
+                    maxLength={500}
+                  />
+                </label>
+                <button name="action" value="cancelled">
+                  {tr("Cancel request")}
+                </button>
+              </form>
+            </details>
+          )}
+          {team &&
+            row.consultant &&
+            !general &&
+            actions.length > 0 &&
+            row.status !== "confirmed" &&
+            status !== "expired" && (
+              <QuoteEditor reference={ref} request={d} latest={quotes[0]} />
+            )}
           {team &&
             row.consultant &&
             ((actions.includes("confirmed") &&
               valid &&
-              !!quotes[0]?.approved) ||
+              !!quotes[0]?.approved &&
+              !!quotes[0]?.started) ||
               (actions.includes("completed") &&
                 row.travel_end &&
                 row.travel_end <= today())) && (
@@ -311,6 +331,11 @@ export async function Ticket({
                       <input
                         type="date"
                         name="travel_end"
+                        defaultValue={
+                          quotes[0]?.document
+                            ? JSON.parse(quotes[0].document).finish
+                            : ""
+                        }
                         min={d.date > today() ? d.date : today()}
                         required
                       />
@@ -370,6 +395,28 @@ export async function Ticket({
             </p>
           ) : (
             <>
+              {cases.map((c) => (
+                <div key={c.id} className="notice">
+                  <strong>
+                    {tr(
+                      c.category === "change"
+                        ? "Change requested"
+                        : "Complaint",
+                    )}{" "}
+                    · {tr(c.closed ? "Resolved" : "Open")}
+                  </strong>
+                  <p>{messages.find((m) => m.id === c.message_id)?.body}</p>
+                  {team && !c.closed && (
+                    <form action={manage}>
+                      <input type="hidden" name="ref" value={ref} />
+                      <input type="hidden" name="case" value={c.id} />
+                      <button name="action" value="closeCase">
+                        {tr("Close after replying")}
+                      </button>
+                    </form>
+                  )}
+                </div>
+              ))}
               {messages.map((m, i) => (
                 <p key={i}>
                   <b>{m.author === row.uid ? tr("Traveller") : "Raffs"}</b> ·{" "}
@@ -385,6 +432,16 @@ export async function Ticket({
               )}
               <form action={message}>
                 <input type="hidden" name="ref" value={ref} />
+                {!team && (
+                  <label>
+                    {tr("Message type")}
+                    <select name="category">
+                      <option value="message">{tr("Message")}</option>
+                      <option value="change">{tr("Change requested")}</option>
+                      <option value="complaint">{tr("Complaint")}</option>
+                    </select>
+                  </label>
+                )}
                 <input type="hidden" name="team" value={team ? "yes" : "no"} />
                 <label>
                   {team ? tr("Reply") : tr("Message or request a change")}

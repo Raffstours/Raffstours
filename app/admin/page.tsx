@@ -46,13 +46,15 @@ export default async function Admin({
   const rows =
     canBook && ["overview", "requests"].includes(tab)
       ? await all<RecordRow>(
-          "SELECT enquiries.*, (SELECT email FROM users WHERE id=enquiries.consultant) AS consultant_email FROM enquiries WHERE (reference LIKE ? OR request LIKE ?) AND (?='' OR status=? OR (?='due' AND follow_up<=?)) ORDER BY created DESC LIMIT 12 OFFSET ?",
+          "SELECT enquiries.*, (SELECT email FROM users WHERE id=enquiries.consultant) AS consultant_email FROM enquiries WHERE (reference LIKE ? OR request LIKE ?) AND (?='' OR status=? OR (?='due' AND follow_up<=?) OR (?='waiting' AND status IN ('new','reviewing') AND EXISTS(SELECT 1 FROM waiting_list WHERE ref=enquiries.reference)) OR (?='cases' AND EXISTS(SELECT 1 FROM service_cases WHERE ref=enquiries.reference AND closed IS NULL))) ORDER BY created DESC LIMIT 12 OFFSET ?",
           "%" + q + "%",
           "%" + q + "%",
           status,
           status,
           status,
           today(),
+          status,
+          status,
           start,
         )
       : [];
@@ -96,6 +98,8 @@ export default async function Admin({
           defaultValue={status}
         >
           <option value="">{tr("All statuses")}</option>
+          <option value="waiting">{tr("waitlist")}</option>
+          <option value="cases">{tr("Open cases")}</option>
           <option value="due">{tr("Follow-ups due")}</option>
           {stats.map((s) => (
             <option key={s.status} value={s.status}>
@@ -161,7 +165,14 @@ export default async function Admin({
       )}
       {canBook && ["overview", "requests"].includes(tab) && (
         <>
-          {tab === "requests" && search}
+          {tab === "requests" && (
+            <>
+              <a className="underline" href="/book?assisted=1">
+                {tr("Assisted enquiry")}
+              </a>
+              {search}
+            </>
+          )}
           {rows.slice(0, tab === "overview" ? 5 : 12).map((row) => (
             <Ticket team row={row} key={row.reference} />
           ))}
@@ -501,6 +512,24 @@ export default async function Admin({
                 <input type="date" min={today()} name="day" required />
               </label>
               <label>
+                {tr("Departure time")} · EAT
+                <input type="time" name="start_time" required />
+              </label>
+              {["Vehicle seats", "Guide allocation", "Lodging capacity"].map(
+                (v, i) => (
+                  <label key={v}>
+                    {tr(v)}
+                    <input
+                      type="number"
+                      min="1"
+                      max="500"
+                      name={"resource" + i}
+                      required
+                    />
+                  </label>
+                ),
+              )}
+              <label>
                 {tr("Seats")}
                 <input
                   type="number"
@@ -526,14 +555,16 @@ export default async function Admin({
               id: string;
               active: number;
               used: number;
+              resources: string | null;
+              start_time: string | null;
             }>(
               "SELECT *,coalesce((SELECT sum(seats) FROM holds WHERE departure=departures.id AND (state='confirmed' OR (state='held' AND expires>unixepoch()))),0) used FROM departures ORDER BY day",
             )
           ).map((d) => (
             <details className="panel" key={d.id}>
               <summary>
-                {tr(d.trip)} · {d.day} · {d.capacity - d.used}{" "}
-                {tr("seats available ·")} {money(d.price)}
+                {tr(d.trip)} · {d.day} {d.start_time && d.start_time + " EAT"} ·{" "}
+                {d.capacity - d.used} {tr("seats available ·")} {money(d.price)}
               </summary>
               <form action={changeDeparture}>
                 <input type="hidden" name="id" value={d.id} />
@@ -544,7 +575,9 @@ export default async function Admin({
                     type="number"
                     name="capacity"
                     min={Math.max(1, d.used)}
-                    max="500"
+                    max={
+                      d.resources ? Math.min(...JSON.parse(d.resources)) : 500
+                    }
                     defaultValue={d.capacity}
                   />
                 </label>

@@ -243,7 +243,15 @@ test("quote approval is tied to the traveller, current version, expiry and suppl
 test("confirmed travel can close on its recorded final day and terminal states stay closed", () => {
   const db = setup();
   db.exec(
-    "UPDATE enquiries SET uid='local',consultant='local',status='quoted' WHERE reference='A';INSERT INTO quotes(id,ref,items,total,expires) VALUES('current','A','[]',100,unixepoch()+600);INSERT INTO quote_approvals(quote_id,customer) VALUES('current','local');UPDATE enquiries SET status='confirmed',confirmed_quote='current',supplier_reference='TEST',travel_end=date('now','+3 hours') WHERE reference='A'; UPDATE enquiries SET status='completed' WHERE reference='A'",
+    "UPDATE enquiries SET uid='local',consultant='local',status='quoted' WHERE reference='A';INSERT INTO quotes(id,ref,items,total,expires) VALUES('current','A','[]',100,unixepoch()+600);INSERT INTO quote_approvals(quote_id,customer) VALUES('current','local');UPDATE enquiries SET status='confirmed',confirmed_quote='current',supplier_reference='TEST',travel_end=date('now','+3 hours') WHERE reference='A'; INSERT INTO service_cases(ref,author,category) VALUES('A','local','change')",
+  );
+  assert.throws(
+    () =>
+      db.exec("UPDATE enquiries SET status='completed' WHERE reference='A'"),
+    /Missing booking evidence/,
+  );
+  db.exec(
+    "UPDATE service_cases SET closed=CURRENT_TIMESTAMP,closed_by='local'; UPDATE enquiries SET status='completed' WHERE reference='A'",
   );
   assert.throws(
     () =>
@@ -326,5 +334,217 @@ test("a review requires a completed trip owner, starts pending and cannot be rev
     () => db.exec("UPDATE traveller_reviews SET state='approved'"),
     /Review protected/,
   );
+  db.close();
+});
+
+test("Phase 3 exact cents, required terms and Nairobi payment deadlines", async () => {
+  const { prepareQuote } = await import("../app/quotation.ts");
+  const f = {
+    items: "Transport | 123.45\nEntry | 0.05",
+    deposit: "23.01",
+    depositBy: "2090-01-02",
+    balanceBy: "2090-01-03",
+    start: "2090-01-04",
+    finish: "2090-01-06",
+    daysValid: "30",
+    route: "A",
+    stay: "B",
+    ride: "C",
+    fees: "D",
+    extras: "E",
+    basis: "F",
+    policy: "V1",
+  };
+  const parse = (change) =>
+    prepareQuote(
+      { ...f, ...change },
+      { trip: "test", adults: 1, children: 1 },
+      "2090-01-01",
+    );
+  assert.equal(parse({}).total, 12350);
+  assert.equal(parse({}).doc.deposit, 2301);
+  assert.equal(parse({}).cutoff, Date.parse("2090-01-02T20:59:59Z") / 1000);
+  for (const item of [
+    { items: "Cost | 1.123" },
+    { items: "Cost | 1e5" },
+    { items: "bad | 3 | 4" },
+    { policy: "" },
+    { finish: "2089-12-31" },
+    { deposit: "124" },
+    { depositBy: "2090-01-04" },
+    { balanceBy: "" },
+    { daysValid: "0" },
+  ])
+    assert.equal(parse(item), null);
+});
+function written() {
+  const db = setup();
+  db.exec(`UPDATE enquiries SET uid='local',consultant='local',status='quoted' WHERE reference='A';
+ INSERT INTO quotes(id,ref,items,total,expires) VALUES('one','A','[{"label":"Travel","amount":150}]',150,unixepoch()+600);
+ INSERT INTO quote_terms VALUES('one','local',NULL,'{"start":"2099-01-01","finish":"2099-01-05"}');`);
+  return db;
+}
+test("Phase 3 immutable decisions, stale revision and withdrawal", () => {
+  const db = written();
+  assert.throws(
+    () => db.exec("UPDATE quote_terms SET document='{}'"),
+    /Immutable/,
+  );
+  db.exec(
+    "INSERT INTO quote_closures(quote_id,actor,outcome,reason) VALUES('one','local','withdrawn','test')",
+  );
+  assert.throws(
+    () =>
+      db.exec(
+        "INSERT INTO quote_approvals(quote_id,customer) VALUES('one','local')",
+      ),
+    /no longer/,
+  );
+  db.exec(
+    `INSERT INTO quotes(id,ref,items,total,expires) VALUES('two','A','[{"amount":150}]',150,unixepoch()+600)`,
+  );
+  assert.throws(
+    () => db.exec("INSERT INTO quote_terms VALUES('two','local',NULL,'{}')"),
+    /no longer/,
+  );
+  db.exec("INSERT INTO quote_terms VALUES('two','local','one','{}')");
+  assert.equal(
+    db.prepare("SELECT version FROM quote_history WHERE id='two'").get()
+      .version,
+    2,
+  );
+  db.close();
+});
+test("Phase 3 requires supplier checks, agreed end date and no unresolved service cases", () => {
+  const db = written();
+  db.exec(
+    "INSERT INTO quote_approvals(quote_id,customer) VALUES('one','local')",
+  );
+  assert.throws(() => db.exec("DELETE FROM quote_approvals"), /Immutable/);
+  const confirm = (end) =>
+    db
+      .prepare(
+        "UPDATE enquiries SET status='confirmed',supplier_reference='ABC',travel_end=?,confirmed_quote='one' WHERE reference='A'",
+      )
+      .run(end);
+  assert.throws(() => confirm("2099-01-05"), /Missing booking/);
+  db.exec("INSERT INTO supplier_checks(quote_id,actor) VALUES('one','local')");
+  assert.throws(() => confirm("2099-01-06"), /Missing booking/);
+  confirm("2099-01-05");
+  assert.throws(
+    () =>
+      db.exec(
+        "UPDATE enquiries SET travel_end=date('now') WHERE reference='A'",
+      ),
+    /Immutable confirmation/,
+  );
+  db.exec(
+    "INSERT INTO service_cases(ref,author,category) VALUES('A','local','complaint')",
+  );
+  assert.throws(
+    () =>
+      db.exec("UPDATE enquiries SET status='completed' WHERE reference='A'"),
+    /Missing booking/,
+  );
+  db.close();
+});
+test("Phase 3 smallest confirmed allocation caps a departure", () => {
+  const db = setup();
+  db.exec("UPDATE departures SET resources='[4,1,3]'");
+  assert.throws(() => db.exec("UPDATE departures SET capacity=2"), /No seats/);
+  assert.throws(
+    () =>
+      db.exec(
+        "INSERT INTO departures(id,trip,day,capacity,price,resources) VALUES('E','x','2099-01-01',3,100,'[3,3,2]')",
+      ),
+    /No seats/,
+  );
+  db.close();
+});
+
+test("offline settlement decisions only accept a matching final event once", async () => {
+  const { paymentPlan, reconcile } = await import("../app/settlement.ts");
+  const shared = { merchant: "local", quote: "Q", reservation: "A" };
+  const account = {
+    ...shared,
+    total: 2301,
+    deposit: 1001,
+    receipts: [],
+    confirmed: true,
+  };
+  const attempt = {
+    ...shared,
+    currency: "KES",
+    amount: 1001,
+    id: "one",
+    mode: "deposit",
+  };
+  const event = {
+    ...shared,
+    currency: "KES",
+    amount: 1001,
+    event: "01",
+    attempt: "one",
+    transaction: "t1",
+    state: "settled",
+  };
+  assert.equal(paymentPlan({ ...account, confirmed: false }, "deposit"), null);
+  assert.equal(paymentPlan(account, "full"), 2301);
+  assert.equal(reconcile(account, attempt, null).state, "review");
+  for (const change of [
+    { amount: 1000 },
+    { currency: "USD" },
+    { quote: "Q2" },
+    { merchant: "x" },
+    { attempt: "two" },
+    { reservation: "B" },
+  ])
+    assert.equal(
+      reconcile(account, attempt, { ...event, ...change }).state,
+      "review",
+    );
+  for (const state of ["failed", "pending"])
+    assert.deepEqual(reconcile(account, attempt, { ...event, state }), {
+      state,
+    });
+  const partial = reconcile(account, attempt, event);
+  assert.equal(partial.state, "partially paid");
+  assert.equal(partial.balance, 1300);
+  account.receipts.push(partial.receipt);
+  assert.equal(reconcile(account, attempt, event).state, "duplicate");
+  assert.equal(
+    reconcile(account, attempt, { ...event, state: "failed", event: "02" })
+      .state,
+    "duplicate",
+  );
+  assert.equal(
+    reconcile(account, attempt, { ...event, transaction: "t2" }).state,
+    "review",
+  );
+  assert.equal(paymentPlan(account, "deposit"), null);
+  const paid = reconcile(
+    account,
+    { ...attempt, id: "two", mode: "balance", amount: 1300 },
+    { ...event, attempt: "two", transaction: "t2", event: "03", amount: 1300 },
+  );
+  assert.equal(paid.state, "paid");
+  assert.equal(paid.balance, 0);
+  account.receipts.push(paid.receipt);
+  assert.equal(paymentPlan(account, "balance"), null);
+});
+
+test("waitlist requires explicit matching selection, records consent and consumes no seats", () => {
+  const db = setup();
+  const wait = () =>
+    db.exec("INSERT INTO waiting_list(ref,departure) VALUES('B','D')");
+  assert.throws(wait, /Changed departure/);
+  db.exec("INSERT INTO holds VALUES('A','D',1,unixepoch()+60,'held')");
+  assert.throws(wait, /Changed departure/);
+  db.exec(
+    `UPDATE enquiries SET request='{"trip":"test","waitlist":"2099-01-01"}' WHERE reference='B'`,
+  );
+  wait();
+  assert.ok(db.prepare("SELECT consent FROM waiting_list").get().consent);
+  assert.equal(db.prepare("SELECT count(*) AS n FROM holds").get().n, 1);
   db.close();
 });

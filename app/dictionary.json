@@ -1490,5 +1490,167 @@
   "Ask whether cycling or a vehicle suits your group and confirm equipment sizes in advance.": [
     "Uliza kama baiskeli au gari linafaa kundi lako na uhakikishe ukubwa wa vifaa.",
     "Vérifiez si le vélo ou la voiture convient au groupe et confirmez les tailles du matériel."
-  ]
+  ],
+  "Itinerary and daily activities": [
+    "Ratiba na shughuli za kila siku",
+    "Itinéraire et activités quotidiennes"
+  ],
+  "Accommodation and meals": ["Malazi na milo", "Hébergement et repas"],
+  "Vehicle, guide and pickup": [
+    "Gari, mwongoza safari na mahali pa kuchukuliwa",
+    "Véhicule, guide et prise en charge"
+  ],
+  "Taxes, park fees and supplements": [
+    "Kodi, ada za mbuga na gharama za ziada",
+    "Taxes, droits d’entrée et suppléments"
+  ],
+  "Exclusions and optional extras": [
+    "Visivyojumuishwa na nyongeza za hiari",
+    "Exclusions et options"
+  ],
+  "Season, age, residency and rate assumptions": [
+    "Msimu, umri, makazi na masharti ya bei",
+    "Saison, âge, résidence et hypothèses tarifaires"
+  ],
+  "Cancellation terms and policy version": [
+    "Masharti ya kughairi na toleo la sera",
+    "Conditions d’annulation et version de la politique"
+  ],
+  "Drop-off city or location": [
+    "Mji au mahali pa kushukia",
+    "Ville ou lieu de dépose"
+  ],
+  "Preferred duration in days": [
+    "Idadi ya siku unazopendelea",
+    "Durée souhaitée en jours"
+  ],
+  "Interests and special occasions": [
+    "Mapendeleo na hafla maalum",
+    "Centres d’intérêt et occasions spéciales"
+  ],
+  "duration": ["Muda kwa siku", "Durée en jours"],
+  "dropoff": ["Mahali pa kushukia", "Dépose"],
+  "interests": ["Mapendeleo", "Centres d’intérêt"],
+  "Quote": ["Bei iliyopendekezwa", "Devis"],
+  "Prepare quote": ["Andaa bei", "Préparer un devis"],
+  "Revise quote": ["Rekebisha bei", "Réviser le devis"],
+  "Private draft saved": [
+    "Rasimu ya faragha imehifadhiwa",
+    "Brouillon privé enregistré"
+  ],
+  "Save private draft": [
+    "Hifadhi rasimu ya faragha",
+    "Enregistrer un brouillon privé"
+  ],
+  "Draft saved. Check costs, terms and due dates.": [
+    "Rasimu imehifadhiwa. Kagua gharama, masharti na tarehe za malipo.",
+    "Brouillon enregistré. Vérifiez les coûts, les conditions et les échéances."
+  ],
+  "Write for the traveller. Include every mandatory cost and list optional extras separately.": [
+    "Andikia msafiri. Jumuisha gharama zote za lazima na utaje nyongeza za hiari kando.",
+    "Adressez-vous au voyageur. Incluez tous les frais obligatoires et indiquez les options séparément."
+  ],
+  "Deposit": ["Amana", "Acompte"],
+  "Deposit due": ["Tarehe ya amana", "Échéance de l’acompte"],
+  "Balance due": ["Tarehe ya kulipa salio", "Échéance du solde"],
+  "Set a due date for each non-zero amount, no later than departure.": [
+    "Weka tarehe ya kila malipo kabla au siku ya kuondoka.",
+    "Fixez une échéance pour chaque montant non nul, au plus tard le jour du départ."
+  ],
+  "Validity in days": ["Muda wa uhalali kwa siku", "Validité en jours"],
+  "Validity ends sooner if a hold expires, a payment falls due or travel starts.": [
+    "Uhalali utaisha mapema muda wa kushikilia nafasi ukiisha, malipo yakihitajika au safari ikianza.",
+    "La validité prend fin plus tôt si l’option expire, si un paiement est dû ou si le voyage commence."
+  ],
+  "Average per traveller": ["Wastani kwa msafiri", "Moyenne par voyageur"],
+  "This quote is not a reservation.": [
+    "Bei hii haithibitishi nafasi.",
+    "Ce devis ne constitue pas une réservation."
+  ],
+  "This is not a confirmed booking.": [
+    "Huu si uthibitisho wa nafasi.",
+    "La réservation n’est pas confirmée."
+  ],
+  "Superseded": ["Imebadilishwa", "Remplacé"],
+  "Quote withdrawn": ["Bei imeondolewa", "Devis retiré"],
+  "Quote declined": ["Bei imekataliwa", "Devis refusé"],
+  "Quote expired": ["Bei imepitwa na wakati", "Devis expiré"],
+  "Checking availability": [
+    "Tunakagua upatikanaji",
+    "Vérification des disponibilités"
+  ],
+  "Awaiting approval": ["Inasubiri idhini", "En attente d’approbation"],
+  "Estimate only": ["Makadirio pekee", "Estimation uniquement"],
+  "Print or save as PDF": [
+    "Chapisha au hifadhi kama PDF",
+    "Imprimer ou enregistrer au format PDF"
+  ],
+  "I accept the itinerary, price and cancellation terms of this version for availability checks only.": [
+    "Nakubali ratiba, bei na masharti ya kughairi ya toleo hili kwa ukaguzi wa upatikanaji pekee.",
+    "J’accepte l’itinéraire, le prix et les conditions d’annulation de cette version pour la seule vérification des disponibilités."
+  ],
+  "Reason visible to both parties": [
+    "Sababu inayoonekana kwa pande zote",
+    "Motif visible par les deux parties"
+  ],
+  "Withdraw quote": ["Ondoa bei", "Retirer le devis"],
+  "Decline quote": ["Kataa bei", "Refuser le devis"],
+  "Start supplier checks": [
+    "Anza ukaguzi na watoa huduma",
+    "Vérifier auprès des prestataires"
+  ],
+  "Share this version": ["Shiriki toleo hili", "Partager cette version"],
+  "Traveller email": ["Barua pepe ya msafiri", "E-mail du voyageur"],
+  "Only share with permission. They can read and print this quote in My Raffs until it expires or is replaced. No email is sent.": [
+    "Shiriki kwa ruhusa tu. Wanaweza kusoma na kuchapisha bei hii kwenye My Raffs hadi muda wake uishe au ibadilishwe. Hakuna barua pepe itakayotumwa.",
+    "Partagez avec autorisation. La personne pourra lire et imprimer ce devis dans My Raffs jusqu’à son expiration ou son remplacement. Aucun e-mail ne sera envoyé."
+  ],
+  "Allow access": ["Ruhusu ufikiaji", "Autoriser l’accès"],
+  "Revoke access": ["Ondoa ufikiaji", "Révoquer l’accès"],
+  "Quote access updated": ["Ufikiaji umesasishwa", "Accès au devis mis à jour"],
+  "Shared with me": ["Nilizoshirikishwa", "Partagés avec moi"],
+  "Previous versions": ["Matoleo yaliyopita", "Versions précédentes"],
+  "Revised quote": ["Bei iliyorekebishwa", "Devis révisé"],
+  "New quote": ["Bei mpya", "Nouveau devis"],
+  "Pro forma invoice": ["Ankara ya awali", "Facture pro forma"],
+  "Open cases": ["Masuala wazi", "Dossiers ouverts"],
+  "Assisted enquiry": ["Ombi kwa msaada wa mhudumu", "Demande accompagnée"],
+  "assisted": ["Njia ya msaada", "Canal d’assistance"],
+  "Office": ["Ofisini", "Agence"],
+  "Open enquiry": ["Fungua ombi", "Ouvrir la demande"],
+  "I recorded the traveller’s consent to contact and acceptance of the": [
+    "Nimerekodi ruhusa ya msafiri kuwasiliana na kukubali",
+    "J’ai enregistré le consentement au contact et l’acceptation par le voyageur des conditions de"
+  ],
+  "Departure time": ["Saa ya kuondoka", "Heure de départ"],
+  "Vehicle seats": ["Viti vya gari", "Places du véhicule"],
+  "Guide allocation": ["Idadi ya wageni kwa waongozaji", "Capacité des guides"],
+  "Lodging capacity": ["Nafasi za malazi", "Capacité d’hébergement"],
+  "Change requested": ["Ombi la mabadiliko", "Modification demandée"],
+  "Complaint": ["Malalamiko", "Réclamation"],
+  "Resolved": ["Imetatuliwa", "Résolu"],
+  "Open": ["Wazi", "Ouvert"],
+  "Close after replying": ["Funga baada ya kujibu", "Clôturer après réponse"],
+  "Reply before closing this case.": [
+    "Jibu kabla ya kufunga suala hili.",
+    "Répondez avant de clôturer ce dossier."
+  ],
+  "Message type": ["Aina ya ujumbe", "Type de message"],
+  "Message": ["Ujumbe", "Message"],
+  "Join a waitlist and allow contact if a seat opens. No seat is held.": [
+    "Jiunge na orodha ya kusubiri na uruhusu mawasiliano nafasi ikipatikana. Hakuna nafasi inayoshikiliwa.",
+    "Rejoindre la liste d’attente et autoriser un contact si une place se libère. Aucune place n’est réservée."
+  ],
+  "No waitlist": ["Bila orodha ya kusubiri", "Sans liste d’attente"],
+  "Choose either a departure or a waitlist.": [
+    "Chagua safari au orodha ya kusubiri.",
+    "Choisissez un départ ou une liste d’attente."
+  ],
+  "waitlist": ["Orodha ya kusubiri", "Liste d’attente"],
+  "Cancel request": ["Ghairi ombi", "Annuler la demande"],
+  "Internal cancellation or supplier unavailability reason": [
+    "Sababu ya ndani ya kughairi au kutopatikana kwa mtoa huduma",
+    "Motif interne d’annulation ou d’indisponibilité du prestataire"
+  ],
+  "In progress": ["Inaendelea", "En cours"]
 }

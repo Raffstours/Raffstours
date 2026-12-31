@@ -13,6 +13,7 @@ import { Human } from "./widgets";
 import { trips, months, parties } from "./data";
 export default function Request({
   q,
+  assisted,
   general,
   canSignIn,
   dates,
@@ -22,12 +23,14 @@ export default function Request({
   preview,
 }: {
   preview: boolean;
+  assisted: boolean;
   general: boolean;
   canSignIn: boolean;
   q: Record<string, string>;
   dates: {
     trip: string;
     day: string;
+    start_time: string | null;
     id: string;
     price: number;
     available: number;
@@ -123,7 +126,14 @@ export default function Request({
             "Use this reference when contacting us. Only share it with your consultant.",
           )}
         </p>
-        {canSignIn && (email || data?.contact.includes("@")) ? (
+        {assisted ? (
+          <a
+            className="underline"
+            href={"/admin?tab=requests&q=" + encodeURIComponent(ref)}
+          >
+            {tr("Open enquiry")}
+          </a>
+        ) : canSignIn && (email || data?.contact.includes("@")) ? (
           <p>
             {!email &&
               tr(
@@ -183,6 +193,13 @@ export default function Request({
           ) {
             fail("Check contact method");
             return;
+          }
+          if (values.waitlist) {
+            if (values.departure) {
+              fail("Choose either a departure or a waitlist.");
+              return;
+            }
+            values.date = values.waitlist;
           }
           const dep = dates.find((d) => d.id === values.departure);
           if (dep) {
@@ -346,6 +363,40 @@ export default function Request({
                 {tr("Pickup city or location")}
                 <input name="pickup" defaultValue={q.pickup} maxLength={120} />
               </label>
+              <label>
+                {tr("Drop-off city or location")}
+                <input
+                  name="dropoff"
+                  defaultValue={q.dropoff}
+                  maxLength={120}
+                />
+              </label>
+              <label>
+                {tr("Preferred duration in days")}
+                <input
+                  name="duration"
+                  type="number"
+                  min={1}
+                  max={999}
+                  defaultValue={/^\d{1,3}$/.test(q.duration) ? q.duration : ""}
+                />
+              </label>
+              <label>
+                {tr("Interests and special occasions")}
+                <input name="interests" maxLength={300} />
+              </label>
+              {assisted && (
+                <label>
+                  {tr("Assisted enquiry")}
+                  <select name="assisted" required>
+                    {["Phone", "WhatsApp", "Office"].map((v) => (
+                      <option key={v} value={v}>
+                        {tr(v)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               {dates.some((d) => d.trip === trip) && (
                 <label>
                   {tr("Scheduled departure")}
@@ -370,8 +421,26 @@ export default function Request({
                           value={d.id}
                           disabled={d.available < 1}
                         >
-                          {d.day} · KES {d.price / 100} {tr("each ·")}{" "}
-                          {d.available} {tr("seats")}
+                          {d.day} {d.start_time && d.start_time + " EAT"} · KES{" "}
+                          {d.price / 100} {tr("each ·")} {d.available}{" "}
+                          {tr("seats")}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              )}
+              {dates.some((d) => d.trip === trip && d.available === 0) && (
+                <label>
+                  {tr(
+                    "Join a waitlist and allow contact if a seat opens. No seat is held.",
+                  )}
+                  <select name="waitlist" key={"wait" + trip}>
+                    <option value="">{tr("No waitlist")}</option>
+                    {dates
+                      .filter((d) => d.trip === trip && d.available === 0)
+                      .map((d) => (
+                        <option key={d.id} value={d.day}>
+                          {d.day}
                         </option>
                       ))}
                   </select>
@@ -510,7 +579,7 @@ export default function Request({
             {tr("Phone or email")}
             <input
               name="contact"
-              defaultValue={email}
+              defaultValue={assisted ? "" : email}
               required
               placeholder="+254 … / name@example.com"
               autoCapitalize="none"
@@ -619,7 +688,11 @@ export default function Request({
           <Human key={attempt} site={site} />
           <label>
             <input type="checkbox" required />{" "}
-            {tr("I agree to be contacted and accept the")}{" "}
+            {tr(
+              assisted
+                ? "I recorded the traveller’s consent to contact and acceptance of the"
+                : "I agree to be contacted and accept the",
+            )}{" "}
             <a className="underline" href="/privacy" target="_blank">
               {tr("privacy")}
             </a>{" "}

@@ -308,7 +308,7 @@ test("guest enquiry, staff assignment, verified claim and private follow-up", as
   baseURL,
 }, info) => {
   test.skip(info.project.name !== "desktop");
-  test.setTimeout(210000);
+  test.setTimeout(300000);
   const email = "enquiry-" + crypto.randomUUID() + "@example.invalid";
   const staff = await browser.newPage({ baseURL });
   const outsider = await browser.newPage({ baseURL });
@@ -391,7 +391,7 @@ test("guest enquiry, staff assignment, verified claim and private follow-up", as
     const open = async (value: string) => {
       await staff.goto("/admin?tab=requests&q=" + value);
       await expect(staff.locator(".ticket")).toHaveCount(1);
-      await staff.locator(".ticket summary").click();
+      await staff.locator(".ticket > summary").click();
     };
     await open(contact);
     await expect(staff.locator(".ticket")).toContainText(
@@ -432,7 +432,7 @@ test("guest enquiry, staff assignment, verified claim and private follow-up", as
     await staff.getByText("Send message", { exact: true }).click();
     await expect(staff.getByText("Message saved")).toBeVisible();
     await page.reload();
-    await page.locator(".ticket summary").click();
+    await page.locator(".ticket > summary").click();
     await expect(page.locator(".ticket .pill")).toHaveText("Under review");
     await expect(page.locator(".ticket")).toContainText(
       "Please confirm your preferred pickup.",
@@ -442,16 +442,92 @@ test("guest enquiry, staff assignment, verified claim and private follow-up", as
       await (await page.request.get("/account/export")).text(),
     ).not.toContain("Internal only note");
     await open(ref);
-    await staff.locator("[name=items]").fill("Test safari | 150000");
+    await staff
+      .locator("[name=items]")
+      .fill("Test safari | 145000.25\nPark fees | 4999.75");
+    for (const [key, value] of Object.entries({
+      route: "Local itinerary",
+      stay: "Test lodging",
+      ride: "Test pickup",
+      fees: "Park fees included",
+      extras: "No extras",
+      basis: "Two resident adults",
+      policy: "Test policy v1",
+      deposit: "50000.25",
+      depositBy: "2090-01-01",
+      balanceBy: "2090-05-01",
+    }))
+      await staff.locator(".quote-editor [name=" + key + "]").fill(value);
+    await staff.locator("button[value=draft]").click();
+    await expect(staff.locator("[role=status]")).toContainText(
+      "Private draft saved",
+    );
+    await page.reload();
+    expect(await page.content()).not.toContain("Test policy v1");
+    await open(ref);
+    await expect(staff.locator("[name=policy]")).toHaveValue("Test policy v1");
     await staff.locator("button[value=quote]").click();
     await expect(staff.locator(".ticket .pill")).toHaveText("Quote prepared");
     await open(ref);
     await expect(staff.locator("[value=confirmed]")).toHaveCount(0);
     await page.reload();
-    await page.locator(".ticket summary").click();
+    const reopen = async () => {
+      await page.goto("/account");
+      await page.locator(".ticket > summary").first().click();
+    };
+    await reopen();
+    await expect(page.locator(".statement")).toContainText("99,999.75");
+    const print = await page
+      .locator('a[href^="/account/quote/"]')
+      .first()
+      .getAttribute("href");
+    expect((await outsider.request.get(print!)).status()).toBe(404);
+    await page.getByText("Share this version", { exact: true }).click();
+    await page.locator("[name=reader]").fill("other-claim@example.invalid");
+    await page.locator("[value=share]").click();
+    await expect(page.getByText("Quote access updated")).toBeVisible();
+    await outsider.goto(print!);
+    await expect(outsider.locator(".statement")).toContainText(
+      "Test policy v1",
+    );
+    expect(await outsider.content()).not.toMatch(
+      /Internal only note|Window seat requested|Sample pickup location/,
+    );
+    await expect(outsider.locator("[name=approval]")).toHaveCount(0);
+    await outsider.emulateMedia({ media: "print" });
+    await expect(outsider.locator(".statement")).toBeVisible();
+    expect((await outsider.pdf()).length).toBeGreaterThan(5000);
+    await reopen();
+    await page.locator("[value=revoke]").click();
+    await expect(page.getByText("Quote access updated")).toBeVisible();
+    expect((await outsider.request.get(print!)).status()).toBe(404);
+    await reopen();
+    await page.locator("[name=reason]").fill("Please change policy");
+    await page.locator("[value=decline]").click();
+    await expect(page.locator("[role=status]")).toContainText("Quote declined");
+    await open(ref);
+    await expect(staff.locator(".quote-panel")).toContainText(
+      "Please change policy",
+    );
+    await staff.locator("[name=policy]").fill("Test policy v2");
+    await staff.locator("button[value=quote]").click();
+    await expect(staff.locator("[role=status]")).toContainText(
+      "Request updated",
+    );
+    await reopen();
+    await expect(page.locator(".statement").first()).toContainText(
+      "Test policy v2",
+    );
+    await expect(page.locator("[name=approval]")).toHaveCount(1);
     await page.locator("[name=approval]").check();
     await page.locator("button[value=approve]").click();
     await expect(page.getByText(/Awaiting availability checks/)).toBeVisible();
+    await open(ref);
+    await expect(staff.locator("[value=confirmed]")).toHaveCount(0);
+    await staff.locator("[value=checking]").click();
+    await expect(staff.locator("[role=status]")).toContainText(
+      "Request updated",
+    );
     await open(ref);
     await staff
       .locator("[name=supplier_reference]")
@@ -492,6 +568,31 @@ test("guest enquiry, staff assignment, verified claim and private follow-up", as
       /PRIVATE-SUPPLIER-42|Internal only note/,
     );
     await open(ref);
+    await reopen();
+    await page.locator("[name=category]").selectOption("change");
+    await page.locator("textarea[name=body]").fill("Please reschedule");
+    await page.getByText("Send message", { exact: true }).click();
+    await expect(page.getByText("Message saved")).toBeVisible();
+    await open(ref);
+    await staff.locator("[value=closeCase]").click();
+    await expect(
+      staff.getByText("Reply before closing this case."),
+    ).toBeVisible();
+    await open(ref);
+    await staff.locator("textarea[name=body]").fill("Discussing new dates");
+    await staff.getByText("Send message", { exact: true }).click();
+    await expect(staff.getByText("Message saved")).toBeVisible();
+    await open(ref);
+    await staff.locator("[value=closeCase]").click();
+    await expect(staff.locator("[role=status]")).toContainText(
+      "Request updated",
+    );
+    await open(ref);
+    await staff
+      .locator("summary")
+      .filter({ hasText: "Cancel request" })
+      .click();
+    await staff.locator("[name=lostReason]").fill("Synthetic cancellation");
     await staff.locator("button[value=cancelled]").click();
     await expect(staff.locator(".ticket .pill")).toHaveText("Cancelled");
     expect(await retry()).toMatchObject({

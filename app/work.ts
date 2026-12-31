@@ -1,4 +1,5 @@
 "use server";
+import { fields, prepareQuote } from "./quotation";
 import { attributes } from "./discovery";
 export async function saveChoices(input: string[], remove: boolean) {
   const u = await requireUser(),
@@ -57,14 +58,81 @@ export async function personal(f: FormData) {
     { sql } = await store(),
     action = get(f, "action"),
     value = get(f, "value");
+  if (action === "share" || action === "revoke") {
+    const email = get(f, "reader").toLowerCase();
+    if (!z.email().safeParse(email).success || email === u.email) return bad();
+    const { env } = await store();
+    const changed = await env.DB.batch([
+      sql(
+        action === "share"
+          ? "INSERT OR IGNORE INTO quote_readers SELECT q.id,? FROM quotes q JOIN enquiries e ON e.reference=q.ref JOIN quote_terms t ON t.quote_id=q.id WHERE q.id=? AND e.uid=? AND q.expires>unixepoch() AND q.rowid=(SELECT max(rowid) FROM quotes WHERE ref=q.ref) AND (SELECT count(*) FROM quote_readers WHERE quote_id=q.id)<12"
+          : "DELETE FROM quote_readers WHERE email=? AND quote_id=? AND EXISTS(SELECT 1 FROM quotes q JOIN enquiries e ON e.reference=q.ref WHERE q.id=quote_readers.quote_id AND e.uid=?)",
+        email,
+        value,
+        u.id,
+      ),
+      sql(
+        "INSERT INTO audit(actor,action,target) SELECT ?,?,? WHERE changes()=1",
+        u.id,
+        action,
+        value,
+      ),
+    ]);
+    return note(
+      "/account",
+      changed[0].meta.changes
+        ? "Quote access updated"
+        : "Please check the details and try again.",
+    );
+  }
+  if (action === "decline") {
+    const reason = get(f, "reason");
+    if (reason.length < 3 || reason.length > 500) return bad();
+    try {
+      await sql(
+        "INSERT INTO quote_closures(quote_id,actor,outcome,reason) VALUES(?,?,'declined',?)",
+        value,
+        u.id,
+        reason,
+      ).run();
+    } catch (error) {
+      if (!/Quote no longer available|UNIQUE constraint/.test(String(error)))
+        throw error;
+      return note("/account", "Quote no longer available");
+    }
+    return note("/account", "Quote declined");
+  }
   if (action === "approve") {
     if (get(f, "approval") !== "yes") return bad();
     try {
-      await sql(
-        "INSERT INTO quote_approvals(quote_id,customer) VALUES(?,?)",
-        value,
-        u.id,
-      ).run();
+      const { env } = await store();
+      const tr = translate(
+        (
+          await sql(
+            "SELECT language FROM enquiries WHERE uid=? AND reference=(SELECT ref FROM quotes WHERE id=?)",
+            u.id,
+            value,
+          ).first<{ language: string }>()
+        )?.language || "en",
+      );
+      await env.DB.batch([
+        sql(
+          "INSERT INTO quote_approvals(quote_id,customer) VALUES((SELECT quote_id FROM quote_terms WHERE quote_id=?),?)",
+          value,
+          u.id,
+        ),
+        ...((await options()).email === "on"
+          ? [
+              sql(
+                "INSERT INTO jobs(id,recipient,body) SELECT ?,?,?||ref FROM quotes WHERE id=?",
+                key(),
+                u.email,
+                tr("Quote approved. Awaiting availability checks.") + " · ",
+                value,
+              ),
+            ]
+          : []),
+      ]);
     } catch (error) {
       if (!/Quote no longer available|UNIQUE constraint/.test(String(error)))
         throw error;
@@ -137,6 +205,16 @@ export async function message(f: FormData) {
   if (!r) return bad();
   await env.DB.batch([
     sql("INSERT INTO messages(ref,author,body) VALUES(?,?,?)", ref, u.id, body),
+    ...(!team && ["change", "complaint"].includes(get(f, "category"))
+      ? [
+          sql(
+            "INSERT INTO service_cases(ref,author,category,message_id) VALUES(?,?,?,last_insert_rowid())",
+            ref,
+            u.id,
+            get(f, "category"),
+          ),
+        ]
+      : []),
     sql(
       "UPDATE enquiries SET updated=CURRENT_TIMESTAMP WHERE reference=?",
       ref,
@@ -174,6 +252,30 @@ export async function manage(f: FormData) {
   ];
   const tr = translate(r.language);
   let invoiceObject = "";
+  if (action === "closeCase") {
+    const id = get(f, "case");
+    const updated = await env.DB.batch([
+      sql(
+        "UPDATE service_cases SET closed=CURRENT_TIMESTAMP,closed_by=? WHERE ref=? AND id=? AND closed IS NULL AND EXISTS(SELECT 1 FROM messages WHERE ref=? AND id>service_cases.message_id AND author=?)",
+        u.id,
+        ref,
+        id,
+        ref,
+        u.id,
+      ),
+      sql(
+        "INSERT INTO audit(actor,action,target) SELECT ?,'close case',? WHERE changes()=1",
+        u.id,
+        id,
+      ),
+    ]);
+    return note(
+      url,
+      updated[0].meta.changes
+        ? "Request updated"
+        : "Reply before closing this case.",
+    );
+  }
   if (action === "followup") {
     const date = get(f, "date"),
       memo = get(f, "memo");
@@ -209,7 +311,38 @@ export async function manage(f: FormData) {
       result[0].meta.changes ? "Assigned to you" : "Check assignment",
     );
   }
-  if (action === "quote" || action === "invoice") {
+  const draft = Object.fromEntries(fields.map((k) => [k, get(f, k)]));
+  if (["draft", "quote", "checking", "withdraw"].includes(action)) {
+    if (
+      general ||
+      r.consultant !== u.id ||
+      !["new", "reviewing", "held", "quoted"].includes(r.status)
+    )
+      return note(url, "Check assignment");
+    if (action === "draft" || action === "quote") {
+      if (Object.values(draft).some((v) => v.length > 10000)) return bad();
+      const save = sql(
+        "INSERT INTO quote_drafts(ref,author,body) VALUES(?,?,?) ON CONFLICT(ref) DO UPDATE SET body=excluded.body,author=excluded.author,updated=CURRENT_TIMESTAMP",
+        ref,
+        u.id,
+        JSON.stringify(draft),
+      );
+      if (action === "draft") {
+        await env.DB.batch([...batch, save]);
+        return note(url, "Private draft saved");
+      }
+      if (!prepareQuote(draft, JSON.parse(r.request), today())) {
+        await save.run();
+        return note(url, "Draft saved. Check costs, terms and due dates.");
+      }
+    }
+  }
+  if (
+    action === "quote" ||
+    action === "invoice" ||
+    action === "checking" ||
+    action === "withdraw"
+  ) {
     if (
       general ||
       ["completed", "cancelled", "resolved"].includes(r.status) ||
@@ -244,37 +377,67 @@ export async function manage(f: FormData) {
         url,
         "Hold expired or unavailable. Review capacity before rebooking.",
       );
-    const items = get(f, "items")
-      .split("\n")
-      .map((line) => {
-        const [label, price] = line.split("|");
-        return { label: label.trim(), amount: Math.round(Number(price) * 100) };
-      });
-    const total = items.reduce((s, x) => s + x.amount, 0);
-    if (
-      items.some(
-        (x) => !x.label || !Number.isSafeInteger(x.amount) || x.amount < 1,
-      ) ||
-      !Number.isSafeInteger(total) ||
-      total > 1e12
-    )
-      return note(url, "Enter one description | KES amount per line");
+    const prepared = prepareQuote(draft, JSON.parse(r.request), today())!;
+    const { items, total, doc, days, cutoff } = prepared,
+      id = key();
+    const hold = await sql(
+      "SELECT h.expires,d.day FROM holds h JOIN departures d ON h.departure=d.id WHERE h.ref=?",
+      ref,
+    ).first<{ expires: number; day: string }>();
+    if (hold && hold.day !== doc.start)
+      return note(url, "Check status and quote expiry");
     batch.push(
       sql(
         "INSERT INTO quotes(id,ref,items,total,expires) VALUES(?,?,?,?,?)",
-        key(),
+        id,
         ref,
         JSON.stringify(items),
         total,
-        now() + 7 * 86400,
+        Math.min(now() + days * 86400, cutoff, hold?.expires ?? Infinity),
       ),
+      sql(
+        "INSERT INTO quote_terms(quote_id,author,previous,document) VALUES(?,?,?,?)",
+        id,
+        u.id,
+        get(f, "previous") || null,
+        JSON.stringify(doc),
+      ),
+      sql("DELETE FROM quote_drafts WHERE ref=?", ref),
     );
     state = "quoted";
+  } else if (action === "checking" || action === "withdraw") {
+    const id = get(f, "quote_id"),
+      reason = get(f, "reason");
+    if (action === "withdraw" && (reason.length < 3 || reason.length > 500))
+      return bad();
+    if (
+      !(await sql(
+        "SELECT id FROM quotes WHERE id=? AND ref=?",
+        id,
+        ref,
+      ).first())
+    )
+      return bad();
+    batch.push(
+      action === "checking"
+        ? sql(
+            "INSERT INTO supplier_checks(quote_id,actor) VALUES(?,?)",
+            id,
+            u.id,
+          )
+        : sql(
+            "INSERT INTO quote_closures(quote_id,actor,outcome,reason) VALUES(?,?,'withdrawn',?)",
+            id,
+            u.id,
+            reason,
+          ),
+    );
+    state = r.status;
   } else if (action === "invoice") {
     if (!env.PRIVATE_DOCS)
       return note(url, "Private invoice storage is not configured.");
     const quote = await sql(
-      "SELECT * FROM quotes WHERE rowid=(SELECT max(rowid) FROM quotes WHERE ref=?) AND expires>unixepoch()",
+      "SELECT q.* FROM quotes q JOIN enquiries e ON e.reference=q.ref WHERE q.rowid=(SELECT max(rowid) FROM quotes WHERE ref=?) AND (q.expires>unixepoch() OR e.confirmed_quote=q.id) AND NOT EXISTS(SELECT 1 FROM quote_closures WHERE quote_id=q.id)",
       ref,
     ).first<{ id: string; total: number; items: string }>();
     if (!quote || !r.uid)
@@ -289,7 +452,7 @@ export async function manage(f: FormData) {
       object,
       [
         "Raffs Tours and Safaris",
-        tr("Invoice") + " " + id,
+        tr("Pro forma invoice") + " " + id,
         tr("Reference") + " " + ref,
         today(),
         ...JSON.parse(quote.items).map(
@@ -325,10 +488,22 @@ export async function manage(f: FormData) {
           "Hold expired or unavailable. Review capacity before rebooking.",
         );
     }
-  } else if (action === "cancelled")
-    batch.push(sql("UPDATE holds SET state='released' WHERE ref=?", ref));
+  } else if (action === "cancelled") {
+    const reason = get(f, "lostReason");
+    if (r.consultant !== u.id || reason.length < 3 || reason.length > 500)
+      return note(url, "Check assignment");
+    batch.push(
+      sql(
+        "INSERT INTO lead_outcomes(ref,actor,reason) VALUES(?,?,?)",
+        ref,
+        u.id,
+        reason,
+      ),
+      sql("UPDATE holds SET state='released' WHERE ref=?", ref),
+    );
+  }
 
-  if (action !== "invoice")
+  if (!["invoice", "checking", "withdraw"].includes(action))
     batch.push(
       action === "confirmed"
         ? sql(
@@ -346,6 +521,23 @@ export async function manage(f: FormData) {
     );
   const cfg = await options(),
     contact = JSON.parse(r.request);
+  const eventLabel = tr(
+    action === "quote"
+      ? get(f, "previous")
+        ? "Revised quote"
+        : "New quote"
+      : action === "confirmed"
+        ? "Reservation confirmed"
+        : action === "completed"
+          ? "Trip completed"
+          : action === "withdraw"
+            ? "Quote withdrawn"
+            : action === "checking"
+              ? "Checking availability"
+              : action === "cancelled"
+                ? "Cancelled"
+                : "Your request",
+  );
   if (
     cfg.sms === "on" &&
     contact.preference === "Phone" &&
@@ -357,7 +549,7 @@ export async function manage(f: FormData) {
         key(),
         "sms:" + contact.contact,
         "Raffs Tours and Safaris · " +
-          tr("Your request") +
+          eventLabel +
           " " +
           ref +
           tr(" has an update. Please contact our team."),
@@ -369,7 +561,7 @@ export async function manage(f: FormData) {
       sql(
         "INSERT INTO jobs(id,recipient,body) SELECT ?,email,? FROM users WHERE id=?",
         key(),
-        tr("Your request") +
+        eventLabel +
           " " +
           ref +
           tr(" has an update. Sign in to your Raffs account."),
@@ -388,7 +580,7 @@ export async function manage(f: FormData) {
     )
       await env.PRIVATE_DOCS.delete(invoiceObject);
     if (
-      /Missing booking evidence|Invalid lead transition|Hold expired/.test(
+      /Missing booking evidence|Invalid lead transition|Hold expired|Quote no longer available|UNIQUE constraint/.test(
         String(error),
       )
     )
@@ -668,6 +860,8 @@ export async function departure(f: FormData) {
     { sql, env } = await store(),
     trip = get(f, "trip"),
     day = get(f, "day"),
+    resources = [0, 1, 2].map((i) => Number(get(f, "resource" + i))),
+    start = get(f, "start_time"),
     seats = Number(get(f, "capacity")),
     price = Math.round(Number(get(f, "price")) * 100);
   if (
@@ -677,6 +871,8 @@ export async function departure(f: FormData) {
     ].includes(trip) ||
     !z.iso.date().safeParse(day).success ||
     day < today() ||
+    !/^([01]\d|2[0-3]):[0-5]\d$/.test(start) ||
+    resources.some((n) => !Number.isInteger(n) || n < seats || n > 500) ||
     !Number.isInteger(seats) ||
     seats < 1 ||
     seats > 500 ||
@@ -688,12 +884,14 @@ export async function departure(f: FormData) {
   const id = key();
   const [insert] = await env.DB.batch([
     sql(
-      "INSERT OR IGNORE INTO departures(id,trip,day,capacity,price) VALUES(?,?,?,?,?)",
+      "INSERT OR IGNORE INTO departures(id,trip,day,capacity,price,start_time,resources) VALUES(?,?,?,?,?,?,?)",
       id,
       trip,
       day,
       seats,
       price,
+      start,
+      JSON.stringify(resources),
     ),
     sql(
       "INSERT INTO audit(actor,action,target) SELECT ?,'add departure',? WHERE changes()=1",

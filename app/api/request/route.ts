@@ -1,4 +1,6 @@
+import { translate } from "../../translate";
 import {
+  options,
   current,
   store,
   published,
@@ -42,6 +44,14 @@ const body = z.object({
     .optional(),
   basis: z.enum(bases).optional(),
   currency: z.enum(currencies).optional(),
+  waitlist: z.union([z.iso.date(), z.literal("")]).optional(),
+  assisted: z.enum(["Phone", "WhatsApp", "Office"]).optional(),
+  dropoff: z.string().trim().max(120).optional(),
+  duration: z
+    .string()
+    .regex(/^(?:[1-9]\d{0,2})?$/)
+    .optional(),
+  interests: z.string().trim().max(300).optional(),
   pickup: z.string().trim().max(120).optional(),
   style: z.enum(["Flexible", "Private", "Shared"]).optional(),
   callback: z.string().trim().max(100).optional(),
@@ -98,6 +108,8 @@ export async function POST(r: Request) {
   const u = await current(),
     reference = "RF-" + key().slice(0, 13).toUpperCase(),
     ip = await hash((r.headers.get("cf-connecting-ip") || "local") + today());
+  if (trip?.assisted && (!u || !["admin", "agent"].includes(u.role)))
+    return reject(403);
   const submissionId = await hash(
     submission + JSON.stringify(d) + (u?.id || "guest"),
   );
@@ -131,6 +143,7 @@ export async function POST(r: Request) {
   const old = await prior();
   if (old) return reply(old);
   if (
+    (trip?.waitlist && (trip.departure || trip.date !== trip.waitlist)) ||
     (trip?.budget && (!trip.currency || !trip.basis)) ||
     (trip?.endDate && trip.endDate < (trip.date || today())) ||
     (trip?.year &&
@@ -185,7 +198,7 @@ export async function POST(r: Request) {
       reference,
       ip,
       JSON.stringify(d),
-      u?.id || null,
+      trip?.assisted ? null : u?.id || null,
       dep ? "held" : "new",
       await locale(),
       submissionId,
@@ -193,6 +206,35 @@ export async function POST(r: Request) {
       ip,
     ),
   ];
+  if (trip?.waitlist) {
+    const scheduled = await sql(
+      "SELECT id FROM departures WHERE trip=? AND day=? AND active=1 AND (start_time IS NULL OR day||' '||start_time>strftime('%Y-%m-%d %H:%M','now','+3 hours'))",
+      trip.trip,
+      trip.waitlist,
+    ).first<{ id: string }>();
+    if (!scheduled) return reject(409);
+    jobs.push(
+      sql(
+        "INSERT INTO waiting_list(ref,departure) SELECT reference,? FROM enquiries WHERE reference=?",
+        scheduled.id,
+        reference,
+      ),
+    );
+  }
+  if (trip?.assisted && u)
+    jobs.push(
+      sql(
+        "UPDATE enquiries SET consultant=? WHERE reference=?",
+        u.id,
+        reference,
+      ),
+      sql(
+        "INSERT INTO audit(actor,action,target) SELECT ?,?,reference FROM enquiries WHERE reference=?",
+        u.id,
+        "assisted " + trip.assisted,
+        reference,
+      ),
+    );
   if (dep) {
     jobs.push(
       sql(
@@ -214,6 +256,23 @@ export async function POST(r: Request) {
         dep.price * count,
         expires,
         reference,
+      ),
+    );
+  }
+  if (u && !trip?.assisted && (await options()).email === "on") {
+    const tr = translate(await locale());
+    jobs.push(
+      sql(
+        "INSERT INTO jobs(id,recipient,body) SELECT ?,?,? FROM enquiries WHERE reference=? AND uid=?",
+        key(),
+        u.email,
+        tr("Request received") +
+          " · " +
+          reference +
+          " · " +
+          tr("This is not a confirmed booking."),
+        reference,
+        u.id,
       ),
     );
   }

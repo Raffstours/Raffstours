@@ -122,3 +122,7 @@ Remote forms require an exact HTTPS SITE_URL, SESSION_KEY and TURNSTILE_SITE plu
 ## Phase 2 content and reviews
 
 See [the staff publishing and rollback guide](docs/PHASE-2.md). This build requires migration 0008 before it serves the homepage. The 66 seed records are private editorial drafts. Use the existing Content tab, retain the original slugs, save a draft first and verify rights and rates before any approval. The preview website remains separate from the live catalogue. Manage customer reviews under Content. Reviews require affirmative consent from the owner of a completed trip, then explicit moderation. Archived pages and deleted links do not revoke rights for a file still used by a different live entry. Review all uses when withdrawing media.
+
+## Phase 3 local workflow
+
+See [Phase 3](docs/PHASE-3.md) for migration 0009, local test setup, quote approvals, assisted requests, waiting lists and cases. For this version, assign the ticket before preparing terms, capture the complete itinerary and policy, and begin supplier checks after traveller approval. Scheduled seat estimates require written terms before approval. Private invoice files are pro forma only. No payment processor is connected.

@@ -4,7 +4,7 @@ Baseline commit `56353ef`. Source of requirements is the owner’s December 2026
 
 **Working** means an existing path with evidence. **Partial** names the usable portion first and lists the remaining gap. **Missing** means no end-to-end path was found. **Blocked** identifies an outside input. Status is local unless public is specified. A test of one UI state does not validate all the commercial rules behind it.
 
-The latest checkpoint is [Phase 2](PHASE-2.md). See [Phase 1 discovery](PHASE-1.md) for the preceding release candidate. See [P0 booking acceptance and configuration](P0-BOOKING.md) for the current workflow. Phase 0 results below are historical.
+The latest local checkpoint is [Phase 3](PHASE-3.md). The deployed baseline remains [Phase 2](PHASE-2.md) at edbd218. See [Phase 1 discovery](PHASE-1.md) for the preceding release candidate. See [P0 booking acceptance and configuration](P0-BOOKING.md) for the current workflow. Phase 0 results below are historical.
 
 ## Order and exit conditions
 
@@ -51,19 +51,19 @@ See [Phase 2 catalogue operations and verification](PHASE-2.md).
 
 | Ref | Status | Evidence and remaining requirements |
 |---|---|---|
-| 3.1.1–4 | Partial | booking.tsx and request.tsx. Trip, date, month, party, adults, child bands, notes, extras and phone or email. Added pickup, style, contact timing and a distinct general enquiry locally. P0 adds year, end date, accommodation, currency and a per-person or group budget. International formatting is accepted for phone numbers. Automatic phone verification remains outside this workflow. Marketing consent is separate. |
-| 3.1.5–7 | Partial | api/request/route.ts, migrations 0005–0007, portal.tsx. Origin check, validation, consent, human verification, rate cap, hashed submission, durable reference and follow-up notes. Guest-to-staff handoff, source type, self-assignment and verified tracking are now tested locally. General reassignment and campaign attribution remain open. No outbound acknowledgement without approval. |
-| 3.2 | Partial | work.ts and quotes table store itemized immutable KES snapshots with expiry, portal shows newest. P0 adds approval of the latest unexpired version for availability checks. Need version history UI, draft/revise/decline, contractual acceptance, protected PDF/sharing, itinerary and party assumptions, taxes, supplements, terms, deposit and balance schedule. |
-| 3.3 | Partial | inventory.ts, work.ts and holds triggers. Dated capacity, 15-minute seat hold, release, oversell guard, status changes. Migration 0007 checks approval, supplier evidence and final-day eligibility. Need manual bookings, consultant outcome reasons, supplier/room/guide constraints, waitlist and commitment-aware disruption handling. |
-| 3.4 | Blocked | Ledger and private invoice are not payment processing. Merchant selection, fees, currencies, authorisation and policy pending. Missing hosted gateway, event authentication and deduplication, deposits, balance, receipts, return status, timeout/retry, reconciliation, refunds, disputes and finance roles. Require full sandbox matrix before live sign-off. |
-| 3.5 | Partial | notifications.ts, api/jobs, subscribe.ts and ticket messages. Status notifications, retries, consent and opt-out exist. Need lifecycle templates, complaint routing, human handoff and verified escalation hours/channels. No emergency claims. |
+| 3.1.1–4 | Partial | Guest and assisted forms retain discovery context, dates, day count, pickup and drop-off, interests, party, age bands, accommodation, extras, budget and contact timing. Phone verification remains external. |
+| 3.1.5–7 | Partial | Validated, rate-limited and idempotent intake, separate contact flow, consent, tracking, assignment and staff response verified locally. Verified account acknowledgements use the existing optional job queue. Guest receipts remain on screen. Delivery and staffed coverage require acceptance. |
+| 3.2 | Partial | Immutable KES versions, private draft, itinerary, deadline, party, fees, exclusions, policy snapshot, deposit and balance calculation, approval, decline, revision, withdrawal, verified read access and browser PDF printing. Owner approval of legal terms, direct PDF downloads, verified seasonal ranges and binding multi-currency pricing remain open. |
+| 3.3 | Partial | Timed departures and minimum allocations, atomic seat guards, assisted intake, waiting list, supplier checks, confirmation evidence, date protections and cancellation reason. Cross-departure resources, post-confirmation amendments, disruption automation and instant booking remain open. |
+| 3.4 | Blocked | Offline hosted-provider contract and decision tests cover amounts, partial settlement, duplicates and mismatches. No live or sandbox provider. Need merchant approval, authenticated callbacks, durable ledger, returns, retry, receipts, reconciliation, disputes, refunds, security review and full sandbox matrix. |
+| 3.5 | Partial | Message threads, open cases filter, change requests, complaints, reply requirement and closure. Gated transaction updates, retries and separate marketing remain. Verify delivery, reminder scheduling, escalation hours, emergency channels and payment-specific messages before launch. |
 
 ## 4 · Accounts and operations
 
 | Ref | Status | Evidence and remaining requirements |
 |---|---|---|
 | 4.1 | Partial | sign-in.ts, store.ts and security.ts. Email challenge, MFA, DB sessions, logout/revoke, role and object checks. Password reset N/A for code login. Need staff lifecycle, scoped revocable guest links, retention, broader isolation tests and configured sender. |
-| 4.2 | Partial | /account, /account/export, /files/[id]. Trip grouping, saved trips, itinerary, messages, verified claims, private invoice and export. Need timeline, proposals and revisions, approved changes, co-travellers, vouchers, logistics, offline documents, reminders, transaction history, privacy/deletion requests and post-trip feedback. |
+| 4.2 | Partial | /account, /account/export, /files/[id]. Trip grouping, saved trips, itinerary, messages, verified claims, private invoice and export. Phase 3 adds versioned proposals and companion read access. Need timeline, approved changes, co-travellers, vouchers, logistics, offline documents, reminders, transaction history, privacy/deletion requests and post-trip feedback. |
 | 4.3.1–3 | Partial | Admin tabs use live counts, search, pagination, flagged reporting, CMS, follow-up and quotes. Need consultant pipeline, source attribution, history, scheduled publication, validation and safe exports. |
 | 4.3.4–6 | Partial | Dates and capacities editable. Missing full manual reservations, 2.1 pricing, supplier contracts, staff availability, rooming, manifests, vehicle checks, logistics and restricted incident response. |
 | 4.3.7 | Missing | Finance permissions, verified settlement, costs, margins by currency and accounting exports depend on approved payment process. |
@@ -141,3 +141,10 @@ See [the detailed acceptance register and setup](P0-BOOKING.md). The local evide
 - [x] Add structured product and destination editing, evidence checks, itinerary downloads, article and gallery navigation, help and accessibility routes, and a consent-based review workflow.
 - [x] Test OpenNext, 11 database cases, 30 browser scenarios with 8 intentional mobile skips, 43 linked endpoints, the language and layout matrix, the intake limit and five supplemental template types. See [Phase 2](PHASE-2.md) for the scope, fixes and limitations.
 - [ ] Supply verified product facts, originals, map links, permissions, approved rates and policies. Complete translation review, operational checks and acceptance on real devices. Obtain separate approval before external changes.
+
+## Phase 3 · Local verification
+
+- [x] Keep main at edbd218 and develop on codex/phase-3-quotations. Rehearse 0009 in memory and on isolated local Workers. Preserve 25 enquiries and 72 catalogue entries in the upgrade rehearsal.
+- [x] Verify new quote terms, negotiation, approval, sharing and revocation, print, supervised booking, assisted intake, capacity and waitlist consent. See [Phase 3 scope and evidence](PHASE-3.md).
+- [x] Final build, setup, 17 database and calculation tests, 30 passing Playwright cases and eight intentional mobile skips. Mobile assisted test passed after correcting form targeting. Local layout, language, 12 filters, rate cap, five template types, lint and TypeScript passed.
+- [ ] Verify business policies, real supplier commitments, customer communication, production configuration and accessibility on actual devices. Complete approved payment sandbox testing, signed provider callbacks and financial audit before enabling collection. No deployment approval requested or assumed.

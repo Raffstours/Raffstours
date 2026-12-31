@@ -340,3 +340,67 @@ html:not([lang="en"]) .finder select {
     min-width: 0;
   }
 }
+.quote-editor,
+.quote-panel,
+.quote-print {
+  background: white;
+  border: 1px solid #d6dfeb;
+  border-radius: 18px;
+  padding: clamp(14px, 2vw, 30px);
+  margin-block: 20px;
+  color: #12284b;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.quote-editor {
+  border-top: 4px solid var(--blue);
+}
+.statement .cost {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid #dce2ea;
+  padding: 12px 0;
+}
+.statement .schedule {
+  background: #fff4df;
+  padding: 8px 14px;
+  border-left: 4px solid #fa951b;
+  margin-bottom: 20px;
+}
+.statement section p {
+  white-space: pre-wrap;
+  margin: 4px 0 18px;
+}
+.statement section {
+  break-inside: avoid;
+}
+.quote-print {
+  max-width: 760px;
+  margin: 32px auto;
+}
+.quote-panel form,
+.quote-editor label {
+  margin-top: 18px;
+}
+.quote-panel details summary {
+  cursor: pointer;
+  padding: 12px 0;
+}
+.quote-panel .underline {
+  display: inline-block;
+  margin: 16px 0;
+}
+@media print {
+  body:has(.quote-print) :is(header, footer, nav, button, .skip, .whatsapp),
+  main:has(.quote-print) > :not(.quote-print) {
+    display: none !important;
+  }
+  .quote-print {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+  }
+}

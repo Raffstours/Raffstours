@@ -1,3 +1,4 @@
+import { Shared } from "../quote-view";
 import { getText } from "../locale";
 import { current, enabled, store, RecordRow, today } from "../store";
 import { revokeAll } from "../security";
@@ -75,6 +76,7 @@ export default async function Account({
         </>
       ) : (
         <>
+          <Shared email={u.email} />
           {[false, true].map((p) => (
             <div key={String(p)}>
               <h3>

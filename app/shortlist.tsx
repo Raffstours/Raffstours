@@ -152,12 +152,12 @@ export function SyncSaved() {
     </p>
   ) : null;
 }
-export function PrintTrip() {
+export function PrintTrip({ quote = false }: { quote?: boolean } = {}) {
   const tr = useText();
   return (
     <button className="save" onClick={() => window.print()}>
       <Printer size={17} />
-      {tr("Print itinerary")}
+      {tr(quote ? "Print or save as PDF" : "Print itinerary")}
     </button>
   );
 }

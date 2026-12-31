@@ -54,6 +54,12 @@ export default async function Booking({
         q={q}
         site={conf("TURNSTILE_SITE")}
         dates={dates}
+        assisted={
+          !general &&
+          q.assisted === "1" &&
+          !!user &&
+          ["agent", "admin"].includes(user.role)
+        }
         email={user?.email || ""}
         extra={
           general
@@ -73,10 +79,11 @@ export async function departures() {
     trip: string;
     id: string;
     day: string;
+    start_time: string | null;
     price: number;
     available: number;
   }>(
-    "SELECT *,capacity-coalesce((SELECT sum(seats) FROM holds WHERE departure=departures.id AND (state='confirmed' OR (state='held' AND expires>unixepoch()))),0) available FROM departures WHERE active=1 AND day>=? AND (?=1 OR EXISTS(SELECT 1 FROM content WHERE kind='package' AND json_extract(live,'$.title')=departures.trip)) ORDER BY day",
+    "SELECT *,capacity-coalesce((SELECT sum(seats) FROM holds WHERE departure=departures.id AND (state='confirmed' OR (state='held' AND expires>unixepoch()))),0) available FROM departures WHERE active=1 AND day>=? AND (start_time IS NULL OR day||' '||start_time>strftime('%Y-%m-%d %H:%M','now','+3 hours')) AND (?=1 OR EXISTS(SELECT 1 FROM content WHERE kind='package' AND json_extract(live,'$.title')=departures.trip)) ORDER BY day",
     today(),
     Number(local),
   );
