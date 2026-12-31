@@ -1,3 +1,12 @@
+import { runPublication } from "../scheduled";
+import {
+  Governance,
+  Finance,
+  Dispatch,
+  Cases,
+  Metrics,
+  Insights,
+} from "../operations";
 import { publicPath } from "../catalog";
 import { getText } from "../locale";
 import {
@@ -35,7 +44,14 @@ export default async function Admin({
   const tr = await getText();
   const u = await current(),
     p = await searchParams,
-    { tab = "overview", notice, q = "", status = "" } = p;
+    {
+      tab = u && ["finance", "operations", "support"].includes(u.role)
+        ? u.role
+        : "overview",
+      notice,
+      q = "",
+      status = "",
+    } = p;
   if (!u || u.role === "traveller") return <Login staff notice={notice} />;
   const { all, sql, dev } = await store(),
     admin = u.role === "admin",
@@ -46,13 +62,14 @@ export default async function Admin({
   const rows =
     canBook && ["overview", "requests"].includes(tab)
       ? await all<RecordRow>(
-          "SELECT enquiries.*, (SELECT email FROM users WHERE id=enquiries.consultant) AS consultant_email FROM enquiries WHERE (reference LIKE ? OR request LIKE ?) AND (?='' OR status=? OR (?='due' AND follow_up<=?) OR (?='waiting' AND status IN ('new','reviewing') AND EXISTS(SELECT 1 FROM waiting_list WHERE ref=enquiries.reference)) OR (?='cases' AND EXISTS(SELECT 1 FROM service_cases WHERE ref=enquiries.reference AND closed IS NULL))) ORDER BY created DESC LIMIT 12 OFFSET ?",
+          "SELECT enquiries.*, (SELECT email FROM users WHERE id=enquiries.consultant) AS consultant_email FROM enquiries WHERE (reference LIKE ? OR request LIKE ?) AND (?='' OR status=? OR (?='due' AND follow_up<=? AND status NOT IN ('cancelled','completed','resolved')) OR (?='waiting' AND status IN ('new','reviewing') AND EXISTS(SELECT 1 FROM waiting_list WHERE ref=enquiries.reference)) OR (?='accepted' AND reference IN (SELECT reference FROM pipeline WHERE status='quoted' AND approved IS NOT NULL)) OR (?='cases' AND EXISTS(SELECT 1 FROM service_cases WHERE ref=enquiries.reference AND closed IS NULL))) ORDER BY created DESC LIMIT 12 OFFSET ?",
           "%" + q + "%",
           "%" + q + "%",
           status,
           status,
           status,
           today(),
+          status,
           status,
           status,
           start,
@@ -99,6 +116,7 @@ export default async function Admin({
         >
           <option value="">{tr("All statuses")}</option>
           <option value="waiting">{tr("waitlist")}</option>
+          <option value="accepted">{tr("Approved proposals")}</option>
           <option value="cases">{tr("Open cases")}</option>
           <option value="due">{tr("Follow-ups due")}</option>
           {stats.map((s) => (
@@ -130,6 +148,14 @@ export default async function Admin({
   );
   return (
     <Shell user={u} admin tab={tab} notice={notice}>
+      {admin && tab === "team" && <Governance />}
+      {(admin || u.role === "operations") && tab === "operations" && (
+        <Dispatch p={p} />
+      )}
+      {(admin || u.role === "finance") && tab === "finance" && (
+        <Finance p={p} />
+      )}
+      {(admin || u.role === "support") && tab === "support" && <Cases />}
       {tab === "overview" && (
         <>
           {dev && <small>{tr("Local workspace · Test data only")}</small>}
@@ -157,6 +183,7 @@ export default async function Admin({
               </a>
             )}
           </div>
+          {canBook && <Metrics />}
           {canBook && <h3>{tr("Recent requests")}</h3>}
           {canEdit && !canBook && (
             <a href="/admin?tab=content">{tr("Open the content editor →")}</a>
@@ -189,6 +216,25 @@ export default async function Admin({
       )}
       {canBook && (await enabled("reports")) && tab === "reports" && (
         <div className="panel">
+          <Insights p={p} />
+          <h3>{tr("Upcoming seat allocations")}</h3>
+          {(
+            await all<{
+              day: string;
+              trip: string;
+              capacity: number;
+              reserved: number;
+              held: number;
+            }>(
+              "SELECT d.day,d.trip,d.capacity,coalesce(sum(CASE WHEN h.state='confirmed' THEN h.seats ELSE 0 END),0) reserved,coalesce(sum(CASE WHEN h.state='held' AND h.expires>unixepoch() THEN h.seats ELSE 0 END),0) held FROM departures d LEFT JOIN holds h ON d.id=h.departure WHERE d.day>=? GROUP BY d.id ORDER BY d.day LIMIT 12",
+              today(),
+            )
+          ).map((r) => (
+            <p key={r.trip + r.day}>
+              {r.day} · {r.trip} · {r.reserved}/{r.capacity} {tr("confirmed")} ·{" "}
+              {r.held} {tr("held")}
+            </p>
+          ))}
           <h3>{tr("Booking activity")}</h3>
           {stats.map((s) => (
             <p key={s.status}>
@@ -229,6 +275,28 @@ export default async function Admin({
           <div>
             <a href="/admin?tab=content">{tr("+ New entry")}</a>
             <Moderation />
+            <form action={runPublication}>
+              <h4>{tr("Scheduled")}</h4>
+              {(
+                await all<{ id: string; due: number }>(
+                  "SELECT id,due FROM publication_queue ORDER BY due",
+                )
+              ).map((q) => (
+                <p key={q.id}>
+                  <a
+                    href={"/admin?tab=content&edit=" + encodeURIComponent(q.id)}
+                  >
+                    {q.id}
+                  </a>{" "}
+                  ·{" "}
+                  {new Date(q.due * 1000).toLocaleString("sv-SE", {
+                    timeZone: "Africa/Nairobi",
+                  })}{" "}
+                  EAT
+                </p>
+              ))}
+              <button>{tr("Process due publications")}</button>
+            </form>
             {search}
             {contents.map((r) => (
               <a
@@ -445,6 +513,18 @@ export default async function Admin({
               <ProductFields data={data} id={item?.id} />
               <button name="action" value="draft">
                 {tr("Save draft")}
+              </button>
+              <label>
+                {tr("Publication time")} · EAT
+                <input type="datetime-local" name="publishAt" />
+              </label>
+              <small>
+                {tr(
+                  "Saving a draft cancels its schedule. Publication requires a due job or manual processing.",
+                )}
+              </small>
+              <button name="action" value="schedule">
+                {tr("Schedule publication")}
               </button>
               <button className="btn" name="action" value="publish">
                 {tr("Publish")}

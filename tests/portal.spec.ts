@@ -326,12 +326,19 @@ test("guest enquiry, staff assignment, verified claim and private follow-up", as
     await page.locator("[name=endDate]").fill("2090-06-07");
     await page.locator("[name=accommodation]").selectOption("Tented camp");
     await page.locator("[name=notes]").fill("Window seat requested");
+    await expect(page.locator("[name=notes]")).toHaveValue(
+      "Window seat requested",
+    );
     await page.locator("[name=pickup]").fill("Sample pickup location");
     await page.locator("[name=style]").selectOption("Private");
     await page.locator("[name=name]").fill("Test guest");
     await page.locator("[name=contact]").fill(email);
     const submit = async (general = false) => {
       await page.locator(".request button.btn").click();
+      if (!general)
+        await expect(page.locator(".request")).toContainText(
+          "Window seat requested",
+        );
       await page.locator(".request input[type=checkbox]").check();
       await page.locator(".request button.btn").click();
       await expect(page.locator("main [role=status]")).toContainText(

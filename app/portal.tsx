@@ -1,3 +1,4 @@
+import { Journey, AssignmentForm } from "./my-trips";
 import { QuoteEditor, QuotePanel } from "./quote-view";
 import type { Quote } from "./quotation";
 import { Invite } from "./reviews";
@@ -24,14 +25,19 @@ export async function Shell({
   const tr = await getText();
   const links = admin
     ? [
-        "overview",
+        ...(["admin", "agent", "editor"].includes(user.role)
+          ? ["overview"]
+          : []),
         ...(["admin", "agent"].includes(user.role)
           ? ["requests", ...((await enabled("reports")) ? ["reports"] : [])]
           : []),
         ...(["admin", "editor"].includes(user.role)
           ? ["content", "media", "dates"]
           : []),
-        ...(user.role === "admin" ? ["settings", "audit"] : []),
+        ...["operations", "support", "finance"].filter(
+          (d) => user.role === "admin" || user.role === d,
+        ),
+        ...(user.role === "admin" ? ["team", "settings", "audit"] : []),
       ]
     : [
         "trips",
@@ -96,8 +102,9 @@ export async function Ticket({
     category: string;
     closed: string | null;
     message_id: number;
+    resolution: string | null;
   }>(
-    "SELECT id,category,closed,message_id FROM service_cases WHERE ref=?",
+    "SELECT id,category,closed,message_id,resolution FROM service_cases WHERE ref=?",
     ref,
   );
   const outcome = team
@@ -164,6 +171,8 @@ export async function Ticket({
               {outcome.reason}
             </p>
           )}
+          <Journey row={row} team={team} />
+          {team && actions.length > 0 && <AssignmentForm row={row} />}
           {team && row.consultant_email && (
             <p>
               {tr("Consultant")} · {row.consultant_email}
@@ -406,6 +415,11 @@ export async function Ticket({
                     · {tr(c.closed ? "Resolved" : "Open")}
                   </strong>
                   <p>{messages.find((m) => m.id === c.message_id)?.body}</p>
+                  {c.resolution && (
+                    <p>
+                      {tr("Resolution")} · {c.resolution}
+                    </p>
+                  )}
                   {team && !c.closed && (
                     <form action={manage}>
                       <input type="hidden" name="ref" value={ref} />
@@ -439,6 +453,26 @@ export async function Ticket({
                       <option value="message">{tr("Message")}</option>
                       <option value="change">{tr("Change requested")}</option>
                       <option value="complaint">{tr("Complaint")}</option>
+                    </select>
+                  </label>
+                )}
+                {!team && (
+                  <label>
+                    {tr("Request topic")}
+                    <select name="topic">
+                      {[
+                        "General",
+                        "Reschedule",
+                        "Cancellation",
+                        "Accessibility",
+                        "Dietary needs",
+                        "Traveller details",
+                        "Quote revision",
+                      ].map((t) => (
+                        <option key={t} value={t}>
+                          {tr(t)}
+                        </option>
+                      ))}
                     </select>
                   </label>
                 )}

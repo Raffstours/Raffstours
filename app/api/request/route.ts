@@ -96,9 +96,17 @@ export async function POST(r: Request) {
   )
     return reject(403);
   if (Number(r.headers.get("content-length")) > 10000) return reject(413);
-  const parsed = z
-    .union([body, contactForm])
-    .safeParse(await r.json().catch(() => null));
+  const raw = await r.json().catch(() => null);
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return reject();
+  const { attribution: tags, ...payload } = raw as Record<string, unknown>;
+  const attribution = z
+    .object({
+      region: z.string().optional(),
+      utm_source: z.string().optional(),
+      utm_campaign: z.string().optional(),
+    })
+    .safeParse(tags).data;
+  const parsed = z.union([body, contactForm]).safeParse(payload);
   if (!parsed.success) return reject();
   const { token, submission, ...fields } = parsed.data;
   const general = fields.source === "General enquiry";
@@ -206,6 +214,19 @@ export async function POST(r: Request) {
       ip,
     ),
   ];
+  const tag = (s: unknown) =>
+    typeof s === "string" && /^[a-zA-Z0-9][a-zA-Z0-9 _-]{0,59}$/.test(s)
+      ? s
+      : "";
+  jobs.push(
+    sql(
+      "INSERT INTO channel_tags(ref,source,campaign,region) SELECT reference,?,?,? FROM enquiries WHERE reference=?",
+      trip?.assisted || tag(attribution?.utm_source) || "Direct",
+      tag(attribution?.utm_campaign),
+      tag(attribution?.region),
+      reference,
+    ),
+  );
   if (trip?.waitlist) {
     const scheduled = await sql(
       "SELECT id FROM departures WHERE trip=? AND day=? AND active=1 AND (start_time IS NULL OR day||' '||start_time>strftime('%Y-%m-%d %H:%M','now','+3 hours'))",

@@ -244,6 +244,12 @@ export default function Request({
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               ...data,
+              attribution: Object.fromEntries(
+                ["utm_source", "utm_campaign", "region"].map((k) => [
+                  k,
+                  (q[k] || "").slice(0, 60),
+                ]),
+              ),
               source: general ? "General enquiry" : "Safari enquiry",
               submission: retry.current.id,
               reviewedPrice: selected?.price,
@@ -309,7 +315,11 @@ export default function Request({
         }
       }}
     >
-      <div hidden={!!data}>
+      <fieldset
+        hidden={!!data}
+        disabled={!ready}
+        style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
+      >
         <h3>{tr(general ? "General enquiry" : "Trip details")}</h3>
         {!general && (
           <>
@@ -628,7 +638,7 @@ export default function Request({
             }
           />
         </label>
-      </div>
+      </fieldset>
       {data && (
         <>
           <div tabIndex={-1} ref={anchor}>

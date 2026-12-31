@@ -1209,7 +1209,7 @@
   "Any": ["Yoyote", "Tous"],
   "Activity": ["Shughuli", "Activité"],
   "Availability": ["Upatikanaji", "Disponibilité"],
-  "Scheduled": ["Yenye tarehe", "Départ programmé"],
+  "Scheduled": ["Imepangwa", "Programmé"],
   "By request": ["Kwa ombi", "Sur demande"],
   "Sort by": ["Panga kwa", "Trier par"],
   "Relevance": ["Uhusiano", "Pertinence"],
@@ -1652,5 +1652,242 @@
     "Sababu ya ndani ya kughairi au kutopatikana kwa mtoa huduma",
     "Motif interne d’annulation ou d’indisponibilité du prestataire"
   ],
-  "In progress": ["Inaendelea", "En cours"]
+  "In progress": ["Inaendelea", "En cours"],
+  "Staff invitation": ["Mwaliko wa mfanyakazi", "Invitation du personnel"],
+  "Accept and sign in with MFA": [
+    "Kubali na uingie kwa MFA",
+    "Accepter et se connecter avec MFA"
+  ],
+  "Preferred name": ["Jina unalopendelea", "Nom préféré"],
+  "Time zone": ["Saa za eneo", "Fuseau horaire"],
+  "Booking updates by email": [
+    "Taarifa za nafasi kwa barua pepe",
+    "Mises à jour des réservations par e-mail"
+  ],
+  "Email reminder three days before travel": [
+    "Kikumbusho kwa barua pepe siku tatu kabla ya safari",
+    "Rappel par e-mail trois jours avant le départ"
+  ],
+  "Delivery depends on email setup. Your account remains the source of booking updates.": [
+    "Uwasilishaji unategemea mipangilio ya barua pepe. Angalia akaunti yako kupata taarifa za nafasi.",
+    "L’envoi dépend de la configuration des e-mails. Consultez votre compte pour suivre votre réservation."
+  ],
+  "Privacy requests": ["Maombi ya faragha", "Demandes de confidentialité"],
+  "Request deletion subject to legal retention review. This does not cancel a trip.": [
+    "Omba kufutwa kwa data baada ya ukaguzi wa kisheria. Hii haighairi safari.",
+    "Demander la suppression sous réserve des obligations légales de conservation. Le voyage reste inchangé."
+  ],
+  "Request deletion review": [
+    "Omba ukaguzi wa kufuta data",
+    "Demander un examen de suppression"
+  ],
+  "Your travel plans": ["Mipango yako ya safari", "Vos projets de voyage"],
+  "Assign consultant": ["Mteue mshauri", "Affecter un conseiller"],
+  "Travel briefing": ["Maelekezo ya safari", "Informations de départ"],
+  "Your team has not assigned travel logistics yet.": [
+    "Timu bado haijapanga usafiri.",
+    "Votre équipe n’a pas encore attribué les moyens de transport."
+  ],
+  "Download offline trip summary": [
+    "Pakua muhtasari wa safari",
+    "Télécharger le résumé hors ligne"
+  ],
+  "Before departure": ["Kabla ya kuondoka", "Avant le départ"],
+  "Save checklist": ["Hifadhi orodha", "Enregistrer la liste"],
+  "Check travel documents": [
+    "Kagua hati za safari",
+    "Vérifier les documents de voyage"
+  ],
+  "Review pickup arrangements": [
+    "Kagua mpango wa kuchukuliwa",
+    "Vérifier la prise en charge"
+  ],
+  "Confirm luggage limits": [
+    "Thibitisha kiwango cha mizigo",
+    "Confirmer les limites de bagages"
+  ],
+  "Discuss access or dietary needs": [
+    "Jadili mahitaji ya ufikiaji au chakula",
+    "Préciser les besoins alimentaires ou d’accessibilité"
+  ],
+  "Save briefing offline": [
+    "Hifadhi maelekezo nje ya mtandao",
+    "Enregistrer les instructions hors ligne"
+  ],
+  "Pickup time and meeting point": [
+    "Saa na mahali pa kukutana",
+    "Heure et lieu de rendez-vous"
+  ],
+  "Driver": ["Dereva", "Chauffeur"],
+  "Guide": ["Mwongoza safari", "Guide"],
+  "Languages": ["Lugha", "Langues"],
+  "Vehicle identifier": ["Kitambulisho cha gari", "Identifiant du véhicule"],
+  "Lodging and room allocation": [
+    "Malazi na mpangilio wa vyumba",
+    "Hébergement et répartition des chambres"
+  ],
+  "Traveller briefing": ["Maelekezo kwa msafiri", "Consignes aux voyageurs"],
+  "Case opened": ["Suala limefunguliwa", "Dossier ouvert"],
+  "Case resolved": ["Suala limetatuliwa", "Dossier résolu"],
+  "Travel briefing updated": [
+    "Maelekezo ya safari yamesasishwa",
+    "Informations de départ actualisées"
+  ],
+  "Resolution": ["Suluhisho", "Résolution"],
+  "Request topic": ["Mada ya ombi", "Objet de la demande"],
+  "Reschedule": ["Badilisha tarehe", "Modifier les dates"],
+  "Cancellation": ["Kughairi", "Annulation"],
+  "Dietary needs": ["Mahitaji ya chakula", "Besoins alimentaires"],
+  "Traveller details": ["Maelezo ya msafiri", "Informations du voyageur"],
+  "Quote revision": ["Marekebisho ya bei", "Révision du devis"],
+  "Departure in three days. Check My Raffs for your briefing.": [
+    "Safari inaanza baada ya siku tatu. Angalia maelekezo kwenye My Raffs.",
+    "Départ dans trois jours. Consultez vos instructions dans My Raffs."
+  ],
+  "operations": ["Usimamizi wa safari", "Opérations"],
+  "finance": ["Fedha", "Finances"],
+  "support": ["Usaidizi", "Assistance"],
+  "team": ["Timu", "Équipe"],
+  "agent": ["Wakala", "Agent"],
+  "editor": ["Mhariri", "Éditeur"],
+  "Review staff access": [
+    "Kagua ufikiaji wa wafanyakazi",
+    "Vérifier les accès du personnel"
+  ],
+  "Invite an existing verified account after MFA setup. Invitations expire in 48 hours and appear under Profile.": [
+    "Alika akaunti iliyothibitishwa baada ya kuweka MFA. Mwaliko unaonekana kwenye wasifu kwa saa 48.",
+    "Invitez un compte vérifié après configuration de la MFA. L’invitation figure dans le profil pendant 48 heures."
+  ],
+  "Staff email": ["Barua pepe ya mfanyakazi", "E-mail professionnel"],
+  "Role": ["Jukumu", "Rôle"],
+  "Invite staff": ["Alika mfanyakazi", "Inviter un collaborateur"],
+  "Remove access": ["Ondoa ufikiaji", "Retirer l’accès"],
+  "Review outcome visible to traveller": [
+    "Matokeo ya ukaguzi yanayoonekana kwa msafiri",
+    "Résultat visible par le voyageur"
+  ],
+  "Record review": ["Hifadhi matokeo", "Enregistrer le résultat"],
+  "Departure manifest": ["Orodha ya safari", "Manifeste de départ"],
+  "All dates": ["Tarehe zote", "Toutes les dates"],
+  "No confirmed departures": [
+    "Hakuna safari zilizothibitishwa",
+    "Aucun départ confirmé"
+  ],
+  "Assigned": ["Imepangiwa", "Affecté"],
+  "Needs assignment": ["Inahitaji kupangiwa", "À affecter"],
+  "Visible to the traveller": [
+    "Inaonekana kwa msafiri",
+    "Visible par le voyageur"
+  ],
+  "I verified maintenance, capacity, supplier and team availability.": [
+    "Nimethibitisha matengenezo, nafasi, mtoa huduma na upatikanaji wa timu.",
+    "J’ai vérifié l’entretien, la capacité et la disponibilité du prestataire et de l’équipe."
+  ],
+  "Save assignment": ["Hifadhi mgao", "Enregistrer l’affectation"],
+  "Private operations log": [
+    "Kumbukumbu binafsi za uendeshaji",
+    "Journal interne des opérations"
+  ],
+  "Incident": ["Tukio", "Incident"],
+  "Supplier": ["Mtoa huduma", "Prestataire"],
+  "Access needs": ["Mahitaji ya ufikiaji", "Besoins d’accessibilité"],
+  "Record only necessary details with permission.": [
+    "Rekodi tu taarifa zinazohitajika kwa ruhusa.",
+    "Notez uniquement les informations nécessaires avec autorisation."
+  ],
+  "Add note": ["Ongeza dokezo", "Ajouter une note"],
+  "Inbox disabled": ["Kikasha kimezimwa", "Messagerie désactivée"],
+  "Close with this resolution": [
+    "Funga kwa suluhisho hili",
+    "Clôturer avec cette réponse"
+  ],
+  "Booked value by trip start": [
+    "Thamani ya safari kwa tarehe ya kuanza",
+    "Montant réservé par date de départ"
+  ],
+  "Contract value": ["Thamani ya mkataba", "Valeur contractuelle"],
+  "Recorded expenses": ["Gharama zilizorekodiwa", "Dépenses enregistrées"],
+  "Confirmed and completed contracts only. Payment reconciliation is unavailable.": [
+    "Mikataba iliyothibitishwa na kukamilika pekee. Ulinganishaji wa malipo haupatikani.",
+    "Uniquement les contrats confirmés et terminés. Rapprochement des paiements indisponible."
+  ],
+  "Download cost report": [
+    "Pakua ripoti ya gharama",
+    "Télécharger le relevé des coûts"
+  ],
+  "Estimated margin before unrecorded costs": [
+    "Makadirio ya faida kabla ya gharama zisizorekodiwa",
+    "Marge estimée hors frais non saisis"
+  ],
+  "I checked this expense against the source document.": [
+    "Nimelinganisha gharama hii na hati asili.",
+    "J’ai vérifié cette dépense sur la pièce justificative."
+  ],
+  "Record expense": ["Rekodi gharama", "Enregistrer la dépense"],
+  "Approved proposals": ["Mapendekezo yaliyoidhinishwa", "Devis acceptés"],
+  "Conversion by enquiry date": [
+    "Ubadilishaji kwa tarehe ya ombi",
+    "Conversion par date de demande"
+  ],
+  "Safari enquiries only. Each reference counts once. Bookings include later cancellations.": [
+    "Maombi ya safari pekee. Kila nambari huhesabiwa mara moja. Nafasi zinajumuisha zilizoghairiwa baadaye.",
+    "Demandes de safari uniquement. Chaque référence compte une fois. Les réservations incluent les annulations ultérieures."
+  ],
+  "Written proposals": ["Mapendekezo yaliyoandikwa", "Devis écrits"],
+  "Repeat customers": ["Wateja wanaorudi", "Clients récurrents"],
+  "Enquiries to proposals": [
+    "Maombi hadi mapendekezo",
+    "Demandes converties en devis"
+  ],
+  "Proposals to bookings": [
+    "Mapendekezo hadi nafasi",
+    "Devis convertis en réservations"
+  ],
+  "Repeat customers have multiple booked references in this selection.": [
+    "Wateja wanaorudi wana nafasi zaidi ya moja katika uteuzi huu.",
+    "Les clients récurrents ont plusieurs réservations dans cette sélection."
+  ],
+  "Publication time": ["Saa ya kuchapisha", "Heure de publication"],
+  "Schedule publication": ["Panga uchapishaji", "Programmer la publication"],
+  "Process due publications": [
+    "Chapisha zilizofikia muda",
+    "Traiter les publications arrivées à échéance"
+  ],
+  "Saving a draft cancels its schedule. Publication requires a due job or manual processing.": [
+    "Kuhifadhi rasimu hufuta ratiba. Uchapishaji unahitaji kazi ya ratiba au hatua ya mkono.",
+    "Enregistrer un brouillon annule la programmation. Une tâche ou une intervention manuelle est nécessaire."
+  ],
+  "Check dates, team availability and seats": [
+    "Kagua tarehe, timu na nafasi",
+    "Vérifiez les dates, l’équipe et les places"
+  ],
+  "Provision staff MFA first": [
+    "Sanidi MFA ya mfanyakazi kwanza",
+    "Configurez d’abord la MFA du personnel"
+  ],
+  "Select a future publication time": [
+    "Chagua wakati ujao wa uchapishaji",
+    "Choisissez une heure de publication future"
+  ],
+  "Average hours to first staff message": [
+    "Wastani wa saa hadi ujumbe wa kwanza wa mhudumu",
+    "Délai moyen en heures avant la première réponse"
+  ],
+  "Upcoming seat allocations": [
+    "Mgao wa nafasi za safari zijazo",
+    "Places attribuées aux prochains départs"
+  ],
+  "campaign": ["Kampeni", "Campagne"],
+  "from": ["Kuanzia", "Du"],
+  "to": ["Hadi", "Au"],
+  "Other": ["Nyingine", "Autre"],
+  "Please try again later": [
+    "Tafadhali jaribu tena baadaye",
+    "Veuillez réessayer plus tard"
+  ],
+  "Amount": ["Kiasi", "Montant"],
+  "Bookings": ["Nafasi zilizohifadhiwa", "Réservations"],
+  "General": ["Jumla", "Général"],
+  "Pending": ["Inasubiri", "En attente"],
+  "Expired": ["Imeisha muda", "Expiré"]
 }

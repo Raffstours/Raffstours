@@ -4,7 +4,7 @@ Baseline commit `56353ef`. Source of requirements is the owner’s December 2026
 
 **Working** means an existing path with evidence. **Partial** names the usable portion first and lists the remaining gap. **Missing** means no end-to-end path was found. **Blocked** identifies an outside input. Status is local unless public is specified. A test of one UI state does not validate all the commercial rules behind it.
 
-The latest local checkpoint is [Phase 3](PHASE-3.md). The deployed baseline remains [Phase 2](PHASE-2.md) at edbd218. See [Phase 1 discovery](PHASE-1.md) for the preceding release candidate. See [P0 booking acceptance and configuration](P0-BOOKING.md) for the current workflow. Phase 0 results below are historical.
+The latest local checkpoint is [Phase 4](PHASE-4.md), building on [Phase 3](PHASE-3.md). The deployed baseline remains [Phase 2](PHASE-2.md) at edbd218. See [Phase 1 discovery](PHASE-1.md) for the preceding release candidate. See [P0 booking acceptance and configuration](P0-BOOKING.md) for the current workflow. Phase 0 results below are historical.
 
 ## Order and exit conditions
 
@@ -62,12 +62,12 @@ See [Phase 2 catalogue operations and verification](PHASE-2.md).
 
 | Ref | Status | Evidence and remaining requirements |
 |---|---|---|
-| 4.1 | Partial | sign-in.ts, store.ts and security.ts. Email challenge, MFA, DB sessions, logout/revoke, role and object checks. Password reset N/A for code login. Need staff lifecycle, scoped revocable guest links, retention, broader isolation tests and configured sender. |
-| 4.2 | Partial | /account, /account/export, /files/[id]. Trip grouping, saved trips, itinerary, messages, verified claims, private invoice and export. Phase 3 adds versioned proposals and companion read access. Need timeline, approved changes, co-travellers, vouchers, logistics, offline documents, reminders, transaction history, privacy/deletion requests and post-trip feedback. |
-| 4.3.1–3 | Partial | Admin tabs use live counts, search, pagination, flagged reporting, CMS, follow-up and quotes. Need consultant pipeline, source attribution, history, scheduled publication, validation and safe exports. |
-| 4.3.4–6 | Partial | Dates and capacities editable. Missing full manual reservations, 2.1 pricing, supplier contracts, staff availability, rooming, manifests, vehicle checks, logistics and restricted incident response. |
-| 4.3.7 | Missing | Finance permissions, verified settlement, costs, margins by currency and accounting exports depend on approved payment process. |
-| 4.3.8–11 | Partial | Inbox, opt-in, feature settings, audit and activity counts. Need case resolution, reviews, campaigns, attribution, role invitations/removal, auth logging, conversion definitions and date/region/source/consultant reports. |
+| 4.1 | Partial | Passwordless accounts, MFA and verified quote access. Phase 4 adds scoped grants, invitation expiry, session rotation, revocation, authentication audit and role checks. Configure real MFA, recovery and retention procedures separately. |
+| 4.2 | Partial | Trip filters, change topics, activity, shared proposals, print, owner-only offline briefing, checklist, profile, reminders, export and privacy review. Financial documents depend on verified payments. No automated erasure or unverified vouchers. |
+| 4.3.1–3 | Partial | Database-driven overview, queues, consultant assignment, intake tags and scheduled CMS publication. Full campaign attribution, policy history and external scheduling remain open. |
+| 4.3.4–6 | Partial | Assisted reservations and inventory, dated dispatch, seat and conflict checks, assigned team, lodging, pickup and operations notes. Need supplier contracts, fleet records, emergency procedures and shared room inventory. |
+| 4.3.7 | Partial | Finance access, KES contract and expense report by departure, estimated margin and restricted CSV. Payment reconciliation, bank imports, refunds and accounting sign-off remain gated. |
+| 4.3.8–11 | Partial | Support claim, resolution, preferences, reminders, governance and conversion reporting. More attribution and campaign tools, verified contacts and external services remain open. |
 
 ## 5–7 · Planning, international readiness and quality
 
@@ -148,3 +148,13 @@ See [the detailed acceptance register and setup](P0-BOOKING.md). The local evide
 - [x] Verify new quote terms, negotiation, approval, sharing and revocation, print, supervised booking, assisted intake, capacity and waitlist consent. See [Phase 3 scope and evidence](PHASE-3.md).
 - [x] Final build, setup, 17 database and calculation tests, 30 passing Playwright cases and eight intentional mobile skips. Mobile assisted test passed after correcting form targeting. Local layout, language, 12 filters, rate cap, five template types, lint and TypeScript passed.
 - [ ] Verify business policies, real supplier commitments, customer communication, production configuration and accessibility on actual devices. Complete approved payment sandbox testing, signed provider callbacks and financial audit before enabling collection. No deployment approval requested or assumed.
+
+## Phase 4 · Local verification
+
+- [x] Keep Phase 3 at feb50d5 and work locally on codex/phase-4-operations. Rehearse migration through 0010 on a local copy. Preserve 25 enquiries and 72 catalogue records, integrity OK and no foreign-key errors.
+- [x] Exercise customer trip history, profile and privacy review, checklist, briefing isolation, scoped quote sharing and expiry. Require verified staff identity, MFA and role checks. Test expired invitations, role denial, removal and session invalidation.
+- [x] Verify consultant assignment, dispatch, restricted notes, support response, cost entry and CSV restrictions, reporting filters, scheduled publishing and reminder deduplication on isolated local data. See the [Phase 4 report](PHASE-4.md).
+- [x] Fix booking form initialization and verify special requests with delayed scripts at mobile and desktop widths.
+- [x] Final OpenNext build, setup, ESLint, TypeScript, 20 database tests, 30 browser passes with eight intentional mobile skips, 43 routes, seven viewport widths, three languages, 12 filters, five templates and HTTP 429 rate cap passed.
+- [ ] Finish supplier, fleet, shared accommodation inventory, passenger and emergency contact workflows, campaign management, settings and historical reporting. Obtain verified business details and agree data minimization and retention rules first.
+- [ ] Validate external delivery, staff provisioning, recovery and real devices in an approved environment. Payment and reconciliation workflows remain gated. No remote migration, deployment or push.

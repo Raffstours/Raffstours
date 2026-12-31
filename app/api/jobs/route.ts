@@ -1,3 +1,4 @@
+import { publishDue, enqueueReminders } from "../../scheduled";
 import { store } from "../../store";
 import { flush } from "../../notifications";
 export async function POST(req: Request) {
@@ -7,5 +8,9 @@ export async function POST(req: Request) {
     req.headers.get("authorization") !== "Bearer " + conf("JOB_SECRET")
   )
     return new Response(null, { status: 403 });
-  return Response.json({ processed: await flush() });
+  await enqueueReminders();
+  return Response.json({
+    published: await publishDue(),
+    processed: await flush(),
+  });
 }

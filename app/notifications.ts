@@ -2,7 +2,12 @@ import { options, send, store } from "./store";
 export async function flush() {
   const { sql, all, conf } = await store();
   const config = await options();
-  const tasks = await all<{ id: string; recipient: string; body: string }>(
+  const tasks = await all<{
+    id: string;
+    recipient: string;
+    body: string;
+    reminder_ref: string | null;
+  }>(
     "SELECT * FROM jobs WHERE state='queued' AND due<=unixepoch() ORDER BY due LIMIT 10",
   );
   for (const job of tasks) {
@@ -16,7 +21,16 @@ export async function flush() {
       ).meta.changes
     )
       continue;
-    if (config[sms ? "sms" : "email"] !== "on") {
+    const allowed =
+      sms ||
+      (await sql(
+        job.reminder_ref
+          ? "SELECT 1 FROM confirmed_work w JOIN enquiries e ON e.reference=w.ref JOIN users u ON u.id=e.uid JOIN traveller_profiles p ON p.uid=e.uid WHERE p.reminders=1 AND w.status='confirmed' AND w.start=date('now','+3 hours','+3 days') AND u.email=? AND w.ref=?"
+          : "SELECT 1 WHERE NOT EXISTS(SELECT 1 FROM users u JOIN traveller_profiles p ON p.uid=u.id WHERE u.email=? AND p.updates=0)",
+        job.recipient,
+        ...(job.reminder_ref ? [job.reminder_ref] : []),
+      ).first());
+    if (!allowed || config[sms ? "sms" : "email"] !== "on") {
       await sql("UPDATE jobs SET state='suppressed' WHERE id=?", job.id).run();
       continue;
     }

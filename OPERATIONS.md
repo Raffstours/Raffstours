@@ -126,3 +126,22 @@ See [the staff publishing and rollback guide](docs/PHASE-2.md). This build requi
 ## Phase 3 local workflow
 
 See [Phase 3](docs/PHASE-3.md) for migration 0009, local test setup, quote approvals, assisted requests, waiting lists and cases. For this version, assign the ticket before preparing terms, capture the complete itinerary and policy, and begin supplier checks after traveller approval. Scheduled seat estimates require written terms before approval. Private invoice files are pro forma only. No payment processor is connected.
+
+## Phase 4 local operations
+
+Follow [Phase 4 staff and traveller instructions](docs/PHASE-4.md). Roles added through Team use the existing MFA binding and a verified account. Review people with legacy roles separately. Confirm access from a separate browser after any staff change. Internal expenses are denominated in KES and do not constitute payment events. Treat downloaded reports as private. Run the protected jobs endpoint only from an authorized scheduler, as it now also checks due publications and opted-in reminders.
+
+For local acceptance, use a fresh disposable checkout named desk-test without a .git directory, local credentials or data from another environment. Install the locked dependencies, build before local setup and use a dedicated .roles persistence directory for the additional test. The script needs the setup-generated development inbox plus separate synthetic MFA values. Never copy these values to staging or production. Start Chrome tests from a second terminal in the same temporary directory.
+
+```powershell
+npm.cmd ci
+npm.cmd run build
+npm.cmd run setup
+node -e "const fs=require('fs'),{Secret}=require('otpauth');for(const id of ['OPS','FIN','HELP','CONTENT','EXPIRED'])fs.appendFileSync('.dev.vars','MFA_'+id+'='+new Secret().base32+'\n');fs.appendFileSync('.dev.vars','JOB_SECRET='+require('crypto').randomUUID()+'\n')"
+npx.cmd wrangler d1 migrations apply DB --local --persist-to .roles
+npx.cmd wrangler d1 execute DB --local --persist-to .roles --file=local.sql
+npx.cmd wrangler dev --ip 127.0.0.1 --port 8808 --persist-to .roles
+node scripts/operations-check.mjs http://127.0.0.1:8808 roles
+```
+
+Use a fresh disposable directory for each run. The checks create synthetic users, cases, bookings, cost entries, local messages and a scheduled FAQ. The original browser suite and database tests are separate. Never run automated form submissions against the public site.

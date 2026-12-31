@@ -548,3 +548,121 @@ test("waitlist requires explicit matching selection, records consent and consume
   assert.equal(db.prepare("SELECT count(*) AS n FROM holds").get().n, 1);
   db.close();
 });
+
+test("MFA role invitations expire, rotate sessions and revoke access", () => {
+  const db = setup();
+  db.exec(
+    "INSERT INTO users(id,email,code) VALUES('candidate','role@example.invalid','role'); INSERT INTO sessions VALUES('s','candidate',unixepoch()+100,0)",
+  );
+  const role = () =>
+    db.prepare("SELECT role FROM principals WHERE id='candidate'").get().role;
+  assert.throws(
+    () =>
+      db.exec(
+        "INSERT INTO staff_grants VALUES('candidate','admin','local',unixepoch()+60,NULL)",
+      ),
+    /CHECK/,
+  );
+  db.exec(
+    "INSERT INTO staff_grants VALUES('candidate','finance','local',unixepoch()-60,NULL)",
+  );
+  assert.throws(
+    () => db.exec("UPDATE staff_grants SET accepted=CURRENT_TIMESTAMP"),
+    /Invalid invitation/,
+  );
+  assert.equal(role(), "traveller");
+  db.exec(
+    "DELETE FROM staff_grants; INSERT INTO staff_grants VALUES('candidate','finance','local',unixepoch()+60,NULL);INSERT INTO sessions VALUES('fresh','candidate',unixepoch()+100,0); UPDATE staff_grants SET accepted=CURRENT_TIMESTAMP",
+  );
+  assert.equal(db.prepare("SELECT count(*) n FROM sessions").get().n, 0);
+  assert.equal(role(), "finance");
+  db.exec(
+    "INSERT INTO sessions VALUES('mfa','candidate',unixepoch()+100,1);DELETE FROM staff_grants",
+  );
+  assert.equal(role(), "traveller");
+  assert.equal(db.prepare("SELECT count(*) n FROM sessions").get().n, 0);
+  db.close();
+});
+test("dispatch rejects overlapping assignments, unconfirmed work and insufficient seats", () => {
+  const db = setup();
+  const allocate = (ref, seats = 3, guide = "Guide", vehicle = "V1") =>
+    db
+      .prepare(
+        "INSERT INTO dispatch(ref,start,finish,pickup,driver,guide,languages,vehicle,seats,stay,brief) VALUES(?,'2099-01-01','2099-01-04','Meet',?,?,'en',?,?,'Camp','Briefing')",
+      )
+      .run(ref, "Driver" + ref, guide, vehicle, seats);
+  assert.throws(() => allocate("A"), /capacity/);
+  for (const ref of ["A", "B"]) {
+    db.prepare(
+      "UPDATE enquiries SET uid='local',consultant='local',status='quoted',request=? WHERE reference=?",
+    ).run(
+      JSON.stringify({
+        date: "2099-01-01",
+        trip: "Test trip",
+        adults: 2,
+        children: 1,
+      }),
+      ref,
+    );
+    db.prepare(
+      "INSERT INTO quotes(id,ref,items,total,expires) VALUES(?,?,'[]',10000,unixepoch()+600)",
+    ).run(ref, ref);
+    db.prepare(
+      "INSERT INTO quote_approvals(quote_id,customer) VALUES(?,'local')",
+    ).run(ref);
+    db.prepare(
+      "UPDATE enquiries SET status='confirmed',confirmed_quote=?,supplier_reference='SUP',travel_end='2099-01-04' WHERE reference=?",
+    ).run(ref, ref);
+  }
+  assert.throws(() => allocate("A", 2), /capacity/);
+  allocate("A");
+  assert.throws(() => allocate("B", 3, "Other"), /conflict/);
+  assert.throws(() => allocate("B", 3, "GUIDE", "V2"), /conflict/);
+  allocate("B", 3, "Other", "V2");
+  db.exec(
+    "INSERT INTO expenses(id,actor,ref,description,amount) VALUES('E','local','A','Transport',1234)",
+  );
+  assert.equal(
+    db.prepare("SELECT costs FROM cost_report WHERE ref='A'").get().costs,
+    1234,
+  );
+  assert.equal(db.prepare("SELECT sum(won) n FROM pipeline").get().n, 2);
+  db.exec("UPDATE enquiries SET status='cancelled' WHERE reference='A'");
+  assert.equal(db.prepare("SELECT count(*) n FROM cost_report").get().n, 1);
+  assert.throws(
+    () =>
+      db.exec(
+        "INSERT INTO expenses(id,actor,ref,description,amount) VALUES('E2','local','A','Transport',1234)",
+      ),
+    /No confirmed/,
+  );
+  db.close();
+});
+test("new drafts cancel queued publication, private reviews deduplicate and CSV neutralizes formulas", async () => {
+  const db = setup();
+  const { csv } = await import("../app/desk.ts");
+  assert.equal(
+    csv([["=1+2", " +test", 'a"b', 1]]),
+    '"\'=1+2","\' +test","a""b","1"',
+  );
+  db.exec("INSERT INTO privacy_requests(id,uid) VALUES('A','local')");
+  assert.throws(
+    () => db.exec("INSERT INTO privacy_requests(id,uid) VALUES('B','local')"),
+    /UNIQUE/,
+  );
+  db.exec(
+    "INSERT INTO publication_queue SELECT id,'local',unixepoch(),'{}' FROM content LIMIT 1",
+  );
+  assert.equal(
+    db.prepare("SELECT count(*) n FROM publication_queue").get().n,
+    1,
+  );
+  db.exec(
+    "UPDATE content SET draft='{}' WHERE id IN (SELECT id FROM publication_queue)",
+  );
+  assert.equal(
+    db.prepare("SELECT count(*) n FROM publication_queue").get().n,
+    0,
+  );
+  db.close();
+});

@@ -17,6 +17,12 @@ export async function GET() {
     referrals,
     points,
     newsletter,
+    profile,
+    privacy,
+    events,
+    checklist,
+    briefing,
+    cases,
   ] = await Promise.all([
     all(
       "SELECT reference,created,updated,status,consent,request FROM enquiries WHERE uid=?",
@@ -35,6 +41,30 @@ export async function GET() {
       "SELECT consent,state,updated FROM subscriptions WHERE email=?",
       u.email,
     ),
+    all(
+      "SELECT display_name,zone,updates,reminders,updated FROM traveller_profiles WHERE uid=?",
+      u.id,
+    ),
+    all(
+      "SELECT created,reviewed,outcome FROM privacy_requests WHERE uid=?",
+      u.id,
+    ),
+    all(
+      "SELECT t.ref,t.label,t.created FROM timeline t JOIN enquiries e ON e.reference=t.ref WHERE e.uid=? ORDER BY t.id",
+      u.id,
+    ),
+    all(
+      "SELECT t.ref,t.items FROM trip_checklist t JOIN enquiries e ON e.reference=t.ref WHERE e.uid=?",
+      u.id,
+    ),
+    all(
+      "SELECT d.ref,d.pickup,d.driver,d.guide,d.languages,d.vehicle,d.stay,d.brief FROM dispatch d JOIN enquiries e ON e.reference=d.ref WHERE e.uid=? AND e.status IN ('confirmed','completed')",
+      u.id,
+    ),
+    all(
+      "SELECT ref,category,created,closed,resolution FROM service_cases WHERE author=?",
+      u.id,
+    ),
   ]);
   return Response.json(
     {
@@ -48,6 +78,12 @@ export async function GET() {
       referrals,
       points,
       newsletter,
+      profile,
+      privacy,
+      events,
+      checklist,
+      briefing,
+      cases,
       amountUnit: "minor units",
     },
     { headers },

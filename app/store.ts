@@ -6,7 +6,14 @@ import { redirect } from "next/navigation";
 export type User = {
   id: string;
   email: string;
-  role: "traveller" | "admin" | "editor" | "agent";
+  role:
+    | "traveller"
+    | "admin"
+    | "editor"
+    | "agent"
+    | "finance"
+    | "support"
+    | "operations";
   code: string;
   last_step: number;
 };
@@ -126,7 +133,7 @@ export async function current() {
   if (!s?.sid) return null;
   return (await store())
     .sql(
-      "SELECT users.* FROM users JOIN sessions ON uid=users.id WHERE sessions.id=? AND expires>unixepoch() AND (role='traveller' OR mfa=1)",
+      "SELECT p.* FROM principals p JOIN sessions ON uid=p.id WHERE sessions.id=? AND expires>unixepoch() AND (role='traveller' OR mfa=1)",
       s.sid,
     )
     .first<User>();

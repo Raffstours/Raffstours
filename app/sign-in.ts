@@ -75,7 +75,7 @@ export async function verify(f: FormData) {
   if (!row || row.digest !== (await hash(s.challenge + String(f.get("code")))))
     redirect(fail);
   const u = await sql(
-    "SELECT * FROM users WHERE email=?",
+    "SELECT * FROM principals WHERE email=?",
     row.email,
   ).first<User>();
   const staff = !!u && u.role !== "traveller";
@@ -125,7 +125,8 @@ export async function verify(f: FormData) {
       Number(staff),
       row.email,
     ),
-    sql("DELETE FROM sessions WHERE expires<=unixepoch()"),
+    sql("DELETE FROM sessions WHERE expires<=unixepoch() OR id=?", s.sid || ""),
+
     sql("DELETE FROM challenges WHERE expires<=unixepoch()"),
   ]);
   s.sid = sid;

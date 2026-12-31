@@ -194,7 +194,19 @@ export async function message(f: FormData) {
   const u = await requireUser(team ? staff : undefined),
     { sql, env } = await store(),
     ref = get(f, "ref"),
-    body = get(f, "body");
+    topic = get(f, "topic"),
+    body =
+      (!team &&
+      [
+        "Reschedule",
+        "Cancellation",
+        "Accessibility",
+        "Dietary needs",
+        "Traveller details",
+        "Quote revision",
+      ].includes(topic)
+        ? topic + " · "
+        : "") + get(f, "body");
   if (!body || body.length > 1600) bad();
   const r = await sql(
     "SELECT * FROM enquiries WHERE reference=? AND (uid=? OR ?=1)",
@@ -205,13 +217,15 @@ export async function message(f: FormData) {
   if (!r) return bad();
   await env.DB.batch([
     sql("INSERT INTO messages(ref,author,body) VALUES(?,?,?)", ref, u.id, body),
-    ...(!team && ["change", "complaint"].includes(get(f, "category"))
+    ...(!team &&
+    (["change", "complaint"].includes(get(f, "category")) ||
+      body !== get(f, "body"))
       ? [
           sql(
             "INSERT INTO service_cases(ref,author,category,message_id) VALUES(?,?,?,last_insert_rowid())",
             ref,
             u.id,
-            get(f, "category"),
+            get(f, "category") === "complaint" ? "complaint" : "change",
           ),
         ]
       : []),
@@ -256,7 +270,8 @@ export async function manage(f: FormData) {
     const id = get(f, "case");
     const updated = await env.DB.batch([
       sql(
-        "UPDATE service_cases SET closed=CURRENT_TIMESTAMP,closed_by=? WHERE ref=? AND id=? AND closed IS NULL AND EXISTS(SELECT 1 FROM messages WHERE ref=? AND id>service_cases.message_id AND author=?)",
+        "UPDATE service_cases SET resolution=(SELECT body FROM messages WHERE ref=service_cases.ref AND author=? ORDER BY id DESC LIMIT 1),closed=CURRENT_TIMESTAMP,closed_by=? WHERE ref=? AND id=? AND closed IS NULL AND EXISTS(SELECT 1 FROM messages WHERE ref=? AND id>service_cases.message_id AND author=?)",
+        u.id,
         u.id,
         ref,
         id,
@@ -608,7 +623,7 @@ export async function edit(f: FormData) {
       "page",
       "experience",
     ].includes(kind) ||
-    !["draft", "publish", "archive"].includes(action) ||
+    !["draft", "publish", "archive", "schedule"].includes(action) ||
     !/^[a-z0-9-]{2,80}$/.test(slug)
   )
     return note(url, "Check the content type and URL slug");
@@ -709,7 +724,10 @@ export async function edit(f: FormData) {
   )
     return bad();
   const evidence = get(f, "evidence").slice(0, 250);
-  if (action === "publish") {
+  const due = Math.floor(Date.parse(get(f, "publishAt") + ":00+03:00") / 1000);
+  if (action === "schedule" && (!Number.isInteger(due) || due <= now()))
+    return note(url, "Select a future publication time");
+  if (action === "publish" || action === "schedule") {
     const problem = issue(kind, data, today());
     const previousLive = previous?.live ? JSON.parse(previous.live) : null;
     const planned = previous?.draft
@@ -765,7 +783,7 @@ export async function edit(f: FormData) {
       slug,
       json,
       action === "publish" ? JSON.stringify(data) : null,
-      action,
+      action === "schedule" ? "draft" : action,
     ),
     sql(
       "INSERT INTO audit(actor,action,target) VALUES(?,?,?)",
@@ -773,8 +791,22 @@ export async function edit(f: FormData) {
       action,
       id,
     ),
+    ...(action === "schedule"
+      ? [
+          sql(
+            "INSERT INTO publication_queue(id,editor,due,payload) VALUES(?,?,?,?)",
+            id,
+            u.id,
+            due,
+            JSON.stringify(data),
+          ),
+        ]
+      : []),
   ]);
-  note(url + "&edit=" + id, "Saved as " + action);
+  note(
+    url + "&edit=" + id,
+    action === "schedule" ? "Scheduled" : "Saved as " + action,
+  );
 }
 export async function upload(f: FormData) {
   const u = await requireUser(["admin", "editor"]),

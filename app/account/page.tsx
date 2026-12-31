@@ -1,3 +1,4 @@
+import { ProfilePanel, TripFilters } from "../my-trips";
 import { Shared } from "../quote-view";
 import { getText } from "../locale";
 import { current, enabled, store, RecordRow, today } from "../store";
@@ -18,13 +19,14 @@ export default async function Account({
 }) {
   const tr = await getText();
   const u = await current(),
-    { tab = "trips", notice } = await searchParams;
+    { tab = "trips", notice, filter = "" } = await searchParams;
   if (!u) return <Login notice={notice} />;
   const { all, sql } = await store();
-  const rows = await all<RecordRow>(
+  const owned = await all<RecordRow>(
     "SELECT reference,uid,request,status,created,updated,language,travel_end FROM enquiries WHERE uid=? ORDER BY created DESC",
     u.id,
   );
+  const rows = owned.filter((r) => !filter || r.status === filter);
   const fav = await all<{ trip: string }>(
     "SELECT * FROM favourites WHERE uid=?",
     u.id,
@@ -34,7 +36,10 @@ export default async function Account({
   }>();
   const past = (r: RecordRow) =>
     ["completed", "cancelled", "resolved"].includes(r.status) ||
-    (JSON.parse(r.request).date || "9999") < today();
+    (r.travel_end ||
+      JSON.parse(r.request).endDate ||
+      JSON.parse(r.request).date ||
+      "9999") < today();
   return (
     <Shell tab={tab} user={u} notice={notice}>
       <SyncSaved />
@@ -42,6 +47,7 @@ export default async function Account({
         <section className="panel">
           <h3>{tr("Your information")}</h3>
           <p>{u.email}</p>
+          <ProfilePanel user={u} />
           <a href="/account/export">{tr("Download my data")} ↓</a>
           <form action={revokeAll}>
             <button>{tr("Sign out everywhere")}</button>
@@ -77,6 +83,7 @@ export default async function Account({
       ) : (
         <>
           <Shared email={u.email} />
+          <TripFilters rows={owned} filter={filter} />
           {[false, true].map((p) => (
             <div key={String(p)}>
               <h3>
