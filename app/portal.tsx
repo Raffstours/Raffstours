@@ -117,8 +117,13 @@ export async function Ticket({
   const code = await locale(),
     format = code === "fr" ? "fr-FR" : code === "sw" ? "sw-KE" : "en-KE";
   const [messages, quotes, files, hold] = await Promise.all([
-    all<{ id: number; body: string; author: string; created: string }>(
-      "SELECT * FROM messages WHERE ref=? ORDER BY id",
+    all<{
+      id: number;
+      body: string;
+      sender: "staff" | "traveller" | null;
+      created: string;
+    }>(
+      "SELECT id,body,sender,created FROM messages WHERE ref=? ORDER BY id",
       ref,
     ),
     all<Quote>(
@@ -433,8 +438,14 @@ export async function Ticket({
               ))}
               {messages.map((m, i) => (
                 <p key={i}>
-                  <b>{m.author === row.uid ? tr("Traveller") : "Raffs"}</b> ·{" "}
-                  {m.body}
+                  <b>
+                    {m.sender === "staff"
+                      ? "Raffs"
+                      : m.sender === "traveller"
+                        ? tr("Traveller")
+                        : tr("Previous message")}
+                  </b>{" "}
+                  · {m.body}
                 </p>
               ))}
               {!row.uid && (

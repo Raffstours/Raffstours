@@ -1,4 +1,7 @@
 {
+  "Previous message": ["Ujumbe uliotangulia", "Message antérieur"],
+  "Raffs replied to your enquiry. Sign in to My Raffs to read the message.": ["Raffs imejibu swali lako. Ingia kwenye My Raffs kusoma ujumbe.", "Raffs a répondu à votre demande. Connectez-vous à My Raffs pour lire le message."],
+  "A traveller sent a message. Sign in to the staff dashboard to review it.": ["Msafiri ametuma ujumbe. Ingia kwenye dashibodi ya wafanyakazi kuusoma.", "Un voyageur a envoyé un message. Connectez-vous au tableau de bord du personnel pour le lire."],
   "Call": ["Piga simu", "Appeler le"],
   "Call our team for dates, availability and a personalised quote.": [
     "Piga simu kwa timu yetu kujua tarehe, nafasi zilizopo na gharama za safari yako.",

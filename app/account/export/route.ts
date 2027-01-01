@@ -30,7 +30,10 @@ export async function GET() {
     ),
     all("SELECT trip FROM favourites WHERE uid=?", u.id),
     all("SELECT days FROM plans WHERE uid=?", u.id),
-    all("SELECT ref,body,created FROM messages WHERE author=?", u.id),
+    all(
+      "SELECT ref,body,created,sender FROM messages WHERE author=? ORDER BY id",
+      u.id,
+    ),
     all(
       "SELECT q.ref,q.items,q.total,q.currency,q.expires,q.version,q.document,q.approved,q.outcome,q.reason FROM quote_history q JOIN enquiries e ON q.ref=e.reference WHERE e.uid=?",
       u.id,

@@ -1,4 +1,5 @@
 "use server";
+import { dispatchReply } from "./notifications";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser, store, session, key, enabled } from "./store";
@@ -201,9 +202,9 @@ export async function handleCase(f: FormData) {
     );
   }
   if (text.length < 3 || text.length > 1000) return invalid(tab);
-  const [result] = await env.DB.batch([
+  const [result] = await env.DB.batch<{ id: number }>([
     sql(
-      "INSERT INTO messages(ref,author,body) SELECT ref,?,? FROM service_cases WHERE id=? AND handler=? AND closed IS NULL",
+      "INSERT INTO messages(ref,author,body,sender) SELECT ref,?,?,'staff' FROM service_cases WHERE id=? AND handler=? AND closed IS NULL RETURNING id",
       u.id,
       text,
       id,
@@ -220,6 +221,7 @@ export async function handleCase(f: FormData) {
     ),
     log("Case closed", id),
   ]);
+  await dispatchReply(result.results[0]?.id);
   finish(tab, result.meta.changes ? "Message saved" : "Check assignment");
 }
 export async function dispatchTrip(f: FormData) {

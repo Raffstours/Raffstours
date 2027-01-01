@@ -379,6 +379,85 @@ try {
   console.log(
     "Expiring companion access closes while owner history remains accessible",
   );
+  // One dual-role account plus two distinct identities, on a local Worker only.
+  db.exec(`UPDATE traveller_profiles SET updates=1 WHERE uid='client';
+    UPDATE enquiries SET consent=CURRENT_TIMESTAMP, language='fr' WHERE reference='RF-OPS';
+    INSERT INTO enquiries(reference,ip_hash,request,uid,consultant,consent) VALUES('RF-SELF','loopback','{"source":"General enquiry","name":"Local owner","contact":"owner@example.invalid"}','local','local',CURRENT_TIMESTAMP);`);
+  const thread = async (p, ref, team) => {
+    await p.goto(team ? "/admin?tab=requests&q=" + ref : "/account");
+    const card = p.locator(".ticket").filter({ hasText: ref });
+    await card.locator(":scope > summary").click();
+    return card;
+  };
+  const reply = async (p, ref, team, text) => {
+    const card = await thread(p, ref, team);
+    await card.locator("textarea[name=body]").fill(text);
+    await card
+      .getByRole("button", { name: "Send message", exact: true })
+      .click();
+    await expect(p.getByText("Message saved", { exact: true })).toBeVisible({
+      timeout: 20000,
+    });
+  };
+  const checkChat = async (p, team) => {
+    const c = await thread(p, "RF-SELF", team);
+    await expect(
+      c.getByText("PRIVATE from reservations", { exact: false }).locator("b"),
+    ).toHaveText("Raffs");
+    await expect(
+      c.getByText("PRIVATE from owner", { exact: false }).locator("b"),
+    ).toHaveText("Traveller");
+  };
+  const sent = () =>
+    db
+      .prepare(
+        "SELECT j.recipient,j.state,l.body FROM jobs j LEFT JOIN local_mail l ON l.id=j.id WHERE j.reply_id IS NOT NULL ORDER BY j.rowid",
+      )
+      .all();
+  await reply(admin, "RF-SELF", true, "PRIVATE from reservations");
+  await reply(admin, "RF-SELF", false, "PRIVATE from owner");
+  await checkChat(admin, true);
+  await checkChat(admin, false);
+  assert.equal(sent().length, 0);
+  console.log(
+    "Dual-role sender labels persisted in both portals. No self mail.",
+  );
+  await reply(client, "RF-OPS", false, "PRIVATE test client message");
+  await reply(admin, "RF-OPS", true, "PRIVATE test consultant message");
+  const mails = sent();
+  assert.deepEqual(
+    mails.map((m) => [m.recipient, m.state]),
+    [
+      [email("local"), "sent"],
+      [email("client"), "sent"],
+    ],
+  );
+  assert.match(mails[0].body, /admin\?tab=requests&q=RF-OPS/);
+  assert.match(mails[1].body, /Raffs a répondu/);
+  assert.match(mails[1].body, /\/account/);
+  assert.doesNotMatch(JSON.stringify(mails), /PRIVATE|SUPPLIER|Fixture guest/);
+  const customerCard = await thread(client, "RF-OPS", false);
+  await expect(customerCard).toContainText(
+    "Raffs · PRIVATE test consultant message",
+  );
+  await expect(customerCard).toContainText(
+    "Traveller · PRIVATE test client message",
+  );
+  await other.goto("/account");
+  await expect(other.locator("main")).not.toContainText("PRIVATE test");
+  db.exec(`INSERT INTO messages(ref,author,sender,body) VALUES('RF-OPS','local','staff','PRIVATE deferred');
+    UPDATE traveller_profiles SET updates=0 WHERE uid='client';`);
+  await reply(admin, "RF-OPS", true, "PRIVATE opted out");
+  for (let i = 0; i < 2; i++) assert.equal((await task()).status(), 200);
+  assert.deepEqual(
+    sent().map((m) => m.state),
+    ["sent", "sent", "suppressed"],
+  );
+  assert.equal(sent()[2].body, null);
+  console.log(
+    "Distinct staff and customer notices delivered once, restricted content excluded, opt-out and retry checks passed.",
+  );
+
   assert.deepEqual(errors, []);
   console.log(
     "Report, immediate staff revocation and one local reminder after two job runs passed",

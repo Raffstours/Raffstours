@@ -44,7 +44,7 @@ import {
   money,
   enabled,
 } from "./store";
-import { flush } from "./notifications";
+import { flush, dispatchReply } from "./notifications";
 import { trips, months, parties } from "./data";
 const get = (f: FormData, k: string) => String(f.get(k) || "").trim();
 const note = (url: string, msg: string): never =>
@@ -215,8 +215,24 @@ export async function message(f: FormData) {
     Number(team),
   ).first<RecordRow>();
   if (!r) return bad();
-  await env.DB.batch([
-    sql("INSERT INTO messages(ref,author,body) VALUES(?,?,?)", ref, u.id, body),
+  const permitted = await sql(
+    "INSERT INTO action_limits(uid,area) SELECT ?,'message' WHERE (SELECT count(*) FROM action_limits WHERE uid=? AND area='message' AND created>unixepoch()-600)<30",
+    u.id,
+    u.id,
+  ).run();
+  if (!permitted.meta.changes)
+    return note(
+      team ? "/admin?tab=requests" : "/account",
+      "Please try again later",
+    );
+  const [saved] = await env.DB.batch<{ id: number }>([
+    sql(
+      "INSERT INTO messages(ref,author,body,sender) VALUES(?,?,?,?) RETURNING id",
+      ref,
+      u.id,
+      body,
+      team ? "staff" : "traveller",
+    ),
     ...(!team &&
     (["change", "complaint"].includes(get(f, "category")) ||
       body !== get(f, "body"))
@@ -240,6 +256,7 @@ export async function message(f: FormData) {
       ref,
     ),
   ]);
+  await dispatchReply(saved.results[0]?.id);
   note(
     team ? "/admin?tab=requests&q=" + encodeURIComponent(ref) : "/account",
     "Message saved",
@@ -270,7 +287,7 @@ export async function manage(f: FormData) {
     const id = get(f, "case");
     const updated = await env.DB.batch([
       sql(
-        "UPDATE service_cases SET resolution=(SELECT body FROM messages WHERE ref=service_cases.ref AND author=? ORDER BY id DESC LIMIT 1),closed=CURRENT_TIMESTAMP,closed_by=? WHERE ref=? AND id=? AND closed IS NULL AND EXISTS(SELECT 1 FROM messages WHERE ref=? AND id>service_cases.message_id AND author=?)",
+        "UPDATE service_cases SET resolution=(SELECT body FROM messages WHERE ref=service_cases.ref AND sender='staff' AND author=? ORDER BY id DESC LIMIT 1),closed=CURRENT_TIMESTAMP,closed_by=? WHERE ref=? AND id=? AND closed IS NULL AND EXISTS(SELECT 1 FROM messages WHERE ref=? AND id>service_cases.message_id AND sender='staff' AND author=?)",
         u.id,
         u.id,
         ref,

@@ -4,7 +4,7 @@ Baseline commit `56353ef`. Source of requirements is the owner’s December 2026
 
 **Working** means an existing path with evidence. **Partial** names the usable portion first and lists the remaining gap. **Missing** means no end-to-end path was found. **Blocked** identifies an outside input. Status is local unless public is specified. A test of one UI state does not validate all the commercial rules behind it.
 
-The latest local checkpoint is [Phase 4](PHASE-4.md), building on [Phase 3](PHASE-3.md). The deployed baseline remains [Phase 2](PHASE-2.md) at edbd218. See [Phase 1 discovery](PHASE-1.md) for the preceding release candidate. See [P0 booking acceptance and configuration](P0-BOOKING.md) for the current workflow. Phase 0 results below are historical.
+The deployed pre-launch baseline is `6937dba`, including [Phase 3](PHASE-3.md), [Phase 4](PHASE-4.md) and restricted authentication. The [reply update](#reply-attribution-and-email-notifications) is local on `codex/reply-notifications`. See [Phase 1 discovery](PHASE-1.md) for the preceding release candidate. See [P0 booking acceptance and configuration](P0-BOOKING.md) for the current workflow. Phase 0 results below are historical.
 
 ## Order and exit conditions
 
@@ -56,7 +56,7 @@ See [Phase 2 catalogue operations and verification](PHASE-2.md).
 | 3.2 | Partial | Immutable KES versions, private draft, itinerary, deadline, party, fees, exclusions, policy snapshot, deposit and balance calculation, approval, decline, revision, withdrawal, verified read access and browser PDF printing. Owner approval of legal terms, direct PDF downloads, verified seasonal ranges and binding multi-currency pricing remain open. |
 | 3.3 | Partial | Timed departures and minimum allocations, atomic seat guards, assisted intake, waiting list, supplier checks, confirmation evidence, date protections and cancellation reason. Cross-departure resources, post-confirmation amendments, disruption automation and instant booking remain open. |
 | 3.4 | Blocked | Offline hosted-provider contract and decision tests cover amounts, partial settlement, duplicates and mismatches. No live or sandbox provider. Need merchant approval, authenticated callbacks, durable ledger, returns, retry, receipts, reconciliation, disputes, refunds, security review and full sandbox matrix. |
-| 3.5 | Partial | Message threads, open cases filter, change requests, complaints, reply requirement and closure. Gated transaction updates, retries and separate marketing remain. Verify delivery, reminder scheduling, escalation hours, emergency channels and payment-specific messages before launch. |
+| 3.5 | Partial | Message threads, sender attribution, change requests, complaints and staff reply requirement. Local reply notices use the retry queue. Live reply delivery and separate marketing remain open. Verify delivery, reminder scheduling, escalation hours, emergency channels and payment-specific messages before launch. |
 
 ## 4 · Accounts and operations
 
@@ -67,7 +67,7 @@ See [Phase 2 catalogue operations and verification](PHASE-2.md).
 | 4.3.1–3 | Partial | Database-driven overview, queues, consultant assignment, intake tags and scheduled CMS publication. Full campaign attribution, policy history and external scheduling remain open. |
 | 4.3.4–6 | Partial | Assisted reservations and inventory, dated dispatch, seat and conflict checks, assigned team, lodging, pickup and operations notes. Need supplier contracts, fleet records, emergency procedures and shared room inventory. |
 | 4.3.7 | Partial | Finance access, KES contract and expense report by departure, estimated margin and restricted CSV. Payment reconciliation, bank imports, refunds and accounting sign-off remain gated. |
-| 4.3.8–11 | Partial | Support claim, resolution, preferences, reminders, governance and conversion reporting. More attribution and campaign tools, verified contacts and external services remain open. |
+| 4.3.8–11 | Partial | Support claim, resolution, sender-aware first reply reporting, preferences, reply notifications, reminders and governance. More attribution and campaign tools, verified contacts and external services remain open. |
 
 ## 5–7 · Planning, international readiness and quality
 
@@ -158,3 +158,15 @@ See [the detailed acceptance register and setup](P0-BOOKING.md). The local evide
 - [x] Final OpenNext build, setup, ESLint, TypeScript, 20 database tests, 30 browser passes with eight intentional mobile skips, 43 routes, seven viewport widths, three languages, 12 filters, five templates and HTTP 429 rate cap passed.
 - [ ] Finish supplier, fleet, shared accommodation inventory, passenger and emergency contact workflows, campaign management, settings and historical reporting. Obtain verified business details and agree data minimization and retention rules first.
 - [ ] Validate external delivery, staff provisioning, recovery and real devices in an approved environment. Payment and reconciliation workflows remain gated. No remote migration, deployment or push.
+
+## Reply attribution and email notifications
+
+Live baseline 6937dba reproduced the defect when the administrator owned the same internal enquiry they answered. Both posts appeared as Traveller. A pre-launch test verified email sign-in and MFA, assignment, two saved messages, resolution and zero quotes, holds and invoices. Sign-in delivery is separate from reply mail.
+
+- [x] Local 0011 stores the context of each new message. My Raffs writes traveller messages only for owned records. Reservations and support replies require server-authorized staff actions. Rendering, authored-message exports, the first staff reply metric and the case closure check use the stored context.
+- [x] Old non-owner replies and identifiable traveller entries are classified during migration. Uncertain historical entries display “Previous message”. The [optional internal correction](../scripts/repair-prelaunch-thread.sql) checks the exact two messages and timestamps, owner, assignment, source and resolved state before relabelling. Replaying it sends no mail.
+- [x] Local reply notices in both directions with a unique job per eligible message, an immediate delivery attempt, scheduled or manual retry and recipient revalidation. English, Kiswahili and French templates contain a sign-in link and reference. Message text, staff notes and financial details stay out of email. See [Operations](../OPERATIONS.md#reply-email-and-sender-migration).
+- [x] Clean offline install, OpenNext build, local D1 setup through 0011, ESLint and TypeScript passed. All 26 database and access tests passed, including upgrade integrity, exact-match correction, rollback, consent, opt-outs, assignment changes, self-mail suppression and metrics.
+- [x] Playwright passed 30 cases, with eight desktop-only cases intentionally skipped on mobile. The additional Chrome role suite verified both labels after reload in both portals, distinct customer and staff inboxes, a French customer alert, no self-email, private content exclusion, opt-out before retry and unrelated-user isolation. A supplemental local support session verified a Kiswahili alert in each direction and a single claim across two concurrent job runs.
+- [ ] Production release requires separate approval, a backup, migration 0011 and deployment. The two historical test labels on the live site have not changed. The optional correction and live email delivery still require verification after release.
+- [ ] Verify a sending domain and approve separate test recipients before provider testing. Current pre-launch mail is limited to the designated account, which cannot receive its own reply alerts. Check the email switch, staff routing, customer consent, scheduler and retry monitoring before rollout. No payment changes.

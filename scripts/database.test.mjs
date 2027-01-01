@@ -682,3 +682,164 @@ test("prelaunch permits only the configured verified mailbox", async () => {
     assert.equal(allowedDuringPreview(conf), true);
   }
 });
+
+function replyFixture() {
+  const db = setup();
+  db.exec(`INSERT INTO users(id,email,role,code) VALUES ('guest','guest@example.invalid','traveller','guest'),('agent','agent@example.invalid','agent','agent');
+ UPDATE enquiries SET uid='guest', consultant='agent',consent=CURRENT_TIMESTAMP, request='{"preference":"Email","contact":"spoof@example.invalid"}' WHERE reference='A';
+ INSERT OR REPLACE INTO settings VALUES('email','on')`);
+  const post = (author, sender) =>
+    db
+      .prepare(
+        "INSERT INTO messages(ref,author,body,sender) VALUES('A',?,'PRIVATE MESSAGE',?) RETURNING id",
+      )
+      .get(author, sender).id;
+  const jobs = () =>
+    db
+      .prepare("SELECT * FROM jobs WHERE reply_id IS NOT NULL ORDER BY rowid")
+      .all();
+  return { db, post, jobs };
+}
+test("reply outbox routes both ways without copying private text, with unique jobs and rollback", () => {
+  const { db, post, jobs } = replyFixture();
+  const a = post("guest", "traveller"),
+    b = post("agent", "staff");
+  assert.deepEqual(
+    jobs().map((j) => [j.recipient, j.reply_id]),
+    [
+      ["agent@example.invalid", a],
+      ["guest@example.invalid", b],
+    ],
+  );
+  assert.doesNotMatch(JSON.stringify(jobs()), /PRIVATE|spoof/);
+  assert.throws(
+    () =>
+      db
+        .prepare(
+          "INSERT INTO jobs(id,recipient,body,reply_id) VALUES('other','x','x',?)",
+        )
+        .run(a),
+    /UNIQUE/,
+  );
+  db.exec("BEGIN");
+  post("agent", "staff");
+  db.exec("ROLLBACK");
+  assert.equal(jobs().length, 2);
+  db.exec("UPDATE users SET role='traveller' WHERE id='agent'");
+  assert.equal(
+    db.prepare("SELECT count(*) n FROM reply_targets WHERE reply_id=?").get(a)
+      .n,
+    0,
+  );
+  db.exec("UPDATE enquiries SET consultant=NULL WHERE reference='A'");
+  post("guest", "traveller");
+  assert.equal(jobs().at(-1).recipient, "owner@example.invalid");
+  db.close();
+});
+test("same identity keeps distinct roles and counts only staff responses, without self email", () => {
+  const { db, post, jobs } = replyFixture();
+  db.exec("UPDATE enquiries SET uid='agent' WHERE reference='A'");
+  post("agent", "traveller");
+  const first = () =>
+    db.prepare("SELECT first_reply FROM pipeline WHERE reference='A'").get()
+      .first_reply;
+  assert.equal(first(), null);
+  post("agent", "staff");
+  assert.ok(first());
+  assert.equal(jobs().length, 0);
+  assert.deepEqual(
+    db
+      .prepare("SELECT sender FROM messages ORDER BY id")
+      .all()
+      .map((r) => r.sender),
+    ["traveller", "staff"],
+  );
+  assert.throws(
+    () => db.exec("UPDATE messages SET sender='traveller'"),
+    /origin is fixed/,
+  );
+  db.close();
+});
+test("reply consent, phone preference, guest linking, opt-outs and module switch fail closed", () => {
+  const { db, post, jobs } = replyFixture();
+  for (const query of [
+    "UPDATE settings SET value='off' WHERE name='email'",
+    "UPDATE settings SET value='on' WHERE name='email';UPDATE enquiries SET consent=NULL",
+    'UPDATE enquiries SET consent=CURRENT_TIMESTAMP,request=\'{"preference":"Phone"}\'',
+    "UPDATE enquiries SET request='{}',uid=NULL",
+    "UPDATE enquiries SET uid='guest';INSERT INTO traveller_profiles(uid,display_name,zone,updates,reminders) VALUES('guest','Tester','UTC',0,0)",
+  ]) {
+    db.exec(query);
+    post("agent", "staff");
+    assert.equal(jobs().length, 0, query);
+  }
+  db.exec("UPDATE traveller_profiles SET updates=1");
+  post("agent", "staff");
+  assert.equal(jobs().length, 1);
+  db.exec("UPDATE traveller_profiles SET updates=0");
+  assert.equal(db.prepare("SELECT count(*) n FROM reply_targets").get().n, 0);
+  db.close();
+});
+test("0011 upgrades old conversations without sending mail or guessing a dual-role author", () => {
+  const db = new DatabaseSync(":memory:");
+  const apply = (n) => db.exec(readFileSync("migrations/" + n, "utf8"));
+  const files = readdirSync("migrations")
+    .filter((f) => f.endsWith(".sql"))
+    .sort();
+  files.filter((n) => n < "0011").forEach(apply);
+  db.exec(`INSERT INTO users(id,email,role,code) VALUES ('a','a@example.invalid','admin','a'),('b','b@example.invalid','traveller','b');
+ INSERT INTO enquiries(reference,ip_hash,request,uid) VALUES('ONE','x','{}','a'),('TWO','x','{}','b');
+ INSERT INTO settings VALUES('email','on');
+ INSERT INTO messages(ref,author,body) VALUES('ONE','a','ambiguous'),('TWO','a','from staff'),('TWO','b','from owner');`);
+  apply("0011_reply_notifications.sql");
+  assert.deepEqual(
+    db
+      .prepare("SELECT sender FROM messages ORDER BY id")
+      .all()
+      .map((r) => r.sender),
+    [null, "staff", "traveller"],
+  );
+  assert.equal(db.prepare("SELECT count(*) n FROM jobs").get().n, 0);
+  assert.equal(
+    db.prepare("PRAGMA integrity_check").get().integrity_check,
+    "ok",
+  );
+  assert.equal(db.prepare("PRAGMA foreign_key_check").all().length, 0);
+  db.close();
+});
+
+test("one-time internal thread correction is exact, idempotent and silent", () => {
+  const db = replyFixture().db;
+  const repair = readFileSync("scripts/repair-prelaunch-thread.sql", "utf8");
+  const fixture = { name: "Raffs Operations Test", source: "General enquiry" };
+  db.prepare(
+    "UPDATE enquiries SET request=?,uid='local',consultant='local' WHERE reference='A'",
+  ).run(JSON.stringify(fixture));
+  db.exec(
+    "UPDATE enquiries SET status='reviewing' WHERE reference='A'; UPDATE enquiries SET status='resolved' WHERE reference='A'",
+  );
+  const add = db.prepare(
+    "INSERT INTO messages(ref,author,body,created) VALUES('A','local',?,?)",
+  );
+  add.run(
+    "Raffs has received and reviewed your internal test enquiry. Please confirm this reply appears in My Raffs. No booking was made and no payment is due.",
+    "2027-01-01 08:49:42",
+  );
+  add.run(
+    "Internal test confirmation. The staff reply is visible in My Raffs. Please resolve this enquiry.",
+    "2027-01-01 08:50:00",
+  );
+  const roles = () =>
+    db
+      .prepare("SELECT sender FROM messages WHERE ref='A' ORDER BY id")
+      .all()
+      .map((r) => r.sender);
+  db.exec(repair);
+  assert.deepEqual(roles(), [null, null]);
+  db.exec("UPDATE messages SET created='2027-01-01 08:50:01' WHERE id=2");
+  db.exec(repair);
+  db.exec(repair);
+  assert.deepEqual(roles(), ["staff", "traveller"]);
+  assert.equal(db.prepare("SELECT count(*) n FROM jobs").get().n, 0);
+  db.close();
+});
