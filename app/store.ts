@@ -1,4 +1,5 @@
 import "server-only";
+import { allowedDuringPreview } from "./preview-access";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { cookies, headers } from "next/headers";
 import { getIronSession } from "iron-session";
@@ -183,7 +184,12 @@ export async function send(email: string, body: string, id: string) {
     ).run();
     return true;
   }
-  if (!conf("RESEND_KEY") || !conf("MAIL_FROM")) return false;
+  if (
+    !allowedDuringPreview(conf, email) ||
+    !conf("RESEND_KEY") ||
+    !conf("MAIL_FROM")
+  )
+    return false;
   try {
     return (
       await fetch("https://api.resend.com/emails", {

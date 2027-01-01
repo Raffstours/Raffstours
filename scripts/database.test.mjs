@@ -666,3 +666,19 @@ test("new drafts cancel queued publication, private reviews deduplicate and CSV 
   );
   db.close();
 });
+
+test("prelaunch permits only the configured verified mailbox", async () => {
+  const { allowedDuringPreview } = await import("../app/preview-access.ts");
+  const config = { STAGE: "prelaunch" };
+  const conf = (k) => config[k] || "";
+  assert.equal(allowedDuringPreview(conf), false);
+  assert.equal(allowedDuringPreview(conf, "tester@example.invalid"), false);
+  config.PRELAUNCH_EMAIL = "Tester@example.invalid";
+  assert.equal(allowedDuringPreview(conf), false);
+  assert.equal(allowedDuringPreview(conf, "other@example.invalid"), false);
+  assert.equal(allowedDuringPreview(conf, "tester@example.invalid"), true);
+  for (const stage of ["production", "staging", ""]) {
+    config.STAGE = stage;
+    assert.equal(allowedDuringPreview(conf), true);
+  }
+});

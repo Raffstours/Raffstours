@@ -1,4 +1,5 @@
 "use server";
+import { allowedDuringPreview } from "./preview-access";
 import { getText } from "./locale";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -17,7 +18,7 @@ import {
 export async function start(f: FormData) {
   const tr = await getText();
   const s = await session(),
-    { sql, dev } = await store(),
+    { sql, dev, conf } = await store(),
     staff = f.get("staff") === "1",
     path = staff ? "/admin" : "/account";
   const email = z
@@ -26,6 +27,7 @@ export async function start(f: FormData) {
   if (
     !s ||
     !email.success ||
+    !allowedDuringPreview(conf, email.data) ||
     !(await checkHuman(String(f.get("cf-turnstile-response") || "")))
   )
     redirect(path + "?notice=Check+your+email+and+verification");
@@ -72,7 +74,11 @@ export async function verify(f: FormData) {
     "UPDATE challenges SET tries=tries+1 WHERE id=? AND expires>unixepoch() AND tries<5 RETURNING email,digest",
     s.challenge,
   ).first<{ email: string; digest: string }>();
-  if (!row || row.digest !== (await hash(s.challenge + String(f.get("code")))))
+  if (
+    !row ||
+    !allowedDuringPreview(conf, row.email) ||
+    row.digest !== (await hash(s.challenge + String(f.get("code"))))
+  )
     redirect(fail);
   const u = await sql(
     "SELECT * FROM principals WHERE email=?",

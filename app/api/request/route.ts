@@ -1,3 +1,4 @@
+import { allowedDuringPreview } from "../../preview-access";
 import { translate } from "../../translate";
 import {
   options,
@@ -88,7 +89,7 @@ const contactForm = body
 
 export async function POST(r: Request) {
   const reject = (status = 400) => new Response(null, { status });
-  const { env, sql, origin, preview, local, intakeReady } = await store();
+  const { env, sql, origin, preview, local, intakeReady, conf } = await store();
   if (
     !intakeReady ||
     r.headers.get("origin") !== origin ||
@@ -96,6 +97,8 @@ export async function POST(r: Request) {
   )
     return reject(403);
   if (Number(r.headers.get("content-length")) > 10000) return reject(413);
+  const u = await current();
+  if (!allowedDuringPreview(conf, u?.email)) return reject(403);
   const raw = await r.json().catch(() => null);
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return reject();
   const { attribution: tags, ...payload } = raw as Record<string, unknown>;
@@ -113,8 +116,7 @@ export async function POST(r: Request) {
   const d = general ? { ...fields, trip: "Custom trip or enquiry" } : fields;
   const trip = fields.source === "Safari enquiry" ? fields : null;
   if (!(await checkHuman(token || ""))) return reject(403);
-  const u = await current(),
-    reference = "RF-" + key().slice(0, 13).toUpperCase(),
+  const reference = "RF-" + key().slice(0, 13).toUpperCase(),
     ip = await hash((r.headers.get("cf-connecting-ip") || "local") + today());
   if (trip?.assisted && (!u || !["admin", "agent"].includes(u.role)))
     return reject(403);

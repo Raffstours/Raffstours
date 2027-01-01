@@ -1,3 +1,4 @@
+import { allowedDuringPreview } from "./preview-access";
 import { getText, localized } from "./locale";
 import Request from "./request";
 import { store, published, today, current } from "./store";
@@ -19,7 +20,7 @@ export default async function Booking({
       conf("MAIL_FROM") &&
       conf("SESSION_KEY").length >= 32
     );
-  if (!intakeReady) {
+  if (!intakeReady || !allowedDuringPreview(conf, user?.email)) {
     return (
       <div className="notice">
         {!general && typeof q.trip === "string" && (
